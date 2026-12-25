@@ -1,10 +1,12 @@
 // Stages one still scene for `?shot=NAME&seed=N`, then raises
-// `window.__shotReady` once the finished picture is on the canvas.
+// `window.__shotReady` once the finished picture is on the canvas, with
+// `window.__sceneReport()` telling what the game was doing in it.
 import { Vector2 } from 'three';
 import { emptyIntent } from '../input/playerInput.js';
 import { createRandom } from '../core/random.js';
 import { yawTowards } from '../core/math.js';
 import { createTrialRunner } from './trialRunner.js';
+import { reportScene } from './sceneReport.js';
 import { LESSONS } from '../quest/questDirector.js';
 
 const STEP = 1 / 60, LONGEST_RUN = 120;
@@ -71,7 +73,8 @@ function setAside({ camera, renderer }, share) {
 }
 
 export async function stageShot(name, seed, { theme, world, session, view, screen, stage }) {
-  const scene = { ...(theme.stagedShots[name] || Object.values(theme.stagedShots)[0]), landmarks: theme.landmarks };
+  if (!theme.stagedShots[name]) throw new Error(`No scene called ${name}`);
+  const scene = { ...theme.stagedShots[name], landmarks: theme.landmarks };
   Math.random = createRandom(seed); // dust is the only thing left to chance
   document.body.dataset.state = scene.map ? 'map' : 'playing';
   const runner = prepare(scene, { session, world, screen });
@@ -97,10 +100,13 @@ export async function stageShot(name, seed, { theme, world, session, view, scree
     screen.worldMap.show(session.where(), 1.3, scene.middle);
   } else screen.setVisible(true);
   screen.notes.refreshGoal();
+  let settled = false;
   for (let i = 0; i < 3; i++) {
+    settled = view.update(still, 0, true);
     screen.update(view.camera.yaw, 0, stage.camera);
     stage.render();
     await nextFrame();
   }
+  window.__sceneReport = () => reportScene(name, settled, { session, screen, world });
   window.__shotReady = true;
 }

@@ -1,6 +1,6 @@
 [
-  { "name": "1-vista.jpg", "query": "?shot=vista&seed=1" },
-  { "name": "2-glide.jpg", "query": "?shot=glide&seed=1" },
-  { "name": "3-skiff.jpg", "query": "?shot=skiff&seed=1" },
-  { "name": "4-night.jpg", "query": "?shot=night&seed=1" }
+  { "name": "1-grove.jpg", "query": "?shot=grove&seed=1", "expect": { "trial": "wispChase", "stage": "running", "riding": false, "progressAtLeast": 2 } },
+  { "name": "2-glide.jpg", "query": "?shot=glide&seed=1", "expect": { "trial": "glideCatch", "stage": "running", "mode": "glide" } },
+  { "name": "3-gates.jpg", "query": "?shot=gates&seed=1", "expect": { "trial": "gateRun", "stage": "running", "riding": true, "progressAtLeast": 3, "timeLeftAtLeast": 1 } },
+  { "name": "4-map.jpg", "query": "?shot=map&seed=1", "expect": { "map": true, "discoveredAtLeast": 4, "relaysAtLeast": 1 } }
 ]

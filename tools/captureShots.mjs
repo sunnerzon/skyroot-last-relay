@@ -1,36 +1,64 @@
-// Renders the scenes in shots.json to screenshots/, unedited.
-//   node tools/captureShots.mjs [folder] [scene names...]
-import { mkdirSync, readFileSync, statSync } from 'node:fs';
+// Takes the contest screenshots from the running game, unedited.
+//   node tools/captureShots.mjs                    all of shots.json, to screenshots/
+//   node tools/captureShots.mjs <folder> <scene>…  drafts of single scenes
+// The full run empties screenshots/ first and writes nothing back unless every
+// scene loaded, was in the state shots.json expects and fits the size limit.
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { openGameBrowser } from './gameBrowser.mjs';
+import { MOST_BYTES, hashGame, hashOf, listedShots, recordPath, root, unmet } from './shotRecord.mjs';
 
-const MOST_BYTES = 256 * 1024;
-const root = fileURLToPath(new URL('..', import.meta.url));
-const [folder = 'screenshots', ...wanted] = process.argv.slice(2), target = resolve(root, folder);
-const listed = JSON.parse(readFileSync(join(root, 'shots.json'), 'utf8'));
-const shots = wanted.length ? wanted.map((name) => ({ name: `${name}.jpg`, query: `?shot=${name}&seed=1` })) : listed;
+const [folder, ...drafts] = process.argv.slice(2), full = !folder, official = join(root, 'screenshots');
+const target = full ? official : resolve(root, folder);
+if (!full && (target === official || !drafts.length)) throw new Error('Drafts need a folder other than screenshots/ and the names of scenes');
+const shots = full ? listedShots() : drafts.map((name) => ({ name: `${name}.jpg`, query: `?shot=${name}&seed=1`, expect: {} }));
 
 mkdirSync(target, { recursive: true });
+if (full) {
+  for (const name of readdirSync(target)) rmSync(join(target, name));
+  rmSync(recordPath, { force: true });
+}
+
+const sourceHash = hashGame(), taken = [];
 const game = await openGameBrowser();
+
+/** The best JPEG of the page that fits the limit. */
+async function photograph(page, name) {
+  for (let quality = 88; quality >= 40; quality -= 8) {
+    const bytes = await page.screenshot({ type: 'jpeg', quality });
+    if (bytes.length <= MOST_BYTES) return bytes;
+  }
+  throw new Error(`${name} does not fit ${MOST_BYTES} bytes`);
+}
+
 try {
-  for (const { name, query } of shots) {
-    const path = join(target, name), page = await game.openPage(query);
+  for (const { name, query, expect } of shots) {
+    const page = await game.openPage(query);
     await game.waitUntil(page, () => window.__shotReady === true);
-    for (let quality = 88; ; quality -= 8) {
-      await page.screenshot({ path, type: 'jpeg', quality });
-      if (statSync(path).size <= MOST_BYTES || quality < 40) break;
-    }
-    console.log(`${path} ${Math.round(statSync(path).size / 1024)} KiB`);
+    const bytes = await photograph(page, name);
+    const report = await page.evaluate(() => window.__sceneReport());
+    const onScreen = await page.evaluate(() => document.body.innerText.split('\n').map((line) => line.trim()).filter(Boolean));
+    const wrong = unmet({ scene: new URLSearchParams(query).get('shot'), settled: true, ...expect }, report);
+    if (wrong.length) throw new Error(`${name}: ${wrong.join('; ')}`);
+    taken.push({ name, bytes, report, onScreen });
     await page.close();
   }
+  const troubles = [...new Set(game.problems), ...game.strangers];
+  if (troubles.length) throw new Error(troubles.join('\n').slice(0, 3500));
+  if (hashGame() !== sourceHash) throw new Error('game/ changed while the pictures were taken');
+  if (new Set(taken.map(({ bytes }) => hashOf(bytes))).size !== taken.length) throw new Error('Two pictures are the same');
+
+  for (const { name, bytes } of taken) {
+    writeFileSync(join(target, name), bytes);
+    console.log(`${name} ${bytes.length} bytes`);
+  }
+  if (full) {
+    const pictures = taken.map(({ name, bytes, report, onScreen }) => ({ name, bytes: bytes.length, sha256: hashOf(bytes), report, onScreen }));
+    writeFileSync(recordPath, `${JSON.stringify({ takenAt: new Date().toISOString(), game: sourceHash, pictures }, null, 2)}\n`);
+  }
 } catch (error) {
-  console.error(String(error).split('\n')[0]);
+  console.error(`No pictures written. ${error.message}`);
   process.exitCode = 1;
 } finally {
   await game.close();
-}
-if (game.problems.length || game.strangers.length) {
-  console.error([...new Set(game.problems), ...game.strangers].join('\n').slice(0, 3500));
-  process.exitCode = 1;
 }

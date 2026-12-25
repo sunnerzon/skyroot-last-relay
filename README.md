@@ -6,7 +6,7 @@
 
 The wind over Skyroot has died. Cross an open river country on foot, by glider and by hover Skiff, carry three Sun Cores to three dark Relays, and wake the Seed at the broken Heart Ring. It runs in the browser, offline, with nothing to install.
 
-![The traveller looks across the valley to the Heart Ring](screenshots/1-vista.jpg)
+![The traveller follows a wisp from lantern to lantern through Whisperwood](screenshots/1-grove.jpg)
 
 ## Run it
 
@@ -49,9 +49,9 @@ Phones get touch controls.
 
 ```sh
 node tools/runTests.mjs        # plays the game headless, start to finish
-node tools/captureShots.mjs    # renders screenshots/ from shots.json
+node tools/captureShots.mjs    # empties screenshots/ and takes them anew; fails unless each scene is in the state shots.json expects
 MAKEFUN_OUTPUT_DIR=out/entry node main.ts    # packs the contest entry
-node tools/checkEntry.mjs      # packs it twice and compares
+node tools/checkEntry.mjs      # packs it twice, compares, and matches the pictures with shots-record.json
 ```
 
 The tests and screenshots need Playwright with Chromium.
