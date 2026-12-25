@@ -95,7 +95,7 @@ export function installPilot() {
   /** Up the column with an open wing, then across the water to the core. */
   function leapFor(core, wish) {
     const { position, mode } = traveller, { ledge, home } = core;
-    const high = position.y > home.y + 5, inColumn = gap(position, ledge) < 6;
+    const high = position.y > home.y + gap(position, home) / 8, inColumn = gap(position, ledge) < 6;
     if (mode === 'glide') return { ...wish, yaw: headingTo(position, high || !inColumn && position.y > home.y ? home : ledge), forward: high || !inColumn ? 1 : 0, jumpHeld: true };
     if (gap(position, ledge) > 2.5) return { ...wish, yaw: headingTo(position, ledge), forward: 1 };
     return { ...wish, forward: 0, jump: beats % 2 === 0, jumpHeld: true };

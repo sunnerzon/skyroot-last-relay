@@ -47,7 +47,7 @@ export async function movement({ openGame, check, expect, metres }) {
       play(0.3, { moveY: 1 });
       play(3, { moveY: 1, jumpHeld: true }, { jumpPressed: true });
       const gliding = traveller.mode, along = Math.hypot(traveller.position.x - from.x, traveller.position.z - from.z), sunk = from.y - traveller.position.y;
-      for (let i = 0; i < 200 && traveller.mode !== 'ground'; i++) play(0.5); // the wing stays open until landing
+      for (let i = 0; i < 200 && traveller.mode !== 'ground'; i++) play(0.5, { moveX: 1 }); // sideways, off the line to the ring's updraft
       const { x, y, z } = traveller.position;
       return { top, landed, gliding, along, sunk, after: traveller.mode, gap: y - world.solids.floorHeight(x, z, y, 0.5) };
     });

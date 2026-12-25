@@ -5,7 +5,7 @@ import { installPilot } from './pilot.mjs';
 import { openTest, showTitle } from './testPage.mjs';
 
 const TURN = 0.0023; // radians for one pixel of mouse movement
-const FRAMES = 5, LIMIT = 900; // frames for each decision, seconds of play
+const FRAMES = 5, LIMIT = 420; // frames for each decision, seconds of play
 
 export async function playthrough({ openGame, check, expect }) {
   const game = await openGame({ width: 844, height: 390 });
