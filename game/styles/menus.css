@@ -46,15 +46,29 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
 .results dt { font-size: 14px; }
 .results dd { margin: 2px 0 0; font-size: 27px; font-weight: 750; font-variant-numeric: tabular-nums; }
 
-.world-map { position: fixed; inset: 0; background: #d9cba8; color: var(--ink); }
-.world-map canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-.world-map canvas:active { cursor: grabbing; }
-.map-title, .map-hint, .map-key { position: absolute; margin: 0; pointer-events: none; text-shadow: 0 0 6px #efe3c6, 0 0 3px #efe3c6; }
-.map-title { top: var(--edge-y); left: var(--edge-x); font-size: 30px; line-height: 1.1; }
-.map-key { left: var(--edge-x); bottom: var(--edge-y); display: grid; gap: 5px; padding: 10px 14px 10px 10px; border-radius: 8px; background: rgba(239, 227, 198, 0.88); font-size: 13px; font-weight: 600; }
+.world-map { position: fixed; inset: 0; display: flex; flex-direction: row-reverse; background: #d9cba8; color: var(--ink); }
+.map-canvas { flex: 1; min-width: 0; min-height: 0; height: 100%; display: block; touch-action: none; cursor: grab; }
+.map-canvas:active { cursor: grabbing; }
+.map-side { box-sizing: border-box; width: 340px; padding: var(--edge-y) 20px var(--edge-y) var(--edge-x); display: flex; flex-direction: column; gap: 16px; overflow: auto; background: #14303a; color: var(--cream); }
+.map-side p { margin: 0; }
+.map-title { margin: 0; font-size: 34px; line-height: 1; }
+.map-goal { padding: 10px 14px 12px; border-radius: 8px; background: var(--amber); color: #172a32; }
+.map-goal span { display: block; font-size: 14px; font-weight: 800; text-transform: uppercase; }
+.map-goal b { font-size: 23px; line-height: 1.15; }
+.map-progress { display: grid; gap: 15px; }
+.step { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 4px 8px; font-size: 23px; font-weight: 700; }
+.step-mark { width: 20px; height: 20px; border: 2px solid var(--cream); border-radius: 50%; }
+.step-mark canvas, .pips canvas, .stat canvas, .map-key canvas { display: block; }
+.done .step-mark { border-color: #9fe0a0; background: #9fe0a0; }
+.step-count { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pips { grid-column: 2 / 4; display: flex; gap: 8px; }
+.stats { display: flex; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 2px solid rgba(239, 227, 198, 0.3); }
+.stat { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 4px; }
+.stat b { font-size: 27px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { grid-column: 1 / 3; font-size: 13px; font-weight: 600; }
+.map-key { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 14px; font-weight: 600; }
 .map-key div { display: flex; align-items: center; gap: 8px; }
-.map-key canvas { width: 22px; height: 22px; }
-.map-hint { right: var(--edge-x); bottom: var(--edge-y); max-width: 50vw; font-size: 13px; font-weight: 600; text-align: right; }
+.map-hint { position: absolute; right: var(--edge-x); bottom: var(--edge-y); max-width: 50vw; margin: 0; font-size: 13px; font-weight: 600; text-align: right; pointer-events: none; text-shadow: 0 0 6px #efe3c6, 0 0 3px #efe3c6; }
 .map-close { position: absolute; top: var(--edge-y); right: var(--edge-x); width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 26px; line-height: 1; }
 
 /* Low windows: a tighter title, and the keys make way for the erase question. */
@@ -65,10 +79,24 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
   .menu { gap: 7px; margin-top: 10px; }
   .controls { gap: 4px 16px; font-size: 12px; }
   .title:has(.confirm:not([hidden])) :is(.controls, .premise) { display: none; }
+  .map-side { width: 270px; gap: 8px; }
+  .map-title, .map-hint, .map-key { display: none; }
+  .map-progress { gap: 7px; }
+  .map-goal { padding: 6px 10px; }
+  .map-goal b, .step { font-size: 16px; }
+  .step-count, .stat b { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .title { transition: none; } }
 @media (max-width: 760px) and (orientation: portrait) {
   .title-panel { left: 50%; width: 88vw; }
   .results dl { flex-wrap: wrap; }
   .results dl > div { flex: 1 0 40%; }
+  .world-map { flex-direction: column; }
+  .map-canvas { width: 100%; }
+  .map-side { width: 100%; padding: 14px var(--edge-x) var(--edge-y); }
+  .map-title, .map-key, .map-hint { display: none; }
+  .map-progress { gap: 9px; }
+  .step { grid-template-columns: 26px 1fr auto auto; font-size: 17px; }
+  .step-count { grid-column: 4; font-size: 24px; }
+  .pips { grid-area: 1 / 3; }
 }

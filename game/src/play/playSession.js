@@ -30,7 +30,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
   const air = { flowAt: wind.flowAt, energy, surgeCost: plan.wind.surge };
   const traveller = createTravellerMotion({ heightField, solids, start: spawn, air });
   const skiff = createSkiffMotion({ heightField, solids, start: vehicleStart, boost: { energy, cost: plan.wind.boost } });
-  const explored = createExploredArea(size, theme.mapColors.unknown);
+  const explored = createExploredArea(size);
   const journey = createJourney({ landmarks: theme.landmarks, regionField, onDiscover, onRegion });
   const session = {
     traveller, skiff, explored, journey, quest, wind, energy, recovery, finale, riding: false,

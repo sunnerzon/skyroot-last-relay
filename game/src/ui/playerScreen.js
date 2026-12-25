@@ -2,6 +2,7 @@
 import { drawMapImage } from '../map/mapImage.js';
 import { createMiniMap } from '../map/miniMap.js';
 import { createQuestLayer } from '../map/questLayer.js';
+import { createProgressPanel } from '../map/progressPanel.js';
 import { createWorldMap } from '../map/worldMap.js';
 import { createCompassStrip } from './compassStrip.js';
 import { createControlHints } from './controlHints.js';
@@ -16,7 +17,8 @@ export function createPlayerScreen({ theme, world, session }) {
   const { text } = theme, { journey, explored, quest } = session;
   const find = (name) => document.querySelector(name);
   const hud = find('.hud'), veil = find('.veil');
-  const image = drawMapImage({ heightField: world.heightField, surfaceMap: world.surfaceMap, colors: theme.mapColors });
+  const { heightField, surfaceMap, regionField } = world;
+  const image = drawMapImage({ heightField, surfaceMap, regionField, regions: theme.regions, colors: theme.mapColors });
   const questLayer = createQuestLayer({ theme, session });
   const shared = {
     size: world.size, image, explored, regions: theme.regions, landmarks: theme.landmarks, journey, questLayer,
@@ -24,11 +26,16 @@ export function createPlayerScreen({ theme, world, session }) {
   };
   const compass = createCompassStrip(find('.compass'), shared);
   const miniMap = createMiniMap(find('.minimap'), shared);
-  const worldMap = createWorldMap(find('.world-map'), shared);
   const tracker = createQuestTracker(find('.quest'), { theme, quest, energy: session.energy });
   const gauge = createWindGauge(find('.gauge'), text), hints = createControlHints(find('.hints'), text);
   const notes = createFieldNotes(hud);
   const refreshGoal = () => tracker.update(session.actor());
+  const progress = createProgressPanel(find('.map-progress'), {
+    theme, quest, explored,
+    isLand: (x, z) => heightField.groundHeight(x, z) > heightField.waterLevel(x, z),
+    goalWords: () => { refreshGoal(); return find('.quest-line').textContent; },
+  });
+  const worldMap = createWorldMap(find('.world-map'), { ...shared, heightField, progress });
 
   const showVeil = onChange((share) => { veil.style.opacity = share; });
   const showFinale = onChange((playing) => {

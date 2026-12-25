@@ -90,12 +90,12 @@ export function drawSkiff(context, x, y, radius, yaw, color, edge) {
 }
 
 /** Text with a paper-coloured halo so it reads on any ground. */
-export function drawLabel(context, words, x, y, font, color, halo) {
+export function drawLabel(context, words, x, y, font, color, halo, haloWidth = 4) {
   context.font = font;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.lineJoin = 'round';
-  context.lineWidth = 4;
+  context.lineWidth = haloWidth;
   context.strokeStyle = halo;
   context.strokeText(words, x, y);
   context.fillStyle = color;

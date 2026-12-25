@@ -1,11 +1,11 @@
 // Remembers which parts of the world the traveller has seen, and keeps the
-// paper-coloured cover that hides the rest of the map.
+// mist that lies over the rest of the map.
 import { smoothstep } from '../core/math.js';
 
 const CELLS = 64;
-export const COVER_OPACITY = 0.88;
+export const COVER_OPACITY = 0.4, COVER_COLOR = '#e4ece6'; // mist, thin enough to see land and roads through
 
-export function createExploredArea(size, coverColor) {
+export function createExploredArea(size) {
   const seen = new Uint8Array(CELLS * CELLS);
   const cover = document.createElement('canvas');
   cover.width = cover.height = CELLS * 4;
@@ -34,7 +34,7 @@ export function createExploredArea(size, coverColor) {
     if (!dirty) return cover;
     dirty = false;
     const image = context.createImageData(cover.width, cover.height);
-    const rgb = [1, 3, 5].map((i) => parseInt(coverColor.slice(i, i + 2), 16));
+    const rgb = [1, 3, 5].map((i) => parseInt(COVER_COLOR.slice(i, i + 2), 16));
     const at = (i, j) => seen[Math.min(CELLS - 1, Math.max(0, j)) * CELLS + Math.min(CELLS - 1, Math.max(0, i))];
     for (let y = 0; y < cover.height; y++) {
       for (let x = 0; x < cover.width; x++) {
@@ -53,7 +53,17 @@ export function createExploredArea(size, coverColor) {
     const i = Math.floor((x / size + 0.5) * CELLS), j = Math.floor((z / size + 0.5) * CELLS);
     return i >= 0 && j >= 0 && i < CELLS && j < CELLS && seen[j * CELLS + i] === 1;
   };
-  const share = () => seen.reduce((sum, cell) => sum + cell, 0) / seen.length;
+  /** How much has been seen, 0..1, of the cells whose middle passes `counts(x, z)`. */
+  function share(counts) {
+    const middle = (index) => ((index + 0.5) / CELLS - 0.5) * size;
+    let all = 0, known = 0;
+    seen.forEach((cell, index) => {
+      if (!counts(middle(index % CELLS), middle(Math.floor(index / CELLS)))) return;
+      all += 1;
+      known += cell;
+    });
+    return known / all;
+  }
 
   /** Packs the grid into hex, four cells per digit. */
   function toText() {
