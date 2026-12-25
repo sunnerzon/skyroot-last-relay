@@ -64,4 +64,5 @@ export const quest = {
   recovery: { swim: 4.5, fallSpeed: 34, border: 70, fadeOut: 0.45, fadeIn: 0.7 },
   relayRise: 3.2, // seconds a relay takes to reach full light
   finaleLength: 15,
+  colors: { amber: '#ffc867', light: '#49e4d6', wind: '#f1fbf6' },
 };
