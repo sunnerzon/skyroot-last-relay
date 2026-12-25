@@ -1,11 +1,12 @@
-// The round north-up minimap in the corner. Far landmarks sit on its rim.
+// The round north-up minimap in the corner. Relays and the goal sit on its
+// rim when they are far away.
 import { MAP_PIXELS } from './mapImage.js';
 import { worldToMap } from './mapProjection.js';
-import { drawArrow, drawLandmark, drawSkiff, drawWaypoint } from './mapSymbols.js';
+import { drawArrow, drawLabel, drawLandmark, drawSkiff, drawWaypoint } from './mapSymbols.js';
 
 const TAU = Math.PI * 2;
 
-export function createMiniMap(canvas, { size, image, landmarks, journey, colors, vehicleColors }) {
+export function createMiniMap(canvas, { size, image, landmarks, journey, colors, vehicleColors, questLayer, north }) {
   const context = canvas.getContext('2d');
   let reach = 260; // metres from the middle to the rim
 
@@ -27,6 +28,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
     const { u, v } = worldToMap(player.x, player.z, size, MAP_PIXELS);
     const scale = middle / ((reach / size) * MAP_PIXELS);
     context.drawImage(image, middle - u * scale, middle - v * scale, MAP_PIXELS * scale, MAP_PIXELS * scale);
+    questLayer.drawLinks(context, (x, z) => ({ x: middle + ((x - player.x) / reach) * middle, y: middle + ((z - player.z) / reach) * middle }), 2.4);
     context.restore();
     context.lineWidth = 3;
     context.strokeStyle = colors.paper;
@@ -41,9 +43,9 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       return { x: middle + dx * kept, y: middle + dy * kept, outside: length > rim };
     };
     for (const mark of landmarks) {
-      const at = place(mark.x, mark.z), found = journey.discovered.has(mark.id);
-      if (at.outside && Math.hypot(mark.x - player.x, mark.z - player.z) > 1000) continue;
-      drawLandmark(context, at.x, at.y, at.outside ? 7 : 10, mark, found, colors);
+      const at = place(mark.x, mark.z), radius = at.outside ? 7 : 10;
+      if (questLayer.drawMark(context, at.x, at.y, radius, mark)) continue;
+      if (!at.outside) drawLandmark(context, at.x, at.y, radius, mark, journey.discovered.has(mark.id), colors);
     }
     if (!riding) {
       const at = place(skiff.x, skiff.z);
@@ -53,6 +55,8 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       const at = place(journey.waypoint.x, journey.waypoint.z);
       drawWaypoint(context, at.x, at.y + 5, 9, colors.waypoint, colors.paper);
     }
+    questLayer.drawGoal(context, place, 8);
+    drawLabel(context, north, middle, 11, '700 12px sans-serif', colors.ink, colors.paper);
     drawArrow(context, middle, middle, 9, player.yaw, colors.player, colors.paper);
   }
 

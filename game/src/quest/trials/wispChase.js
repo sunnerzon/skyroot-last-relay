@@ -7,7 +7,7 @@ const WAKE = 10, HOVER = 1.9, REST = 0.7;
 
 export function createWispChase(core, heightField, tell) {
   const { stops, pace, leash, patience } = core;
-  const wisp = { core, stage: 'ready', progress: 0, position: new THREE.Vector3(), reset, target: () => wisp.position, update };
+  const wisp = { core, stage: 'ready', progress: 0, total: stops.length - 1, position: new THREE.Vector3(), reset, target: () => wisp.position, update };
   let alone = 0, resting = 0;
   reset();
 

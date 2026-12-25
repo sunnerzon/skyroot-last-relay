@@ -18,7 +18,7 @@ const MOUNT_REACH = 4.6, STEP_ASIDE = 2.3, LONGEST_STEP = 1 / 60;
 const SIGHT = { near: 210, perMetreUp: 1.1, far: 520 }; // how far the map fills in
 
 /** `onQuest` hears every quest event: core, relay, seed, shard, trialStep, trialLost, returned, finaleOver. */
-export function createPlaySession({ theme, world, onDiscover, onRegion, onRide, onQuest }) {
+export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest }) {
   const { heightField, solids, regionField, size, dayCycle, landmarkField } = world;
   const { quest: plan } = theme;
   const { spawn, vehicleStart, startHour } = theme.worldShape;
@@ -35,7 +35,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide, 
   const journey = createJourney({ landmarks: theme.landmarks, regionField, onDiscover, onRegion });
   const session = {
     traveller, skiff, explored, journey, quest, wind, energy, recovery, finale, riding: false,
-    advance, begin, resumeFrom, snapshot, skiffInReach, canCallSkiff, setRiding, where, actor,
+    advance, begin, resumeFrom, snapshot, skiffInReach, nextUse, setRiding, where, actor,
   };
 
   /** The traveller as the quest sees them. */
@@ -80,6 +80,15 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide, 
     return !session.riding && traveller.position.distanceTo(skiff.position) < MOUNT_REACH;
   }
 
+  /** What the one Use button of a touch screen would do here, or null. */
+  function nextUse() {
+    const type = quest.offer(actor())?.type;
+    if (type === 'relay' || type === 'seed') return type;
+    if (session.riding) return 'leave';
+    if (skiffInReach()) return 'ride';
+    return canCallSkiff() ? 'call' : null;
+  }
+
   /** Puts the rider on the seat and gives the body the craft's attitude. */
   function holdSeat() {
     const { position, yaw } = skiff;
@@ -113,7 +122,6 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide, 
       traveller.placeAt(x, z, skiff.yaw);
       traveller.velocity.set(skiff.velocity.x * 0.3, 0, skiff.velocity.z * 0.3);
     }
-    onRide?.(riding);
   }
 
   function answerPresses(intent) {

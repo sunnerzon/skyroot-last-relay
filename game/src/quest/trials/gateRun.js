@@ -4,7 +4,7 @@ import { headingX, headingZ } from '../../core/math.js';
 
 export function createGateRun(core, tell) {
   const { gates, width, firstGate, perGate } = core;
-  const run = { core, stage: 'ready', progress: 0, timeLeft: 0, position: core.home, reset, target, update };
+  const run = { core, stage: 'ready', progress: 0, total: gates.length, timeLeft: 0, position: core.home, reset, target, update };
   let before = null;
 
   function reset() {

@@ -1,10 +1,11 @@
 // The running game: reads input, advances play, and moves between the title,
-// the world, the map and the pause screen. Saves as it goes.
+// the world, the map, the pause screen and the results. Saves as it goes.
 import { eraseJourney, writeJourney } from '../save/savedJourney.js';
 
 const LONGEST_FRAME = 0.1, SAVE_EVERY = 6;
+const WORTH_SAVING = new Set(['core', 'relay', 'seed', 'shard']);
 
-export function createGameLoop({ stage, session, view, screen, title, input, keyboardMouse, text }) {
+export function createGameLoop({ stage, session, view, screen, title, results, input, keyboardMouse, touch, sound, theme }) {
   let state = 'title', last = 0, sinceSave = 0, warned = false, hasJourney = false;
 
   function save() {
@@ -12,18 +13,25 @@ export function createGameLoop({ stage, session, view, screen, title, input, key
     if (!hasJourney) return;
     if (writeJourney(session.snapshot()) || warned) return;
     warned = true;
-    screen.notes.jot(text.saveUnavailable);
+    screen.notes.jot(theme.text.saveUnavailable);
   }
 
   function enter(next) {
     state = next;
     screen.setVisible(next === 'playing');
     document.body.dataset.state = next;
-    if (next === 'playing') title.hide();
-    else keyboardMouse.release();
+    sound.hush(next !== 'playing');
+    if (next !== 'playing') {
+      keyboardMouse.release();
+      return;
+    }
+    title.hide();
+    results.hide();
   }
+  /** Always follows a click, tap or key, so sound may start here. */
   function play() {
     hasJourney = true;
+    sound.wake();
     enter('playing');
     keyboardMouse.capture();
   }
@@ -38,6 +46,14 @@ export function createGameLoop({ stage, session, view, screen, title, input, key
     view.settle();
     screen.notes.refreshGoal();
     play();
+  }
+  /** Every step forward is kept at once; the end of the finale shows the results. */
+  function hearQuest({ type }) {
+    if (WORTH_SAVING.has(type)) save();
+    if (type !== 'finaleOver') return;
+    save();
+    enter('results');
+    results.show(session, theme.landmarks);
   }
   function openMap() {
     enter('map');
@@ -61,11 +77,15 @@ export function createGameLoop({ stage, session, view, screen, title, input, key
         if (sinceSave > SAVE_EVERY) save();
       }
     } else if (state === 'map' && (intent.mapPressed || intent.pausePressed)) closeMap();
-    else if (state === 'paused' && intent.pausePressed) play();
+    else if ((state === 'paused' || state === 'results') && intent.pausePressed) play();
 
     if (state === 'map') return; // the map covers the world
     view.update(state === 'playing' ? intent : null, state === 'playing' ? dt : 0);
-    if (state === 'playing') screen.update(view.camera.yaw, dt);
+    if (state === 'playing') {
+      screen.update(view.camera.yaw, dt);
+      touch.showUse(session.nextUse());
+      sound.update(session, dt);
+    }
     stage.render();
   }
 
@@ -92,5 +112,5 @@ export function createGameLoop({ stage, session, view, screen, title, input, key
     requestAnimationFrame(tick);
   }
 
-  return { run, frame, play, startOver, openMap, closeMap, save, state: () => state };
+  return { run, frame, play, startOver, openMap, closeMap, save, hearQuest, state: () => state };
 }

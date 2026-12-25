@@ -1,70 +1,60 @@
-// Words over the world: the goal, region names, discoveries and prompts.
-const REGION_SECONDS = 3.6, DISCOVERY_SECONDS = 5.2, NOTE_SECONDS = 2.4;
+// Words over the world: large announcements, the prompt for E, and one-line
+// notes. Announcements wait their turn; a new region gives way to better news.
+const REGION = 3.2, DISCOVERY = 4.6, NOTE = 3.2; // seconds on screen
 
-export function createFieldNotes(root, { landmarks, journey, text }) {
+export function createFieldNotes(root) {
   const find = (name) => root.querySelector(name);
-  const goal = find('.goal'), count = find('.goal-count'), pips = find('.goal-pips');
-  const place = find('.place'), placeKicker = find('.place-kicker'), placeName = find('.place-name');
-  const prompt = find('.prompt'), promptKey = find('.prompt-key'), promptWords = find('.prompt-words'), note = find('.note');
-  const queue = [];
-  let showing = 0, noteLeft = 0, currentPrompt = '';
+  const place = find('.place'), kicker = find('.place-kicker'), title = find('.place-name'), words = find('.place-words');
+  const prompt = find('.prompt'), key = find('.prompt-key'), promptWords = find('.prompt-words'), note = find('.note');
+  let queue = [], showing = 0, noteLeft = 0;
 
-  for (const mark of landmarks) {
-    const pip = document.createElement('i');
-    pip.dataset.id = mark.id;
-    pips.append(pip);
+  function present(news) {
+    kicker.textContent = news.kicker;
+    title.textContent = news.name;
+    words.textContent = news.detail;
+    place.classList.toggle('discovery', news.isGreat);
+    place.classList.add('shown');
+    showing = news.isGreat ? DISCOVERY : REGION;
   }
 
-  function refreshGoal() {
-    goal.textContent = journey.isComplete() ? text.allFound : text.objective;
-    count.textContent = `${journey.discovered.size} / ${landmarks.length}`;
-    for (const pip of pips.children) pip.classList.toggle('found', journey.discovered.has(pip.dataset.id));
+  /** Big words in the sky. `isGreat` news pushes out plain region names. */
+  function announce(kickerWords, name, isGreat = false, detail = '') {
+    if (isGreat) {
+      queue = queue.filter((news) => news.isGreat);
+      if (showing && !place.classList.contains('discovery')) showing = 0;
+    } else if (showing || queue.length) return;
+    queue.push({ kicker: kickerWords, name, isGreat, detail });
   }
-
-  /** Large title in the upper middle; discoveries push region names aside. */
-  function announce(kicker, name, isDiscovery) {
-    if (isDiscovery) {
-      for (let i = queue.length - 1; i >= 0; i--) if (!queue[i].isDiscovery) queue.splice(i, 1);
-      if (!place.classList.contains('discovery')) showing = 0;
-    }
-    queue.push({ kicker, name, isDiscovery });
-  }
-
-  /** Drops every waiting title. */
   function hush() {
-    queue.length = 0;
+    queue = [];
+    showing = noteLeft = 0;
+    place.classList.remove('shown');
+    note.classList.remove('shown');
   }
 
-  function showPrompt(key, words) {
-    const wanted = words ? `${key} ${words}` : '';
-    if (wanted === currentPrompt) return;
-    currentPrompt = wanted;
-    prompt.classList.toggle('shown', Boolean(words));
-    if (!words) return;
-    promptKey.textContent = key;
-    promptWords.textContent = words;
+  /** The prompt near something usable; without a key it only informs. */
+  function showPrompt(keyName, promptText) {
+    prompt.classList.toggle('shown', Boolean(promptText));
+    if (!promptText) return;
+    prompt.classList.toggle('idle', !keyName);
+    key.textContent = keyName ?? '';
+    promptWords.textContent = promptText;
   }
-
-  function jot(words) {
-    note.textContent = words;
+  function jot(line) {
+    note.textContent = line;
     note.classList.add('shown');
-    noteLeft = NOTE_SECONDS;
+    noteLeft = NOTE;
   }
 
   function update(dt) {
-    showing -= dt;
-    if (showing <= 0.5) place.classList.remove('shown');
-    if (showing <= 0 && queue.length) {
-      const next = queue.shift();
-      placeKicker.textContent = next.kicker;
-      placeName.textContent = next.name;
-      place.classList.toggle('discovery', next.isDiscovery);
-      place.classList.add('shown');
-      showing = next.isDiscovery ? DISCOVERY_SECONDS : REGION_SECONDS;
+    showing = Math.max(0, showing - dt);
+    if (!showing) {
+      if (queue.length) present(queue.shift());
+      else place.classList.remove('shown');
     }
-    if (noteLeft > 0 && (noteLeft -= dt) <= 0) note.classList.remove('shown');
+    noteLeft = Math.max(0, noteLeft - dt);
+    if (!noteLeft) note.classList.remove('shown');
   }
 
-  refreshGoal();
-  return { refreshGoal, announce, hush, showPrompt, jot, update };
+  return { announce, hush, showPrompt, jot, update };
 }

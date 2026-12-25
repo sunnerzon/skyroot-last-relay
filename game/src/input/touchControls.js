@@ -1,5 +1,7 @@
 // Touch: a floating stick under the left thumb, look-drag on the right, and
-// round buttons. Appears at the first touch.
+// round buttons. Appears on a touch screen, or at the first touch.
+import { element, onChange } from '../ui/element.js';
+
 const STICK_REACH = 52, LOOK_SPEED = 0.0052, STICK_SHARE = 0.45;
 
 export function createTouchControls(surface, layer, text) {
@@ -7,35 +9,36 @@ export function createTouchControls(surface, layer, text) {
   const stick = { id: null, x: 0, y: 0, moveX: 0, moveY: 0 }, looks = new Map();
   let lookX = 0, lookY = 0, zoom = 0, running = false, jumping = false, active = false;
 
-  const element = (className, label, parent = layer) => {
-    const node = document.createElement(label === undefined ? 'div' : 'button');
-    node.className = className;
-    if (label !== undefined) node.textContent = label;
-    parent.append(node);
-    return node;
-  };
-  const base = element('stick'), knob = element('stick-knob', undefined, base);
-  const buttons = element('touch-buttons');
-  const jump = element('touch-button jump', text.touchJump, buttons), run = element('touch-button run', text.touchRun, buttons);
-  const ride = element('touch-button ride', text.touchRide, buttons), map = element('touch-button map', text.touchMap, buttons);
+  const base = element('div', 'stick', layer), knob = element('div', 'stick-knob', base);
+  const button = (name, words) => element('button', `touch-button touch-${name}`, layer, words);
+  const jump = button('jump', text.touchJump), run = button('run', text.touchRun), use = button('use', text.touchUse.call);
+  const map = button('map', text.touchMap), pause = button('pause', text.touchPause);
 
-  const press = (node, onDown, onUp) => {
+  const onTouch = (node, down, up) => {
     node.addEventListener('pointerdown', (event) => {
       event.preventDefault();
-      node.classList.add('down');
-      onDown();
+      down();
     });
-    for (const name of ['pointerup', 'pointercancel', 'pointerleave']) {
-      node.addEventListener(name, () => {
-        node.classList.remove('down');
-        onUp?.();
-      });
-    }
+    for (const name of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(name, () => up());
   };
+  const press = (node, onDown, onUp) => onTouch(node, () => {
+    node.classList.add('held');
+    onDown();
+  }, () => {
+    node.classList.remove('held');
+    onUp?.();
+  });
   press(jump, () => { pressed.add('jumpPressed'); jumping = true; }, () => { jumping = false; });
-  press(run, () => { running = !running; run.classList.toggle('on', running); });
-  press(ride, () => pressed.add('touchRidePressed'));
+  press(use, () => pressed.add('touchRidePressed'));
   press(map, () => pressed.add('mapPressed'));
+  press(pause, () => pressed.add('pausePressed'));
+  onTouch(run, () => { running = !running; run.classList.toggle('held', running); }, () => {}); // stays on until tapped again
+
+  /** What the Use button would do now, or null when it can do nothing. */
+  const showUse = onChange((kind) => {
+    use.textContent = text.touchUse[kind ?? 'call'];
+    use.classList.toggle('ready', Boolean(kind));
+  });
 
   function show() {
     if (active) return;
@@ -47,6 +50,7 @@ export function createTouchControls(surface, layer, text) {
     base.classList.toggle('held', stick.id !== null);
   }
 
+  if (matchMedia('(pointer: coarse)').matches) show();
   addEventListener('pointerdown', (event) => { if (event.pointerType === 'touch') show(); }, true);
   surface.addEventListener('pointerdown', (event) => {
     if (event.pointerType !== 'touch') return;
@@ -94,5 +98,5 @@ export function createTouchControls(surface, layer, text) {
     return state;
   }
 
-  return { read };
+  return { read, showUse };
 }
