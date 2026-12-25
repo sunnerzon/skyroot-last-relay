@@ -139,13 +139,16 @@ export function createWorldMap(panel, { size, image, explored, regions, landmark
     }
     context.restore();
 
-    const radius = clamp(9 + view.zoom * 3.2, 11, 21);
+    const radius = clamp(9 + view.zoom * 3.2, 11, 21), named = [];
     for (const mark of landmarks) {
       const found = journey.discovered.has(mark.id), at = toScreen(mark.x, mark.z);
       const relay = questLayer.drawMark(context, at.u, at.v, radius, mark);
       if (!relay) drawLandmark(context, at.u, at.v, found ? radius : radius * 0.86, mark, found, colors);
+      if (found || relay) named.push([mark.name, at]);
+    }
+    for (const [name, at] of named) { // after every symbol, so none covers a name
       const drop = questLayer.crowdsBelow(place, at.u, at.v, radius + 26) ? -radius - 12 : radius + 12;
-      if (found || relay) drawLabel(context, mark.name, at.u, at.v + drop, `600 13px ${font}`, colors.ink, colors.paper);
+      drawLabel(context, name, at.u, at.v + drop, `600 13px ${font}`, colors.ink, colors.paper);
     }
     questLayer.drawFinds(context, place, radius * 0.62);
     questLayer.drawGoal(context, place, radius * 0.7);
