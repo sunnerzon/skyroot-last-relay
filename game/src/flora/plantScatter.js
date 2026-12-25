@@ -3,13 +3,14 @@
 import * as THREE from 'three';
 import { TAU, lerp } from '../core/math.js';
 import { cellSeed, createRandom } from '../core/random.js';
-import { plantKinds, bloomTints } from './plantModels.js';
+import { plantKinds } from './plantModels.js';
 
 export const CELL = 64;
 const HECTARES = (CELL * CELL) / 10000;
+const DOWNWIND_YAW = -0.35; // bent trees lean this way, give or take
 const kindNames = Object.keys(plantKinds);
 
-export function createPlantScatter({ seed, regions, regionField, canopy, noise, heightField, clearings }) {
+export function createPlantScatter({ seed, regions, regionField, canopy, noise, heightField, clearings, plantings }) {
   const weights = new Float32Array(regions.length);
   const cells = new Map();
   const half = heightField.size / 2;
@@ -17,7 +18,13 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
   for (const kind of kindNames) peak[kind] = Math.max(...regions.map((region) => region.flora[kind] || 0));
   const foliage = regions.map((region) => region.foliage.map((hex) => new THREE.Color(hex)));
   const rocks = regions.map((region) => new THREE.Color(region.ground.rock));
-  const blooms = bloomTints.map((hex) => new THREE.Color(hex));
+
+  const planted = new Map();
+  for (const [kind, x, z, size] of plantings) {
+    const key = `${kind},${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+    if (!planted.has(key)) planted.set(key, []);
+    planted.get(key).push({ x, z, size });
+  }
 
   const isCleared = (x, z) => clearings.some((c) => Math.hypot(x - c.x, z - c.z) < c.radius);
 
@@ -29,7 +36,6 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
 
   /** Picks the tint from the region that owns most of this spot. */
   function chooseTint(tint, x, z, random) {
-    if (tint === 'bloom') return blooms[Math.floor((noise.noise(x / 40, z / 40) * 0.5 + 0.5 + random() * 0.35) * blooms.length) % blooms.length];
     let pick = random(), owner = 0;
     while (owner < weights.length - 1 && (pick -= weights[owner]) > 0) owner++;
     return tint === 'rock' ? rocks[owner] : foliage[owner][Math.floor(random() * foliage[owner].length)];
@@ -41,17 +47,23 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
     let density = 0;
     for (let i = 0; i < weights.length; i++) density += weights[i] * (regions[i].flora[kind] || 0);
     if (rules.tree) density *= canopy.clumpAt(x, z);
-    if (kind === 'flower') density *= noise.noise(x / 26 + 5, z / 26) > 0.05 ? 2 : 0.1;
+    if (rules.patch) density *= noise.noise(x / rules.patch + rules.patch, z / rules.patch) > 0.08 ? 2 : 0.12;
     if (random() * peak[kind] * 2 > density) return null;
     const ground = heightField.surfaceHeight(x, z), above = ground - heightField.waterLevel(x, z);
     if (above < rules.shore || above > (rules.highest ?? Infinity)) return null;
     if (heightField.roadDistanceAt(x, z) < (rules.trunk ? 2.5 : 1) || steepnessAt(x, z) > rules.maxSlope) return null;
     if (isCleared(x, z)) return null;
 
-    const size = lerp(rules.size[0], rules.size[1], random() ** (rules.tint === 'rock' ? 2.4 : 1.2));
+    return stand(rules, x, z, lerp(rules.size[0], rules.size[1], random() ** (rules.tint === 'rock' ? 2.4 : 1.2)), random);
+  }
+
+  /** Gives a plant of this size its footing, its turn and its colour. */
+  function stand(rules, x, z, size, random) {
     const y = heightField.groundHeight(x, z) - 0.12 * size;
+    regionField.weightsAt(x, z, weights);
     const color = chooseTint(rules.tint, x, z, random);
-    return { x, y, z, size, yaw: random() * TAU, lean: rules.tint === 'rock' ? (random() - 0.5) * 0.5 : (random() - 0.5) * 0.09, light: 0.86 + random() * 0.24, color };
+    const yaw = rules.bent ? DOWNWIND_YAW + (random() - 0.5) * 0.9 : random() * TAU;
+    return { x, y, z, size, yaw, lean: rules.tint === 'rock' ? (random() - 0.5) * 0.5 : (random() - 0.5) * 0.09, light: 0.86 + random() * 0.24, color };
   }
 
   function growCell(ix, iz) {
@@ -59,16 +71,19 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
     kindNames.forEach((kind, salt) => {
       const random = createRandom(cellSeed(ix, iz, seed + salt));
       const list = [];
+      const rules = plantKinds[kind];
+      const add = (item) => {
+        list.push(item);
+        if (rules.trunk) cell.solids.push({ x: item.x, z: item.z, radius: rules.trunk * item.size, bottom: item.y - 2, top: item.y + rules.top * item.size });
+      };
       const tries = Math.floor(peak[kind] * 2 * HECTARES + random());
       for (let i = 0; i < tries; i++) {
         const x = (ix + random()) * CELL, z = (iz + random()) * CELL;
         if (Math.abs(x) > half - 4 || Math.abs(z) > half - 4) continue;
         const item = plant(kind, x, z, random);
-        if (!item) continue;
-        list.push(item);
-        const rules = plantKinds[kind];
-        if (rules.trunk) cell.solids.push({ x: item.x, z: item.z, radius: rules.trunk * item.size, bottom: item.y - 2, top: item.y + rules.top * item.size });
+        if (item) add(item);
       }
+      for (const { x, z, size } of planted.get(`${kind},${ix},${iz}`) || []) add(stand(rules, x, z, size, random));
       cell.plants[kind] = list;
     });
     return cell;

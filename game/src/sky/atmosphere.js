@@ -37,7 +37,7 @@ export const airGlsl = /* glsl */ `
     float far = length(ray);
     vec3 dir = ray / max(far, 0.001);
     float lowland = exp(-max(worldPosition.y, 0.0) / 120.0);
-    float amount = 1.0 - exp(-far * uHaze * 0.000155 * (0.5 + 0.85 * lowland));
+    float amount = 1.0 - exp(-far * uHaze * 0.000155 * (0.8 + 0.65 * lowland));
     amount = max(amount, smoothstep(3600.0, 6800.0, far));
     vec3 air = skyGradient(normalize(vec3(dir.x, max(dir.y, 0.0) * 0.5 + 0.015, dir.z)));
     return mix(color, air, amount);

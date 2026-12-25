@@ -3,29 +3,31 @@
 
 // Hours are 0..24. Values between two keys are blended.
 export const dayKeys = [
-  { hour: 0, zenith: '#0c1638', horizon: '#2b3f6e', glow: '#4b5f94', sun: '#9db8ff', sunPower: 0.55, sky: '#5470b8', earth: '#27304a', ambient: 1.0, haze: 0.9, stars: 1 },
-  { hour: 4.6, zenith: '#16224f', horizon: '#51588c', glow: '#8d709a', sun: '#a9b8f5', sunPower: 0.45, sky: '#5f74b4', earth: '#2d3148', ambient: 1.0, haze: 1.1, stars: 0.8 },
-  { hour: 6.2, zenith: '#4668a8', horizon: '#f0b592', glow: '#ff9a62', sun: '#ffb27a', sunPower: 2.1, sky: '#9fb0dc', earth: '#7a6656', ambient: 1.25, haze: 1.35, stars: 0.1 },
-  { hour: 8.5, zenith: '#3b80cc', horizon: '#cfe3ea', glow: '#ffe3b0', sun: '#ffe2b4', sunPower: 3.3, sky: '#b4d4f2', earth: '#8f8a66', ambient: 1.35, haze: 1.05, stars: 0 },
-  { hour: 13, zenith: '#2f7cd0', horizon: '#c4e3f0', glow: '#fff3d4', sun: '#fff0d6', sunPower: 3.7, sky: '#b8dcfa', earth: '#98946c', ambient: 1.4, haze: 0.9, stars: 0 },
-  { hour: 16.8, zenith: '#3d79c0', horizon: '#ecdcc0', glow: '#ffd08a', sun: '#ffd69a', sunPower: 3.4, sky: '#b6cdea', earth: '#94805e', ambient: 1.3, haze: 1.05, stars: 0 },
-  { hour: 18.6, zenith: '#465c9e', horizon: '#f7a878', glow: '#ff7d4a', sun: '#ff9c62', sunPower: 2.4, sky: '#a99fcf', earth: '#7a5a54', ambient: 1.2, haze: 1.3, stars: 0.05 },
-  { hour: 20.2, zenith: '#1d2a5e', horizon: '#7a5f8f', glow: '#b2688a', sun: '#a9b4f2', sunPower: 0.5, sky: '#6474b6', earth: '#33334e', ambient: 1.0, haze: 1.15, stars: 0.7 },
-  { hour: 24, zenith: '#0c1638', horizon: '#2b3f6e', glow: '#4b5f94', sun: '#9db8ff', sunPower: 0.55, sky: '#5470b8', earth: '#27304a', ambient: 1.0, haze: 0.9, stars: 1 },
+  { hour: 0, zenith: '#101d46', horizon: '#3a4f86', glow: '#5a6ba8', sun: '#9fbcff', sunPower: 0.95, sky: '#6280c8', earth: '#2f3a5c', ambient: 1.35, haze: 0.8, stars: 1 },
+  { hour: 4.6, zenith: '#1b2a60', horizon: '#6a6aa6', glow: '#a67eb0', sun: '#b3c0f8', sunPower: 0.8, sky: '#6d80c4', earth: '#363c5a', ambient: 1.3, haze: 1, stars: 0.75 },
+  { hour: 6.2, zenith: '#4a63ae', horizon: '#f6b7a0', glow: '#ff9a72', sun: '#ffb88a', sunPower: 2.2, sky: '#a9b0e0', earth: '#7d665e', ambient: 1.3, haze: 1.3, stars: 0.1 },
+  { hour: 8.5, zenith: '#3f78c4', horizon: '#d9dcec', glow: '#ffe0b8', sun: '#ffe2b4', sunPower: 3.1, sky: '#b4cdf2', earth: '#948a6c', ambient: 1.3, haze: 1, stars: 0 },
+  { hour: 13, zenith: '#3a78c8', horizon: '#cfe0f0', glow: '#fff0d4', sun: '#fff0d6', sunPower: 3.5, sky: '#b8d4f8', earth: '#9a9070', ambient: 1.35, haze: 0.9, stars: 0 },
+  { hour: 16, zenith: '#3f74c0', horizon: '#e4d6d8', glow: '#ffe0b4', sun: '#ffe6bc', sunPower: 3.8, sky: '#c4d2ee', earth: '#a8926e', ambient: 1.4, haze: 1, stars: 0 },
+  { hour: 17.2, zenith: '#4168b4', horizon: '#f0c8b8', glow: '#ffc890', sun: '#ffdeb0', sunPower: 4, sky: '#bfc9ea', earth: '#a88a6a', ambient: 1.45, haze: 1.1, stars: 0.02 },
+  { hour: 18.4, zenith: '#4158a4', horizon: '#f5a68c', glow: '#ff8450', sun: '#ff9f66', sunPower: 2.5, sky: '#9c94d2', earth: '#785a5c', ambient: 1.2, haze: 1.25, stars: 0.12 },
+  { hour: 20, zenith: '#202f70', horizon: '#8a6ba2', glow: '#c0749a', sun: '#aebcf8', sunPower: 0.9, sky: '#7084cc', earth: '#3c3f62', ambient: 1.3, haze: 1, stars: 0.7 },
+  { hour: 24, zenith: '#101d46', horizon: '#3a4f86', glow: '#5a6ba8', sun: '#9fbcff', sunPower: 0.95, sky: '#6280c8', earth: '#2f3a5c', ambient: 1.35, haze: 0.8, stars: 1 },
 ];
 
-export const waterColors = { shallow: '#5fc9c0', deep: '#1c5f8f', foam: '#f6fbf4' };
+export const waterColors = { shallow: '#4fb3ac', deep: '#1f5f7c', foam: '#fbf3e6' };
 
-export const roadColors = { surface: '#d9bf8c', edge: '#a88f62', bridge: '#8a6547', bridgeRail: '#6b4c37' };
+export const roadColors = { surface: '#ffe9bf', edge: '#c89c68', bridge: '#dcc3a0', bridgeRail: '#cbab84' };
 
 export const travellerColors = {
-  coat: '#c8493a', coatDark: '#8f3230', trousers: '#3c4766', boots: '#4a3428',
-  skin: '#e9b48c', hair: '#3a2a2a', scarf: '#ffd05c', pack: '#7d5a3c', glider: '#ffd05c', gliderTrim: '#c8493a',
+  helmet: '#f1e6d2', visor: '#16333f', signal: '#49e4d6', cape: '#cc5430', capeDark: '#a23f26', capeMark: '#f1dcb8',
+  coat: '#e2cfae', trousers: '#96795e', boots: '#85532f', leather: '#8a5a3a', bedroll: '#4e8a8c',
+  glider: '#f3e4c4', gliderTrim: '#b96649',
 };
 
-export const vehicleColors = { hull: '#f1e6cf', trim: '#c8493a', dark: '#3c4766', glow: '#7fe8ff', sail: '#ffd05c' };
+export const vehicleColors = { hull: '#2f9aa0', deck: '#c79a6a', trim: '#e9d7b4', dark: '#1d3e64', copper: '#b96649', glow: '#49e4d6', sail: '#f3e6cb' };
 
 export const mapColors = {
-  paper: '#efe3c6', ink: '#463a2e', road: '#fff2cf', roadEdge: '#7a6244',
-  shallow: '#8fcfc8', deep: '#3f86a8', unknown: '#d9cba8', player: '#c8493a', waypoint: '#e2482f',
+  paper: '#f0e2c4', ink: '#3b3a4a', road: '#fff4d8', roadEdge: '#8a6a4a',
+  shallow: '#8ac7c6', deep: '#37789a', unknown: '#d9c9a8', player: '#b96649', waypoint: '#e2482f',
 };

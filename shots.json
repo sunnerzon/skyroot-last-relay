@@ -1,6 +1,6 @@
 [
   { "name": "1-vista.jpg", "query": "?shot=vista&seed=1" },
-  { "name": "2-traveller.jpg", "query": "?shot=traveller&seed=1" },
+  { "name": "2-glide.jpg", "query": "?shot=glide&seed=1" },
   { "name": "3-skiff.jpg", "query": "?shot=skiff&seed=1" },
-  { "name": "4-map.jpg", "query": "?shot=map&seed=1" }
+  { "name": "4-night.jpg", "query": "?shot=night&seed=1" }
 ]

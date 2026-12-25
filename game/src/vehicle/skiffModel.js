@@ -1,53 +1,84 @@
-// The skiff's look: a small boat with a stub mast and two glowing lift rings.
-// Placeholder design, 4.6 m long, facing -z, origin at the waterline.
+// The Skiff's look: a teal spindle hull with a cream triangular sail and
+// copper lift rings. 4.6 m long, facing -z, origin at the waterline.
 import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { giveAir } from '../sky/atmosphere.js';
 
 export const SEAT = { y: -0.28, z: 0.35 }; // where the rider's feet origin goes
 
-function hull(builder, colors) {
-  // Cross sections from nose to stern: [z, half width, deck height, keel depth].
-  const ribs = [[-2.7, 0.04, 0.62, 0.42], [-2.0, 0.42, 0.46, -0.05], [-1.0, 0.74, 0.36, -0.26], [0.3, 0.84, 0.34, -0.3], [1.4, 0.76, 0.42, -0.22], [2.1, 0.6, 0.58, 0.02]];
-  for (let i = 1; i < ribs.length; i++) {
-    const [za, wa, ya, ka] = ribs[i - 1], [zb, wb, yb, kb] = ribs[i];
+// Cross sections from nose to stern: [z, half width, deck height, keel depth].
+const RIBS = [[-2.9, 0.03, 0.72, 0.55], [-2.3, 0.34, 0.54, 0.05], [-1.5, 0.62, 0.42, -0.2], [-0.5, 0.8, 0.36, -0.32], [0.5, 0.84, 0.36, -0.34], [1.4, 0.72, 0.44, -0.24], [2.1, 0.46, 0.6, 0.04], [2.6, 0.12, 0.82, 0.4]];
+
+/** Two flat chines a side, a cream gunwale, and a sunk wooden deck. */
+function layHull(b, colors) {
+  const quad = (p, q, r, s, color) => b.faces([p, q, r, p, r, s], color, {});
+  for (let i = 1; i < RIBS.length; i++) {
+    const [za, wa, ya, ka] = RIBS[i - 1], [zb, wb, yb, kb] = RIBS[i];
     for (const s of [-1, 1]) {
-      const a = [s * wa, ya, za], b = [s * wb, yb, zb], c = [0, ka, za], d = [0, kb, zb];
-      builder.faces(s > 0 ? [a, c, b, b, c, d] : [a, b, c, b, d, c], colors.hull, { foot: colors.trim });
-      const innerA = [s * wa * 0.86, ya - 0.02, za], innerB = [s * wb * 0.86, yb - 0.02, zb];
-      builder.faces(s > 0 ? [a, b, innerA, b, innerB, innerA] : [a, innerA, b, b, innerA, innerB], colors.trim, {});
-      const floorA = [0, ya - 0.24, za], floorB = [0, yb - 0.24, zb];
-      builder.faces(s > 0 ? [innerA, innerB, floorA, innerB, floorB, floorA] : [innerA, floorA, innerB, innerB, floorA, floorB], colors.dark, {});
+      const rim = [[s * wa, ya, za], [s * wb, yb, zb]];
+      const chine = [[s * wa * 0.86, ya * 0.35 + ka * 0.65, za], [s * wb * 0.86, yb * 0.35 + kb * 0.65, zb]];
+      const keel = [[0, ka, za], [0, kb, zb]];
+      const inner = [[s * wa * 0.84, ya, za], [s * wb * 0.84, yb, zb]], floor = [[s * wa * 0.7, ya - 0.2, za], [s * wb * 0.7, yb - 0.2, zb]];
+      quad(rim[0], rim[1], chine[1], chine[0], colors.hull);
+      quad(chine[0], chine[1], keel[1], keel[0], colors.dark);
+      quad(rim[0], rim[1], inner[1], inner[0], colors.trim);
+      quad(inner[0], inner[1], floor[1], floor[0], colors.dark);
+      quad(floor[0], floor[1], [0, yb - 0.2, zb], [0, ya - 0.2, za], colors.deck);
     }
   }
-  builder.faces([[-0.6, 0.58, 2.1], [0, 0.02, 2.1], [0.6, 0.58, 2.1]], colors.trim, {});
+}
+
+function fitOut(b, colors) {
+  b.box(0.66, 0.14, 0.52, colors.copper, { at: [0, 0.38, 0.42] });
+  b.box(0.66, 0.46, 0.1, colors.copper, { at: [0, 0.62, 0.74], turn: [0.2, 0, 0] });
+  b.tube(0.035, 0.05, 0.6, 5, colors.dark, { at: [0, 0.62, -0.62], turn: [0.5, 0, 0] });
+  b.tube(0.03, 0.03, 0.74, 5, colors.trim, { at: [0, 0.9, -0.48], turn: [0, 0, Math.PI / 2] });
+  b.box(0.5, 0.34, 0.42, '#b98a5e', { at: [0, 0.4, 1.62] });
+  b.tube(0.1, 0.1, 0.62, 8, colors.trim, { at: [0, 0.66, 1.62], turn: [0, 0, Math.PI / 2] });
+  for (const side of [-1, 1]) {
+    b.box(0.78, 0.09, 0.42, colors.copper, { at: [side * 1.06, 0.14, 0.75], turn: [0, 0, side * -0.16] });
+    b.ring(0.46, 0.09, 16, colors.copper, { at: [side * 1.62, 0.04, 0.75], turn: [Math.PI / 2, 0, 0] });
+    b.box(0.05, 0.3, 0.62, colors.copper, { at: [side * 0.4, 0.68, 2.2], turn: [-0.25, side * -0.5, side * -0.25] });
+  }
+}
+
+/** A tall lateen sail, bellied to one side, on a raked mast. */
+function rigSail(b, colors) {
+  b.tube(0.04, 0.07, 3.9, 6, colors.dark, { at: [0, 2.15, 1.12], turn: [0.12, 0, 0] });
+  b.tube(0.035, 0.045, 2.9, 5, colors.dark, { at: [0, 1.32, 2.35], turn: [Math.PI / 2 - 0.2, 0, 0] });
+  const at = (up, back) => {
+    const luff = 1.06 + up * 0.36, foot = 1.06 + back * 0.56;
+    return [0.3 * Math.sin(up * Math.PI) * Math.sin(back * Math.PI), foot + up * (3.95 - foot), luff + back * (1 - up) * 2.65];
+  };
+  const rows = 8, columns = 5;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
+    const p = at(r / rows, c / columns), q = at(r / rows, (c + 1) / columns), s = at((r + 1) / rows, (c + 1) / columns), t = at((r + 1) / rows, c / columns);
+    b.faces([p, q, s, p, s, t], r === 2 || r === 5 ? colors.copper : colors.sail, {});
+  }
 }
 
 export function createSkiffModel(colors) {
   const material = giveAir(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { key: 'traveller' });
   const glowMaterial = giveAir(new THREE.MeshBasicMaterial({ color: colors.glow }), { key: 'plainGlow' });
-  const root = new THREE.Group();
-
-  const body = createMeshBuilder(9);
-  hull(body, colors);
-  body.box(0.62, 0.16, 0.5, colors.trim, { at: [0, 0.4, 0.42] });
-  body.box(0.62, 0.42, 0.1, colors.trim, { at: [0, 0.62, 0.72], turn: [0.2, 0, 0] });
-  body.tube(0.035, 0.05, 0.55, 5, colors.dark, { at: [0, 0.62, -0.62], turn: [0.5, 0, 0] });
-  body.tube(0.03, 0.03, 0.72, 5, colors.trim, { at: [0, 0.88, -0.5], turn: [0, 0, Math.PI / 2] });
-  body.tube(0.05, 0.07, 2.1, 6, colors.dark, { at: [0, 1.45, 1.55], turn: [0.16, 0, 0] });
-  body.faces([[0, 2.45, 1.68], [0, 0.85, 1.6], [0, 1.05, 3.0]], colors.sail, {});
+  const root = new THREE.Group(), body = createMeshBuilder(9), lights = createMeshBuilder(10);
+  layHull(body, colors);
+  fitOut(body, colors);
+  rigSail(body, colors);
+  const hull = new THREE.Mesh(body.build(), material);
+  hull.castShadow = hull.receiveShadow = true;
   for (const side of [-1, 1]) {
-    body.box(0.6, 0.08, 0.5, colors.trim, { at: [side * 1.0, 0.1, 0.55], turn: [0, 0, side * -0.18] });
-    body.ring(0.42, 0.09, 14, colors.hull, { at: [side * 1.45, 0.02, 0.55], turn: [Math.PI / 2, 0, 0] });
+    for (let i = 2; i < 6; i++) {
+      const [za, wa, ya] = RIBS[i - 1], [zb, wb, yb] = RIBS[i];
+      const turn = Math.atan2(side * (wb - wa), zb - za);
+      lights.box(0.02, 0.05, Math.hypot(wb - wa, zb - za) * 0.94, colors.glow, { at: [side * ((wa + wb) / 2 + 0.005), (ya + yb) / 2 - 0.1, (za + zb) / 2], turn: [0, turn, 0] });
+    }
   }
-  body.ring(0.3, 0.07, 12, colors.hull, { at: [0, -0.02, -1.75], turn: [Math.PI / 2, 0, 0] });
-  const mesh = new THREE.Mesh(body.build(), material);
-  mesh.castShadow = mesh.receiveShadow = true;
-  root.add(mesh);
+  lights.blob(0.09, 1, colors.glow, { at: [0, 0.74, -2.82] });
+  root.add(hull, new THREE.Mesh(lights.build(), glowMaterial));
 
-  const rings = [[-1.45, -0.02, 0.55, 0.33], [1.45, -0.02, 0.55, 0.33], [0, -0.1, -1.75, 0.22]].map(([x, y, z, radius]) => {
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.7, 0.07, 14), glowMaterial);
-    disc.position.set(x, y, z);
+  const rings = [-1.62, 1.62].map((x) => {
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.24, 0.07, 14), glowMaterial);
+    disc.position.set(x, 0, 0.75);
     root.add(disc);
     return disc;
   });

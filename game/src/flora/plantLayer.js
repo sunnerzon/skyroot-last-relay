@@ -10,8 +10,8 @@ const VIEW_MARGIN = 0.32; // radians kept outside the view, so turning is safe
 const MOVE_STEP = 5, TURN_STEP = 0.16;
 const FAR_LIMIT = Math.max(...Object.values(plantKinds).map((kind) => kind.far));
 
-export const swayHead = 'attribute float leaf;';
-export const swayMove = /* glsl */ `
+const swayHead = 'attribute float leaf;';
+const swayMove = /* glsl */ `
   #ifdef USE_INSTANCING_COLOR
     vColor.rgb = mix(color.rgb, vColor.rgb, leaf);
   #endif
@@ -21,19 +21,26 @@ export const swayMove = /* glsl */ `
     transformed.xz += SWAY_AMOUNT * leaf * gust * position.y * vec2(0.8, 0.45);
   #endif`;
 
-function createPlantMaterial(kind, isRock) {
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const amount = isRock ? '0.0' : kind === 'reed' || kind === 'flower' ? '0.06' : '0.012';
-  return giveAir(material, { key: `plant${amount}`, vertexHead: swayHead, vertexMove: swayMove.replace('SWAY_AMOUNT', amount) });
+const SWAY = { goldGrass: '0.07', reed: '0.06', copperShrub: '0.03', windPine: '0.012' };
+
+function createPlantMaterial(kind, atlas) {
+  const amount = SWAY[kind] || '0.0', glows = kind === 'crystal';
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas, alphaTest: atlas ? 0.5 : 0 });
+  return giveAir(material, {
+    key: `plant${amount}${atlas ? 'card' : ''}${glows ? 'glow' : ''}`,
+    vertexHead: swayHead,
+    vertexMove: swayMove.replace('SWAY_AMOUNT', amount),
+    colorCode: glows ? 'totalEmissiveRadiance += vColor.rgb * smoothstep(0.1, 0.3, vColor.b - vColor.r) * 0.5;' : '',
+  });
 }
 
-export function createPlantLayer(scatter, richness = 1) {
+export function createPlantLayer(scatter, atlas, richness = 1) {
   const group = new THREE.Group();
   const pools = {};
   for (const [kind, rules] of Object.entries(plantKinds)) {
-    const material = createPlantMaterial(kind, rules.tint === 'rock');
     const makePool = (far) => {
-      const pool = { geometry: rules.build(far), material, mesh: null, capacity: 0, count: 0, shadow: !far && kind !== 'flower' };
+      const geometry = rules.build(far), material = createPlantMaterial(kind, geometry.attributes.uv ? atlas : null);
+      const pool = { geometry, material, mesh: null, capacity: 0, count: 0, casts: !far && !rules.flat, receives: !far };
       reserve(pool, 256);
       return pool;
     };
@@ -51,8 +58,8 @@ export function createPlantLayer(scatter, richness = 1) {
       old.dispose();
     }
     mesh.frustumCulled = false;
-    mesh.castShadow = pool.shadow;
-    mesh.receiveShadow = pool.shadow;
+    mesh.castShadow = pool.casts;
+    mesh.receiveShadow = pool.receives;
     pool.mesh = mesh;
     pool.capacity = capacity;
     group.add(mesh);
