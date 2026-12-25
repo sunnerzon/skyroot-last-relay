@@ -1,0 +1,67 @@
+// The quest in numbers: what there is to find, where it roughly lies and how
+// the wind behaves. Offsets are metres from a landmark; quest/questSites.js
+// settles every one of them onto the real terrain.
+export const quest = {
+  seed: 'heartRing',
+  camp: 'windpost',
+  relays: ['relayWest', 'relayEast', 'relayNorth'],
+  reach: { height: 6, socket: 9, seed: 14, core: 3.4, shard: 2.6, camp: 60 },
+
+  // Each relay's core is won in a different way.
+  cores: [
+    { id: 'tide', relay: 'relayWest', trial: 'glideCatch', name: 'Tide Core', height: 15, reach: 6.5, shore: { near: 40, far: 330 }, open: 18, leap: { near: 60, far: 150 } },
+    {
+      id: 'copper', relay: 'relayEast', trial: 'gateRun', name: 'Copper Core', width: 8.5, firstGate: 11, perGate: 7.5,
+      // Bearings turn around the relay; 0 points at the Heart Ring.
+      gates: [
+        { bearing: 0.55, distance: 95 }, { bearing: 1.15, distance: 130 }, { bearing: 1.7, distance: 165 },
+        { bearing: 2.2, distance: 150 }, { bearing: 2.75, distance: 165 }, { bearing: 3.3, distance: 130 },
+      ],
+    },
+    {
+      id: 'grove', relay: 'relayNorth', trial: 'wispChase', name: 'Grove Core', pace: 7.4, leash: 34, patience: 5,
+      stops: [
+        { bearing: 0.5, distance: 58 }, { bearing: 1.0, distance: 88 }, { bearing: 1.5, distance: 72 },
+        { bearing: 1.95, distance: 104 }, { bearing: 2.45, distance: 82 }, { bearing: 2.9, distance: 112 },
+      ],
+    },
+  ],
+
+  // Columns that lift a glider, and rivers of air that carry it along.
+  updrafts: [
+    { id: 'ridge', near: 'windpost', dx: 0, dz: -46, height: 44, radius: 13 },
+    { id: 'shore', core: 'tide', height: 16, radius: 13 },
+    { id: 'west', near: 'relayWest', dx: 34, dz: 22, height: 62, radius: 13, opensWith: 'relayWest' },
+    { id: 'east', near: 'relayEast', dx: -34, dz: 22, height: 62, radius: 13, opensWith: 'relayEast' },
+    { id: 'north', near: 'relayNorth', dx: 22, dz: 36, height: 58, radius: 13, opensWith: 'relayNorth' },
+    { id: 'ringSouth', near: 'heartRing', dx: 0, dz: 176, height: 70, radius: 15 },
+  ],
+  currents: [
+    { id: 'ridgeRun', from: 'ridge', to: 'ringSouth', stopShort: 60 },
+    { id: 'westRun', from: 'west', to: 'ringSouth', stopShort: 40, opensWith: 'relayWest' },
+    { id: 'eastRun', from: 'east', to: 'ringSouth', stopShort: 40, opensWith: 'relayEast' },
+    { id: 'northRun', from: 'north', to: 'ringSouth', stopShort: 40, bend: { x: 210, z: 20 }, opensWith: 'relayNorth' },
+  ],
+  current: { radius: 15, speed: 37, clearance: 26, arch: 14 },
+
+  // Twelve shards; each one widens the wind bar.
+  shards: [
+    { near: 'windpost', dx: 14, dz: -20 },
+    { current: 'ridgeRun', at: 0.16 },
+    { current: 'ridgeRun', at: 0.55 },
+    { updraft: 'ridge', up: 0.94 },
+    { near: 'heartRing', dx: 60, dz: 120 },
+    { updraft: 'ringSouth', up: 0.92 },
+    { near: 'relayWest', dx: 60, dz: -52 },
+    { updraft: 'shore', up: 0.5 },
+    { near: 'relayEast', dx: 72, dz: 58 },
+    { current: 'eastRun', at: 0.4 },
+    { near: 'relayNorth', dx: -66, dz: 48 },
+    { current: 'northRun', at: 0.35 },
+  ],
+
+  wind: { base: 100, perShard: 10, surge: 21, boost: 10, groundRefill: 17, streamRefill: 48, wakeAt: 0.18 },
+  recovery: { swim: 4.5, fallSpeed: 34, border: 70, fadeOut: 0.45, fadeIn: 0.7 },
+  relayRise: 3.2, // seconds a relay takes to reach full light
+  finaleLength: 15,
+};

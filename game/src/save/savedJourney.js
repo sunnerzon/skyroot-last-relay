@@ -1,9 +1,21 @@
 // Keeps the journey in this browser. Storage may be blocked, full or damaged;
 // every path here answers with null or false instead of throwing.
-const KEY = 'openworld.journey.v1';
+const KEY = 'skyroot.journey.v1';
 
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const isPlace = (place) => Boolean(place) && isNumber(place.x) && isNumber(place.z);
+
+const words = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
+const count = (value) => (isNumber(value) && value >= 0 ? value : 0);
+
+/** The right shapes only; the quest itself drops ids it does not know. */
+function checkedQuest(quest) {
+  const { cores, relays, shards, seedLit, camp, lesson, elapsed, falls } = quest && typeof quest === 'object' ? quest : {};
+  return {
+    cores: words(cores), relays: words(relays), shards: words(shards), seedLit: seedLit === true, camp,
+    lesson: count(lesson), elapsed: count(elapsed), falls: count(falls),
+  };
+}
 
 /** Accepts only data this version wrote; anything odd is dropped. */
 function checked(data, worldSize) {
@@ -15,9 +27,10 @@ function checked(data, worldSize) {
     skiff: inside(data.skiff) ? { x: data.skiff.x, z: data.skiff.z, yaw: isNumber(data.skiff.yaw) ? data.skiff.yaw : 0 } : null,
     riding: data.riding === true,
     hour: isNumber(data.hour) && data.hour >= 0 && data.hour < 24 ? data.hour : 9,
-    discovered: Array.isArray(data.discovered) ? data.discovered.filter((id) => typeof id === 'string') : [],
+    discovered: words(data.discovered),
     waypoint: inside(data.waypoint) ? { x: data.waypoint.x, z: data.waypoint.z } : null,
     explored: typeof data.explored === 'string' ? data.explored : '',
+    quest: checkedQuest(data.quest),
   };
 }
 

@@ -3,6 +3,7 @@
 export { worldShape } from './worldShape.js';
 export { regions } from './regions.js';
 export { landmarks } from './landmarks.js';
+export { quest } from './quest.js';
 export { routes } from './routes.js';
 export { dayKeys, waterColors, roadColors, travellerColors, vehicleColors, mapColors } from './palette.js';
 export { text } from './text.js';

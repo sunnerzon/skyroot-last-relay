@@ -6,14 +6,16 @@ import { clamp, damp, headingX, headingZ, wrapAngle, yawTowards } from '../core/
 const HOVER = 1.15, HULL_RADIUS = 1.5, HULL_HEIGHT = 1.6, HALF_LENGTH = 2.3;
 const CRUISE = 25, BOOST = 35, REVERSE = 7, THRUST = 15, BRAKE = 24;
 const GRIP = 2.7, TURN = 1.55, GRAVITY = 20;
-const CALL_SPEED = 32, CALL_STOP = 5.5, CALL_RANGE = 90;
+const CALL_SPEED = 32, CALL_STOP = 5.5;
+export const CALL_RANGE = 90;
 
-export function createSkiffMotion({ heightField, solids, start }) {
+/** `boost` pays for the fast gear: { energy, cost } or nothing at all. */
+export function createSkiffMotion({ heightField, solids, start, boost }) {
   const edge = heightField.size / 2 - 40;
   const normal = new THREE.Vector3();
   const skiff = {
     position: new THREE.Vector3(start.x, 0, start.z), velocity: new THREE.Vector3(),
-    yaw: start.yaw, bank: 0, pitch: 0, turnRate: 0, bump: 0, grade: 0, coming: false,
+    yaw: start.yaw, bank: 0, pitch: 0, turnRate: 0, bump: 0, grade: 0, coming: false, boosting: false,
     step, placeAt, call,
   };
   placeAt(start.x, start.z, start.yaw);
@@ -25,7 +27,7 @@ export function createSkiffMotion({ heightField, solids, start }) {
   function placeAt(x, z, yaw) {
     skiff.position.set(x, baseHeight(x, z, heightField.groundHeight(x, z)) + HOVER, z);
     skiff.velocity.set(0, 0, 0);
-    Object.assign(skiff, { yaw, bank: 0, pitch: 0, turnRate: 0, coming: false });
+    Object.assign(skiff, { yaw, bank: 0, pitch: 0, turnRate: 0, coming: false, boosting: false });
   }
 
   /** Starts flying towards a caller; skips ahead when it is far away. */
@@ -61,8 +63,10 @@ export function createSkiffMotion({ heightField, solids, start }) {
     const here = heightField.groundHeight(position.x, position.z);
     skiff.grade = Math.max(ahead, 0) - Math.max(here, 0) > 0 ? (Math.max(ahead, 0) - Math.max(here, 0)) / 6 : 0;
 
-    const throttle = intent.moveY, top = (intent.run ? BOOST : CRUISE) * clamp(1.05 - skiff.grade * 0.85, 0.12, 1);
-    if (throttle > 0.05) along += clamp(top * throttle - along, -BRAKE * 0.5 * dt, THRUST * (intent.run ? 1.35 : 1) * dt);
+    const throttle = intent.moveY;
+    skiff.boosting = intent.run && throttle > 0.05 && boost.energy.spend(boost.cost, dt);
+    const top = (skiff.boosting ? BOOST : CRUISE) * clamp(1.05 - skiff.grade * 0.85, 0.12, 1);
+    if (throttle > 0.05) along += clamp(top * throttle - along, -BRAKE * 0.5 * dt, THRUST * (skiff.boosting ? 1.35 : 1) * dt);
     else if (throttle < -0.05) along += clamp(REVERSE * throttle - along, -BRAKE * dt, BRAKE * dt);
     else along = damp(along, 0, 0.55, dt);
     sideways = damp(sideways, 0, GRIP, dt);
@@ -76,6 +80,7 @@ export function createSkiffMotion({ heightField, solids, start }) {
 
   function step(intent, caller, dt) {
     const { position, velocity } = skiff;
+    if (!intent) skiff.boosting = false;
     if (intent) drive(intent, dt);
     else if (skiff.coming && caller) comeTo(caller, dt);
     else {

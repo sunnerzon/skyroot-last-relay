@@ -1,24 +1,80 @@
-// The rules of play: one traveller, one skiff, and who is steering which.
-// Steps in fixed slices of time and never touches the screen.
+// The rules of play: one traveller, one skiff, who is steering which, and the
+// quest around them. Steps in fixed slices of time and never touches the screen.
 import { createTravellerMotion } from '../player/travellerMotion.js';
-import { createSkiffMotion } from '../vehicle/skiffMotion.js';
+import { CALL_RANGE, createSkiffMotion } from '../vehicle/skiffMotion.js';
 import { SEAT } from '../vehicle/skiffModel.js';
 import { createExploredArea } from '../map/exploredArea.js';
 import { createJourney } from '../journey/journey.js';
+import { createQuestSites } from '../quest/questSites.js';
+import { createQuestDirector } from '../quest/questDirector.js';
+import { createRecovery } from '../quest/recovery.js';
+import { createFinale } from '../quest/finale.js';
+import { createWindField } from '../wind/windField.js';
+import { createWindEnergy } from '../wind/windEnergy.js';
 import { emptyIntent } from '../input/playerInput.js';
 import { clamp, headingX, headingZ } from '../core/math.js';
 
 const MOUNT_REACH = 4.6, STEP_ASIDE = 2.3, LONGEST_STEP = 1 / 60;
 const SIGHT = { near: 210, perMetreUp: 1.1, far: 520 }; // how far the map fills in
 
-export function createPlaySession({ theme, world, onDiscover, onRegion, onRide }) {
-  const { heightField, solids, regionField, size, dayCycle } = world;
+/** `onQuest` hears every quest event: core, relay, seed, shard, trialStep, trialLost, returned, finaleOver. */
+export function createPlaySession({ theme, world, onDiscover, onRegion, onRide, onQuest }) {
+  const { heightField, solids, regionField, size, dayCycle, landmarkField } = world;
+  const { quest: plan } = theme;
   const { spawn, vehicleStart, startHour } = theme.worldShape;
-  const traveller = createTravellerMotion({ heightField, solids, start: spawn });
-  const skiff = createSkiffMotion({ heightField, solids, start: vehicleStart });
+  const sites = createQuestSites({ quest: plan, landmarks: theme.landmarks, landmarkField, heightField, solids });
+  const quest = createQuestDirector({ quest: plan, sites, heightField, tell: hearQuest });
+  const energy = createWindEnergy(plan.wind);
+  const wind = createWindField({ ...sites, current: plan.current, isOpen: quest.isLit });
+  const recovery = createRecovery({ rules: plan.recovery, size, onReturn: returnToCamp });
+  const finale = createFinale({ length: plan.finaleLength, onEnd: () => onQuest?.({ type: 'finaleOver' }) });
+  const air = { flowAt: wind.flowAt, energy, surgeCost: plan.wind.surge };
+  const traveller = createTravellerMotion({ heightField, solids, start: spawn, air });
+  const skiff = createSkiffMotion({ heightField, solids, start: vehicleStart, boost: { energy, cost: plan.wind.boost } });
   const explored = createExploredArea(size, theme.mapColors.unknown);
   const journey = createJourney({ landmarks: theme.landmarks, regionField, onDiscover, onRegion });
-  const session = { traveller, skiff, explored, journey, riding: false, advance, begin, resumeFrom, snapshot, skiffInReach, setRiding, where };
+  const session = {
+    traveller, skiff, explored, journey, quest, wind, energy, recovery, finale, riding: false,
+    advance, begin, resumeFrom, snapshot, skiffInReach, canCallSkiff, setRiding, where, actor,
+  };
+
+  /** The traveller as the quest sees them. */
+  function actor() {
+    return { position: traveller.position, mode: traveller.mode, riding: session.riding };
+  }
+
+  function hearQuest(event) {
+    if (event.type === 'shard') {
+      energy.widen(event.count);
+      energy.fill();
+    }
+    if (event.type === 'seed') finale.begin();
+    onQuest?.(event);
+  }
+
+  /** Sets the traveller down at the last camp, skiff alongside. */
+  function returnToCamp(reason) {
+    const camp = sites.camps.get(quest.state.camp);
+    if (session.riding) setRiding(false);
+    traveller.placeAt(camp.x, camp.z, camp.yaw);
+    if (skiff.position.distanceTo(traveller.position) > CALL_RANGE) skiff.placeAt(camp.berth.x, camp.berth.z, camp.yaw);
+    energy.fill();
+    quest.state.falls += 1;
+    onQuest?.({ type: 'returned', reason, camp: camp.id });
+  }
+
+  /** The skiff hears a call nearby, or from any distance at a camp. */
+  function canCallSkiff() {
+    if (session.riding) return false;
+    const { position } = traveller;
+    if (skiff.position.distanceTo(position) < CALL_RANGE) return true;
+    for (const { mark } of sites.camps.values()) if (Math.hypot(mark.x - position.x, mark.z - position.z) < plan.reach.camp + 20) return true;
+    return false;
+  }
+  function callSkiff() {
+    if (canCallSkiff()) skiff.call(traveller.position);
+    onQuest?.({ type: skiff.coming ? 'skiffComing' : 'skiffTooFar' });
+  }
 
   function skiffInReach() {
     return !session.riding && traveller.position.distanceTo(skiff.position) < MOUNT_REACH;
@@ -62,14 +118,15 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide }
 
   function answerPresses(intent) {
     if (intent.ridePressed || intent.touchRidePressed) {
+      if (quest.accept(actor())) return;
       if (session.riding) setRiding(false);
       else if (skiffInReach()) setRiding(true);
-      else if (intent.touchRidePressed) skiff.call(traveller.position);
+      else if (intent.touchRidePressed) callSkiff();
     }
-    if (intent.callPressed && !session.riding) skiff.call(traveller.position);
+    if (intent.callPressed && !session.riding) callSkiff();
   }
 
-  function step(intent, cameraYaw, dt) {
+  function moveBodies(intent, cameraYaw, dt) {
     if (session.riding) {
       skiff.step(intent, null, dt);
       holdSeat();
@@ -77,17 +134,34 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide }
       traveller.step(intent, cameraYaw, dt);
       skiff.step(null, traveller.position, dt);
     }
-    world.passTime(dt);
+    if (skiff.boosting || traveller.mode === 'air' || traveller.mode === 'glide') return;
+    energy.rest(dt);
+  }
+
+  function lookAround() {
     const { x, y, z } = traveller.position;
     explored.reveal(x, z, clamp(SIGHT.near + Math.max(0, y) * SIGHT.perMetreUp, SIGHT.near, SIGHT.far));
+  }
+
+  function step(intent, cameraYaw, dt) {
+    moveBodies(intent, cameraYaw, dt);
+    world.passTime(dt);
+    lookAround();
     journey.update(traveller.position, dt);
+    quest.update(dt, actor());
+    recovery.update(dt, traveller);
+    finale.update(dt);
   }
 
   /** Moves the world on by `dt`, in slices short enough to stay stable. */
   function advance(intent, cameraYaw, dt) {
-    answerPresses(intent);
-    const slices = Math.max(1, Math.ceil(dt / LONGEST_STEP - 0.01));
     let held = intent;
+    if (finale.playing) {
+      if (intent.jumpPressed || intent.ridePressed || intent.touchRidePressed) finale.skip();
+      held = emptyIntent();
+    } else if (recovery.isBusy()) held = emptyIntent();
+    else answerPresses(intent);
+    const slices = Math.max(1, Math.ceil(dt / LONGEST_STEP - 0.01));
     for (let i = 0; i < slices; i++) {
       step(held, cameraYaw, dt / slices);
       if (held.jumpPressed) held = { ...held, jumpPressed: false }; // a press counts once
@@ -98,12 +172,19 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide }
   function begin() {
     session.riding = false;
     journey.reset();
+    quest.reset();
+    recovery.clear();
+    finale.clear();
+    energy.widen(0);
+    energy.fill();
     explored.fromText('');
     traveller.pitch = 0;
     traveller.placeAt(spawn.x, spawn.z, spawn.yaw);
     skiff.placeAt(vehicleStart.x, vehicleStart.z, vehicleStart.yaw);
     dayCycle.hour = startHour;
-    step(emptyIntent(), spawn.yaw, LONGEST_STEP);
+    moveBodies(emptyIntent(), spawn.yaw, LONGEST_STEP);
+    world.passTime(LONGEST_STEP);
+    lookAround();
   }
 
   const place = ({ position, yaw }) => ({ x: position.x, z: position.z, yaw });
@@ -115,6 +196,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide }
     return {
       seed: theme.worldShape.seed, ...where(), hour: dayCycle.hour,
       discovered: [...journey.discovered], waypoint: journey.waypoint, explored: explored.toText(),
+      quest: quest.state.snapshot(),
     };
   }
   function resumeFrom(saved) {
@@ -124,6 +206,9 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onRide }
     journey.waypoint = saved.waypoint;
     explored.fromText(saved.explored);
     dayCycle.hour = saved.hour;
+    quest.restore(saved.quest);
+    energy.widen(quest.state.shards.size);
+    energy.fill();
     const { player, skiff: craft } = saved;
     if (craft) skiff.placeAt(craft.x, craft.z, craft.yaw);
     traveller.placeAt(player.x, player.z, player.yaw);
