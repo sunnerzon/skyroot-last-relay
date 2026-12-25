@@ -4,13 +4,15 @@ import { createMeshBuilder } from '../core/meshBuilder.js';
 import { createGlowMaterial, createStoneMaterial } from './stoneMaterials.js';
 
 const SPACING = 25, APART = 11, CLUSTER = 1024;
+const TRAIL = 3, TRAIL_SPACING = 15; // footpaths carry their lamps closer, on alternate sides
+const RACEWAY = 8; // nothing may stand beside a road this wide
 
 function buildPost() {
   const stone = createMeshBuilder(3), glow = createMeshBuilder(4);
   stone.box(1, 0.7, 1, '#cdb08a', { at: [0, 0.1, 0] });
   stone.box(0.62, 1.7, 0.62, '#e0c8a2', { at: [0, 1.2, 0] });
   stone.box(0.9, 0.22, 0.9, '#b96649', { at: [0, 2.1, 0] });
-  for (const [x, z] of [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]]) stone.box(0.1, 0.8, 0.1, '#8a5a42', { at: [x, 2.6, z] });
+  for (const [x, z] of [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]]) stone.add(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 3, 1, true), '#8a5a42', { at: [x, 2.6, z] });
   stone.tube(0.08, 0.75, 0.5, 4, '#b96649', { at: [0, 3.2, 0], turn: [0, Math.PI / 4, 0] });
   glow.box(0.46, 0.7, 0.46, '#49e4d6', { at: [0, 2.58, 0] });
   return { stone: stone.build(), glow: glow.build() };
@@ -29,14 +31,17 @@ function findPosts(heightField, avoid) {
   }
 
   for (const road of heightField.roads) {
-    let walked = SPACING / 2;
+    if (road.width > RACEWAY) continue;
+    const trail = road.width <= TRAIL, spacing = trail ? TRAIL_SPACING : SPACING;
+    let walked = spacing / 2, near = 1;
     for (let i = 1; i < road.samples.length; i++) {
       const a = road.samples[i - 1], b = road.samples[i], dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
       walked += length;
-      if (walked < SPACING || !length) continue;
+      if (walked < spacing || !length) continue;
       walked = 0;
       const off = road.width / 2 + 0.9, others = posts.slice();
-      for (const side of [-off, off]) place(b.x - (dz / length) * side, b.z + (dx / length) * side, b.height, Math.atan2(dx, dz), others);
+      near = -near;
+      for (const side of trail ? [off * near] : [-off, off]) place(b.x - (dz / length) * side, b.z + (dx / length) * side, b.height, Math.atan2(dx, dz), others);
     }
   }
   return posts;
