@@ -6,7 +6,7 @@ import { COVER_COLOR, COVER_OPACITY } from './exploredArea.js';
 import { createLabelRoom } from './labelRoom.js';
 import { drawRoads, MAP_PIXELS, ROAD_PIXELS } from './mapImage.js';
 import { keyDrawings } from './questLayer.js';
-import { regionLooks } from './regionLooks.js';
+import { NAME_INK, regionLooks } from './regionLooks.js';
 import { drawSample } from './sample.js';
 import { mapToWorld, worldToMap } from './mapProjection.js';
 import { drawArrow, drawLabel, drawLandmark, drawSkiff, drawWaypoint } from './mapSymbols.js';
@@ -149,7 +149,7 @@ export function createWorldMap(panel, { size, heightField, image, explored, regi
       const { width } = context.measureText(line), edge = width / 2 + 8;
       const x = at.x > 0 && at.x < canvas.clientWidth ? clamp(at.x, edge, canvas.clientWidth - edge) : at.x;
       room.take(x, y, width, pixels);
-      drawLabel(context, line, x, y, context.font, colors.ink, colors.paper, pixels * 0.24);
+      drawLabel(context, line, x, y, context.font, NAME_INK, colors.paper, pixels * 0.24);
     });
   }
 
