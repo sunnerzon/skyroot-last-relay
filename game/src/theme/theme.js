@@ -4,6 +4,7 @@ export { worldShape } from './worldShape.js';
 export { regions, highland } from './regions.js';
 export { landmarks } from './landmarks.js';
 export { scenery } from './scenery.js';
+export { wonders } from './wonders.js';
 export { plantings } from './plantings.js';
 export { wonders } from './wonders.js';
 export { quest } from './quest.js';

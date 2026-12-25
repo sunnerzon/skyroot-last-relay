@@ -22,9 +22,10 @@ const swayMove = /* glsl */ `
   #endif`;
 
 const SWAY = { goldGrass: '0.07', reed: '0.06', copperShrub: '0.03', windPine: '0.012' };
+const GLOWING = new Set(['crystal', 'glowcap']); // their blue-green faces give off light
 
 function createPlantMaterial(kind, atlas) {
-  const amount = SWAY[kind] || '0.0', glows = kind === 'crystal';
+  const amount = SWAY[kind] || '0.0', glows = GLOWING.has(kind);
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas, alphaTest: atlas ? 0.5 : 0 });
   return giveAir(material, {
     key: `plant${amount}${atlas ? 'card' : ''}${glows ? 'glow' : ''}`,

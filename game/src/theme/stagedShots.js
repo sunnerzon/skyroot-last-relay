@@ -9,7 +9,7 @@
 //   lift    metres above the ground to start from when gliding
 //   found   landmark ids already discovered; `map` opens the world map over `middle`
 //   lit     relays woken so far; `holds` cores carried, `shards` how many are
-//           taken, `seedLit` once the ending has played
+//           taken, `wonders` already awake, `seedLit` once the ending has played
 const everyLandmark = ['relayWest', 'relayEast', 'relayNorth', 'heartRing', 'glasswaterFalls', 'whisperGate', 'lookout', 'windpost'];
 const everyRelay = ['relayWest', 'relayEast', 'relayNorth'];
 
@@ -21,5 +21,5 @@ export const stagedShots = {
   grove: { trial: 'wispChase', progress: 1, near: 12, look: 0.36, aside: 0.08, pitch: -0.08, zoom: 0.6, seconds: 1.2, hour: 16.7, found: ['windpost', 'whisperGate', 'relayWest'], lit: ['relayWest'], shards: 4 },
   glide: { trial: 'glideCatch', near: 72, look: 0.34, aside: 0.2, pitch: -0.19, zoom: 0.8, seconds: 0.8, hour: 16.4, found: ['windpost', 'glasswaterFalls'], lit: [], shards: 3 },
   gates: { trial: 'gateRun', progress: 3, near: 72, look: 0.3, aside: 0.14, pitch: -0.1, zoom: 0.8, seconds: 0.8, hour: 16.8, found: ['windpost', 'relayEast'], lit: [], shards: 3 },
-  map: { at: { x: -330, z: 250 }, yaw: 0.6, look: 0, pitch: -0.1, zoom: 1, act: 'stand', seconds: 0.3, hour: 17, found: ['windpost', 'heartRing', 'glasswaterFalls', 'relayWest', 'whisperGate'], lit: ['relayWest'], shards: 5, map: true, middle: { x: 0, z: 0 } },
+  map: { at: { x: -330, z: 250 }, yaw: 0.6, look: 0, pitch: -0.1, zoom: 1, act: 'stand', seconds: 0.3, hour: 17, found: ['windpost', 'heartRing', 'glasswaterFalls', 'relayWest', 'whisperGate'], lit: ['relayWest'], shards: 5, wonders: ['tide-organ', 'reed-mast', 'dawn-dial'], map: true, middle: { x: 0, z: 0 } },
 };
