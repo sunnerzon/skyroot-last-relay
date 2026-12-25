@@ -10,13 +10,13 @@ import { mapToWorld, worldToMap } from './mapProjection.js';
 const DEEPEST_ZOOM = 5, CLICK_SLOP = 6;
 const KEPT = 0.42; // share of the world, from the middle, that may reach the edge of the view
 
-const CLOSE = 2.1; // from this zoom on, every landmark, shard and wonder is shown and named
+const CLOSE = 2.2; // from this zoom on, every landmark, shard and wonder is shown and named
 
 export function createWorldMap(panel, shared) {
   const { size, heightField, image, explored, landmarks, journey, colors, questLayer, progress } = shared;
   const canvas = panel.querySelector('canvas'), context = canvas.getContext('2d');
   const view = { x: 0, z: 0, zoom: 1 }; // world point at the middle, zoom 1 = whole world fits
-  const fingers = new Map(), places = createMapPlaces(shared);
+  const fingers = new Map(), places = createMapPlaces(shared), key = createMapKey(panel, shared);
   let open = false, travelled = 0, scene = null;
 
   const fitted = () => Math.min(canvas.clientWidth, canvas.clientHeight);
@@ -103,6 +103,13 @@ export function createWorldMap(panel, shared) {
   }, { passive: false });
   addEventListener('resize', () => { if (open) draw(); });
 
+  /** Where the page lies over the map, so no name is written under it. */
+  function coveredBoxes() {
+    const { left, top } = canvas.getBoundingClientRect();
+    return [...panel.querySelectorAll('.map-hint, .map-close')].map((node) => node.getBoundingClientRect())
+      .map((box) => ({ x: box.x - left + box.width / 2, y: box.y - top + box.height / 2, w: box.width, h: box.height }));
+  }
+
   function draw() {
     const ratio = Math.min(devicePixelRatio || 1, 2), width = canvas.clientWidth, height = canvas.clientHeight;
     canvas.width = Math.round(width * ratio);
@@ -122,8 +129,8 @@ export function createWorldMap(panel, shared) {
 
     const detail = clamp((fitted() / 720) * (0.55 + view.zoom * 0.35), 0.55, 1.5); // symbols follow the size of the map
     drawRoads(context, heightField, colors, place, Math.max(9 * detail, (ROAD_PIXELS / MAP_PIXELS) * pixels()));
-    questLayer.drawLinks(context, place, 3 * detail);
-    places.draw(context, { place, detail, width, height, scene, isClose: view.zoom >= CLOSE });
+    questLayer.drawLinks(context, place, 2 * detail);
+    places.draw(context, { place, toWorld, detail, width, height, scene, isClose: view.zoom >= CLOSE, covered: coveredBoxes() });
   }
 
   /** Opens the map for `where`: { player:{x,z,yaw}, skiff:{x,z,yaw}, riding }. Without a zoom, the last one or enough to see the land. */
@@ -134,6 +141,7 @@ export function createWorldMap(panel, shared) {
     const nearest = canvas.clientWidth > canvas.clientHeight ? 1.6 : 1.35; // a tall view needs all the width
     Object.assign(view, { x: middle.x, z: middle.z, zoom: zoom || Math.max(view.zoom, nearest) });
     progress.refresh();
+    key.tellHow();
     keepInside();
     draw();
   }
@@ -143,7 +151,7 @@ export function createWorldMap(panel, shared) {
     fingers.clear();
   }
 
-  createMapKey(panel, shared);
+  panel.querySelector('.map-title').textContent = shared.text.mapTitle;
 
   return { show, hide, toScreen, toWorld, isOpen: () => open };
 }

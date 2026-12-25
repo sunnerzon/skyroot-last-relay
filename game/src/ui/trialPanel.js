@@ -1,16 +1,16 @@
-// The running trial in a slim bar where the compass was: its sign and colour,
-// how far it has come and what is running out, large enough for one glance.
+// The running trial in a card under the goal: its sign and colour, how
+// far it has come and what is running out. The bar lights only what is behind you.
 import { element, onChange } from './element.js';
 import { icon } from './icons.js';
+import { readable } from './distance.js';
 
 const SIGNS = { glideCatch: 'tide', gateRun: 'gate', wispChase: 'wisp' };
 const HURRY = 3;
 
 export function createTrialPanel(root, { theme, quest }) {
   const { trials: words } = theme.text, hud = root.parentElement;
-  const sign = element('div', 'trial-sign', root), count = element('div', 'trial-count', root), clock = element('div', 'trial-clock', root);
-  const pips = element('div', 'trial-pips', root);
-  const warn = element('div', 'trial-warn', root);
+  const sign = element('div', 'trial-sign', root), name = element('div', 'trial-name', root);
+  const count = element('div', 'trial-count', root), clock = element('div', 'trial-clock', root), pips = element('div', 'trial-pips', root);
 
   const choose = onChange((kind) => {
     root.hidden = !kind;
@@ -18,15 +18,14 @@ export function createTrialPanel(root, { theme, quest }) {
     if (!kind) return;
     root.style.setProperty('--trial', theme.quest.colors.trials[kind]);
     sign.innerHTML = icon(SIGNS[kind]);
-    root.setAttribute('aria-label', words[kind].name);
   });
   const say = onChange((text) => { count.textContent = text; });
   const tick = onChange((text) => { clock.textContent = text; });
-  const caution = onChange((text) => { warn.textContent = text; });
+  const head = onChange((text) => { name.textContent = text; });
   const mark = onChange((state) => {
     const [done, total] = state.split('/').map(Number);
     pips.replaceChildren();
-    for (let i = 0; i < total; i++) element('i', i < done ? 'done' : i === done ? 'now' : '', pips);
+    for (let i = 0; i < total; i++) element('i', i < done ? 'done' : '', pips);
     if (done === 0) return;
     count.classList.remove('beat');
     void count.offsetWidth; // starts the beat again
@@ -34,12 +33,12 @@ export function createTrialPanel(root, { theme, quest }) {
   });
 
   const readers = {
-    gateRun: ({ progress, total, timeLeft }) => ({ words: words.gateRun.count(progress + 1, total), done: `${progress}/${total}`, clock: Math.max(0, timeLeft).toFixed(1), hurry: timeLeft < HURRY }),
+    gateRun: ({ progress, total, timeLeft }) => ({ words: words.gateRun.count(progress + 1, total), done: `${progress}/${total}`, clock: words.gateRun.clock(Math.max(0, timeLeft).toFixed(1)), hurry: timeLeft < HURRY }),
     wispChase: ({ reached, stops, stage, patienceLeft }) => ({
       words: `${reached}/${stops}`, done: `${reached}/${stops}`, clock: '', hurry: patienceLeft !== null,
       warn: stage === 'caught' ? words.wispChase.take : patienceLeft === null ? '' : words.wispChase.stray(Math.ceil(patienceLeft)),
     }),
-    glideCatch: ({ distance, span }) => ({ words: words.glideCatch.count(Math.round(distance)), done: `${Math.min(9, Math.max(0, Math.floor((1 - distance / span) * 10)))}/10`, clock: '' }),
+    glideCatch: ({ distance, span }) => ({ words: words.glideCatch.count(readable(distance)), done: `${Math.min(9, Math.max(0, Math.floor((1 - distance / span) * 10)))}/10`, clock: '' }),
   };
 
   function update() {
@@ -50,7 +49,7 @@ export function createTrialPanel(root, { theme, quest }) {
     say(now.words);
     tick(now.clock);
     mark(now.done);
-    caution(now.warn ?? '');
+    head(now.warn || words[trial.core.trial].name);
     root.classList.toggle('hurry', Boolean(now.hurry));
   }
   return { update };

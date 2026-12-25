@@ -5,7 +5,7 @@ import { drawWaypoint } from '../map/mapSymbols.js';
 import { drawTarget } from '../map/questSymbols.js';
 
 const SPAN = Math.PI * 0.9; // how much of the circle the strip shows
-const TICKS = 24, LINE = 12, POINTERS = 36;
+const TICKS = 24, LINE = 12;
 const NORTH = '#ffc867';
 
 export function createCompassStrip(canvas, { journey, colors, text, font }) {
@@ -35,7 +35,7 @@ export function createCompassStrip(canvas, { journey, colors, text, font }) {
       context.fillStyle = i === 0 ? NORTH : colors.paper;
       if (i % 3 === 0) {
         const main = i % 6 === 0;
-        context.font = `${main ? 750 : 600} ${main ? 17 : 12}px ${font}`;
+        context.font = `${main ? 750 : 600} ${main ? 15 : 11}px ${font}`;
         context.fillText(text.compass[i / 3], x, LINE);
       } else {
         context.globalAlpha *= 0.6;
@@ -47,12 +47,12 @@ export function createCompassStrip(canvas, { journey, colors, text, font }) {
     const pointer = (point, draw) => {
       const dx = point.x - position.x, dz = point.z - position.z;
       if (Math.hypot(dx, dz) < 12) return;
-      draw(Math.min(width - 12, Math.max(12, across(yawTowards(dx, dz)))));
+      draw(Math.min(width - 14, Math.max(14, across(yawTowards(dx, dz)))));
     };
     context.globalAlpha = 1;
     context.shadowBlur = 0;
-    if (journey.waypoint) pointer(journey.waypoint, (x) => drawWaypoint(context, x, POINTERS + 2, 8, colors.waypoint, colors.paper));
-    if (target) pointer(target, (x) => drawTarget(context, x, POINTERS - 4, 6));
+    if (journey.waypoint) pointer(journey.waypoint, (x) => drawWaypoint(context, x, LINE + 9, 7, colors.waypoint, colors.paper));
+    if (target) pointer(target, (x) => drawTarget(context, x, LINE, 8));
   }
 
   return { update };

@@ -3,7 +3,6 @@
 const drawings = {
   towerDark: '<path d="M8.6 21 10.4 9h3.2l1.8 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 2.2 14.8 5 12 7.8 9.2 5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
   towerLit: '<path d="M8 21.6 10 9.4h4l2 12.2z" fill="currentColor"/><path d="M12 1.4 15.6 5 12 8.6 8.4 5z" fill="currentColor"/><path d="M5.6 5H2.4M21.6 5h-3.2M7.4 9.4 5.2 11.6M16.6 9.4l2.2 2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  coreDark: '<circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3.4 3.3"/>',
   core: '<circle cx="12" cy="12" r="5.4" fill="currentColor"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   shard: '<path d="M13.6 2 18 9.4 11 22 6.4 13.4z" fill="currentColor"/><path d="M13.6 2 11.8 12 11 22M11.8 12 18 9.4M11.8 12l-5.4 1.4" fill="none" stroke="#172a32" stroke-opacity=".45" stroke-width="1.1"/>',
   walk: '<circle cx="13" cy="4.2" r="2.3" fill="currentColor"/><path d="M12.6 8 11 13.6l3.4 3L15 22M11 13.6 7.4 21.4M12.6 8l-4 2.4-1 3.4M12.6 8l3 3.2 3 .6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',

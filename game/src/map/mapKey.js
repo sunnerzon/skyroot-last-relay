@@ -1,9 +1,17 @@
 // What the signs on the world map mean and how to move it. Folded away until
-// the button, K or a gamepad's A asks for it, so the land stays in view.
+// the button, K or a gamepad's A asks for it, so the land stays
+// in view; only the four signs that matter most are always beside the map.
 import { element } from '../ui/element.js';
 import { drawArrow, drawSkiff, drawWaypoint } from './mapSymbols.js';
 import { keyDrawings } from './questLayer.js';
 import { drawSample } from './sample.js';
+
+function drawDot(pen, x, y, color) {
+  pen.beginPath();
+  pen.arc(x, y, 2.6, 0, Math.PI * 2);
+  pen.fillStyle = color;
+  pen.fill();
+}
 
 export function createMapKey(panel, { colors, vehicleColors, questLayer, text }) {
   const button = panel.querySelector('.map-more'), sheet = panel.querySelector('.map-key');
@@ -19,17 +27,35 @@ export function createMapKey(panel, { colors, vehicleColors, questLayer, text })
     drawSample(row, 24, drawings[name]);
     element('span', '', row, words);
   }
-  const hint = element('p', '', sheet);
-  element('kbd', '', button, 'K');
+  const hints = [panel.querySelector('.map-hint'), element('p', '', sheet)], brief = panel.querySelector('.map-brief');
+  const dots = (pen, x, y) => [-8, 0, 8].forEach((step) => drawDot(pen, x + step, y, colors.goal));
+  const road = (pen, x, y) => [[6, colors.roadEdge], [3.4, colors.road]].forEach(([wide, tone]) => {
+    Object.assign(pen, { lineWidth: wide, strokeStyle: tone, lineCap: 'round' });
+    pen.beginPath();
+    pen.moveTo(x - 8, y + 3);
+    pen.lineTo(x + 8, y - 3);
+    pen.stroke();
+  });
+  for (const [drawSign, words] of [[drawings.you, text.mapKey.you], [drawings.goal, text.mapKey.goal], [dots, text.progress.bearing], [road, text.progress.road]]) {
+    const sign = element('div', '', brief);
+    drawSample(sign, 24, drawSign);
+    element('span', '', sign, words);
+  }
   const label = element('span', '', button);
+  element('kbd', '', button, 'K');
 
   function fold(isFolded) {
     sheet.hidden = isFolded;
     button.setAttribute('aria-expanded', String(!isFolded));
     label.textContent = isFolded ? text.mapMore : text.mapLess;
-    hint.textContent = document.body.classList.contains('touch') ? text.mapHintTouch : text.mapHint;
+  }
+  /** Called when the map opens: a tablet may have been touched since the last time. */
+  function tellHow() {
+    const words = document.body.classList.contains('touch') ? text.mapHintTouch : text.mapHint;
+    for (const hint of hints) hint.textContent = words;
   }
   button.addEventListener('click', () => fold(!sheet.hidden));
   addEventListener('keydown', ({ code, repeat }) => { if (code === 'KeyK' && !repeat && !panel.hidden) fold(!sheet.hidden); });
   fold(true);
+  return { tellHow };
 }

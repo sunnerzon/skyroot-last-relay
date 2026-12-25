@@ -35,12 +35,12 @@ function paintLand(context, { heightField, surfaceMap, regionField, regions, col
         regionField.weightsAt(along(ix), along(iz), weights);
         rgb = [0, 1, 2].map((k) => {
           const tint = tints.reduce((sum, color, r) => sum + color[k] * weights[r], 0);
-          let c = lerp(lerp(ground[o + k], rock[o + k], steep), tint, 0.74 - steep * 0.2);
+          let c = lerp(lerp(ground[o + k], rock[o + k], steep), tint, 0.86 - steep * 0.16);
           c = lerp(c * (1 - forest * 0.16), 250, snow * 0.8) * shade;
           if (isLine) c = lerp(c, ink[k], 0.14);
           return shore ? lerp(c, ink[k], 0.7) : c;
         });
-        rgb[2] = Math.min(rgb[2], rgb[0] + 6); // violet peaks must not read as lakes
+        rgb[2] = Math.min(rgb[2], Math.max(rgb[0] + 8, rgb[1] - 10)); // violet peaks must not read as lakes
       }
       for (let k = 0; k < 3; k++) data[p + k] = clamp(rgb[k], 0, 255);
       data[p + 3] = 255;

@@ -41,49 +41,36 @@ export function createQuestLayer({ theme, session }) {
     return true;
   }
 
-  /** Shards and wonders whose ground has been seen; from afar only the woken wonders. */
+  /** Shards and wonders whose ground has been seen; from afar those still to be found are small and faint. */
   function drawFinds(context, place, radius, isClose) {
-    const { state, sites } = quest;
-    for (const wonder of isClose ? [] : theme.wonders ?? []) {
-      if (!state.waysides?.found.has(wonder.id)) continue;
-      const at = place(wonder.x, wonder.z);
-      drawWonder(context, at.x, at.y, radius * 0.7, true);
-    }
-    if (!isClose) return;
+    const { state, sites } = quest, faint = isClose ? 1 : 0.6;
+    context.save();
     for (const shard of sites.shards) {
       if (state.shards.has(shard.id) || !explored.isSeen(shard.x, shard.z)) continue;
       const at = place(shard.x, shard.z);
-      drawShard(context, at.x, at.y, radius * 0.7);
+      context.globalAlpha = faint;
+      drawShard(context, at.x, at.y, radius * 0.95 * faint);
     }
     for (const wonder of theme.wonders ?? []) {
       const found = Boolean(state.waysides?.found.has(wonder.id));
       if (!found && !explored.isSeen(wonder.x, wonder.z)) continue;
       const at = place(wonder.x, wonder.z);
-      drawWonder(context, at.x, at.y, radius * 0.72, found);
+      context.globalAlpha = found ? 1 : faint;
+      drawWonder(context, at.x, at.y, radius * (found ? 1 : faint), found);
     }
+    context.restore();
   }
 
   function drawCores(context, place, radius) {
     for (const { x, z, won } of cores()) {
       const at = place(x, z);
-      drawCore(context, at.x, at.y, won ? radius * 0.8 : radius, won);
+      drawCore(context, at.x, at.y, won ? radius * 1.25 : radius, won);
     }
   }
 
   const cores = () => quest.sites.cores.map(({ id, home }) => ({
     x: home.x, z: home.z, name: theme.quest.cores.find((core) => core.id === id).name, won: quest.state.cores.has(id),
   }));
-
-  /** From afar a core that waits, or is carried, is a badge on the shoulder of its relay. */
-  function drawBadges(context, place, radius) {
-    const { id: next, key } = quest.objective(session.actor());
-    for (const { id, relay } of theme.quest.cores) {
-      const won = quest.state.cores.has(id), mark = landmark(relay);
-      if (quest.isLit(relay) || (relay === next && key !== 'deliver')) continue;
-      const at = place(mark.x, mark.z);
-      drawCore(context, at.x + radius, at.y - radius * 0.8, radius * 0.72, won);
-    }
-  }
 
   /** Where the quest points: { x, z, name }, or null. */
   function goal() {
@@ -102,19 +89,20 @@ export function createQuestLayer({ theme, session }) {
     return { x: at.x, y, name: target.name };
   }
 
-  /** A dashed line from the player at `from` to the goal. */
+  /** The bearing from the player at `from` to the goal: a row of dots, so nobody takes it for a road. */
   function drawWay(context, place, from, width) {
     const target = goal();
     if (!target) return;
     const points = [place(from.x, from.z), place(target.x, target.z)];
     context.save();
-    line(context, points, width * 2, theme.mapColors.ink);
-    context.setLineDash([width * 2.6, width * 2.2]);
-    line(context, points, width, colors.amber);
+    context.setLineDash([0.1, width * 2.5]);
+    line(context, points, width * 1.9, theme.mapColors.plate);
+    line(context, points, width * 1.3, '#fff');
+    line(context, points, width * 0.8, colors.amber);
     context.restore();
   }
 
-  return { isRelay, drawLinks, drawMark, drawFinds, drawCores, drawBadges, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
+  return { isRelay, drawLinks, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
 }
 
 /** One drawing for each quest line of the map key. */

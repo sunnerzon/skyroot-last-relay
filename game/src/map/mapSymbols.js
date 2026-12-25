@@ -43,10 +43,12 @@ export function drawArrow(context, x, y, radius, yaw, color, edge) {
   context.lineTo(0, radius * 0.42);
   context.lineTo(-radius * 0.72, radius * 0.8);
   context.closePath();
-  context.lineWidth = radius * 0.34;
   context.lineJoin = 'round';
-  context.strokeStyle = edge;
-  context.stroke();
+  for (const [wide, tone] of [[0.72, '#172a32'], [0.38, edge]]) {
+    context.lineWidth = radius * wide;
+    context.strokeStyle = tone;
+    context.stroke();
+  }
   context.fillStyle = color;
   context.fill();
   context.restore();

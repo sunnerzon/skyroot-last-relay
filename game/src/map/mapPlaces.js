@@ -1,71 +1,95 @@
 // Everything with a symbol or a name on the world map, the most important on
-// top. From afar that is five regions, three relays, you and your goal; the
-// rest gets its full symbol and its name once you are close.
-import { clamp } from '../core/math.js';
+// top. From afar that is five regions, the relays and cores, you and your
+// goal; the rest stays small and gets its name once you are close.
+import { clamp, TAU } from '../core/math.js';
 import { createLabelRoom } from './labelRoom.js';
 import { drawArrow, drawLabel, drawLandmark, drawSkiff, drawTag, drawWaypoint } from './mapSymbols.js';
-import { NAME_INK, regionLooks } from './regionLooks.js';
+import { NAME_FILL, NAME_INK, regionLooks } from './regionLooks.js';
 
-export function createMapPlaces({ regions, landmarks, journey, colors, vehicleColors, questLayer, text, font }) {
-  function draw(context, { place, detail, width, height, scene, isClose }) {
-    const room = createLabelRoom(context, width, height), radius = 19 * detail, named = [];
-    const relaySize = isClose ? radius : radius * 1.35, letters = clamp(17 * detail, 12, 20), big = clamp(25 * detail, 14, 30);
+// Radii in pixels on a map 720 pixels tall that shows the whole land.
+const SIZE = { player: 19, goal: 18, relay: 14, core: 10.5, landmark: 11, find: 8.5, skiff: 7, pin: 11 };
+const RINGS = 9, RING_STEP = 16, BEARINGS = 12; // how far, in pixels, a region's name may step aside
 
-    function nameRegion({ id, name }) {
-      const at = place(...regionLooks[id].name), lines = name.toUpperCase().split(' ');
-      const pixels = Math.min(clamp(43 * detail, 18, 50), width / 19);
-      context.font = `800 ${pixels}px ${font}`;
-      lines.forEach((line, index) => {
-        const y = at.y + (index - (lines.length - 1) / 2) * pixels * 0.95;
-        const { width: long } = context.measureText(line), edge = long / 2 + 8;
-        const x = at.x > 0 && at.x < width ? clamp(at.x, edge, width - edge) : at.x;
-        room.take(x, y, long, pixels);
-        drawLabel(context, line, x, y, context.font, NAME_INK, colors.paper, pixels * 0.24);
-      });
+export function createMapPlaces({ regions, regionField, heightField, landmarks, journey, colors, vehicleColors, questLayer, font }) {
+  const bySize = [...regions].sort((a, b) => a.radius - b.radius); // the smallest has the least choice
+  const isRegion = ({ name }) => regions.some((region) => region.name === name);
+
+  /** Draws it all; `place` and `toWorld` turn world into screen and back, `covered` are the boxes that buttons and hints lie over. */
+  function draw(context, { place, toWorld, detail, width, height, scene, isClose, covered }) {
+    const unit = Math.max(0.72, detail / 1.11), size = (name) => SIZE[name] * unit, room = createLabelRoom(context, width, height), named = [];
+    for (const { x, y, w, h } of covered) room.take(x, y, w, h);
+
+    function reserveRoads(wide) {
+      for (const { samples } of heightField.roads) {
+        let last = null;
+        for (const sample of samples) {
+          const at = place(sample.x, sample.z);
+          if (last && Math.hypot(at.x - last.x, at.y - last.y) < wide) continue;
+          room.takeRoad(at.x, at.y, wide);
+          last = at;
+        }
+      }
     }
 
-    if (scene) questLayer.drawWay(context, place, scene.player, (isClose ? 4 : 6) * detail);
-    questLayer.drawFinds(context, place, radius, isClose);
+    /** A region's name stands on its own land, clear of symbols and roads, as near as can be to its usual spot. When it is tight it may lie across a road, but never far from home. */
+    function nameRegion({ id, name }) {
+      const home = place(...regionLooks[id].name), pixels = clamp(31 * detail, 17, 40), lines = name.toUpperCase().split(' ');
+      context.font = `800 ${pixels}px ${font}`;
+      const wide = Math.max(...lines.map((line) => context.measureText(line).width)) + 10, tall = lines.length * pixels * 0.98 + 4, spots = [home];
+      for (let ring = 1; ring <= RINGS; ring++) {
+        for (let step = 0; step < BEARINGS; step++) {
+          const angle = (step / BEARINGS) * TAU, away = ring * RING_STEP * unit;
+          spots.push({ x: home.x + Math.cos(angle) * away, y: home.y + Math.sin(angle) * away });
+        }
+      }
+      const isHome = ({ x, y }) => { const { x: east, z } = toWorld(x, y); return regionField.regionAt(east, z).id === id; };
+      const own = spots.filter(isHome), at = room.settle(own, wide, tall) ?? room.settle(spots.slice(0, 4 * BEARINGS), wide, tall) ?? room.settle(own, wide, tall, true) ?? room.settle(spots, wide, tall, true);
+      if (at) lines.forEach((line, index) => drawLabel(context, line, at.x, at.y + (index - (lines.length - 1) / 2) * pixels * 0.98, context.font, NAME_FILL, NAME_INK, pixels * 0.24));
+    }
+
+    if (scene) questLayer.drawWay(context, place, scene.player, 5 * unit);
+    questLayer.drawFinds(context, place, size('find'), isClose);
     for (const mark of landmarks) {
       const { x, y } = place(mark.x, mark.z), found = journey.discovered.has(mark.id), relay = questLayer.isRelay(mark);
-      const wide = relay ? relaySize : radius * (isClose ? 1 : 0.72) * (found ? 1 : 0.86);
-      if (!relay) drawLandmark(context, x, y, wide, mark, found, colors);
-      room.take(x, y, wide * 2);
-      if ((found || relay) && !regions.some((region) => region.name === mark.name)) named.push([mark.name, x, y]);
+      const radius = relay ? size('relay') : size('landmark') * (found ? 1 : 0.8);
+      if (!relay) drawLandmark(context, x, y, radius, mark, found, colors);
+      room.take(x, y, radius * 2);
+      const isChosen = journey.waypoint?.x === mark.x && journey.waypoint.z === mark.z;
+      if ((isClose || isChosen) && (found || relay) && !isRegion(mark)) named.push([mark.name, x, y, radius]);
+    }
+    questLayer.drawCores(context, place, size('core'));
+    for (const { name, x: east, z } of questLayer.cores()) {
+      const { x, y } = place(east, z);
+      room.take(x, y, size('core') * 2);
+      if (isClose) named.push([name, x, y, size('core')]);
     }
     for (const mark of landmarks) {
       const { x, y } = place(mark.x, mark.z);
-      questLayer.drawMark(context, x, y, relaySize, mark);
+      questLayer.drawMark(context, x, y, size('relay'), mark);
     }
-    if (isClose) {
-      questLayer.drawCores(context, place, radius);
-      for (const core of questLayer.cores()) {
-        const { x, y } = place(core.x, core.z);
-        room.take(x, y, radius * 2);
-        named.push([core.name, x, y]);
-      }
-    } else questLayer.drawBadges(context, place, relaySize);
-    regions.forEach(nameRegion);
 
     if (journey.waypoint) {
       const { x, y } = place(journey.waypoint.x, journey.waypoint.z);
-      drawWaypoint(context, x, y, radius * 0.85, colors.waypoint, colors.paper);
+      drawWaypoint(context, x, y, size('pin'), colors.waypoint, colors.paper);
+      room.take(x, y - size('pin'), size('pin') * 2);
     }
     if (scene) {
       const { player, skiff, riding } = scene, you = place(player.x, player.z), boat = place(skiff.x, skiff.z);
-      if (!riding) drawSkiff(context, boat.x, boat.y, radius * 0.6, skiff.yaw, vehicleColors.trim, colors.ink);
-      const goal = questLayer.drawGoal(context, place, radius * (isClose ? 0.95 : 1.3), 1.3);
-      const size = radius * (isClose ? 1.15 : 1.5);
-      drawArrow(context, you.x, you.y, size, player.yaw, colors.player, '#fff');
-      room.take(you.x, you.y, size * 2);
-      if (goal) room.take(goal.x, goal.y, radius * 2.6);
-      const tag = (color, plate) => (words, x, y) => drawTag(context, words, x, y, big, `800 ${big}px ${font}`, color, plate);
-      if (goal?.name) room.write(goal.name, goal.x, goal.y, radius * 1.3, big, `800 ${big}px ${font}`, tag(colors.goal, colors.plate));
-      room.write(text.mapKey.you, you.x, you.y, size, big, `800 ${big}px ${font}`, tag('#fff', colors.player));
+      if (!riding) drawSkiff(context, boat.x, boat.y, size('skiff'), skiff.yaw, vehicleColors.trim, colors.ink);
+      const goal = questLayer.drawGoal(context, place, size('goal'), 1.1);
+      drawArrow(context, you.x, you.y, size('player'), player.yaw, colors.player, '#fff');
+      room.take(you.x, you.y, size('player') * 2.2);
+      if (goal) {
+        room.take(goal.x, goal.y, size('goal') * 2);
+        const pixels = clamp(21 * unit, 14, 26), label = `800 ${pixels}px ${font}`;
+        if (goal.name) room.write(goal.name, goal.x, goal.y, size('goal'), pixels, label, (words, x, y) => drawTag(context, words, x, y, pixels, label, colors.goal, colors.plate));
+      }
     }
-    if (!isClose) return;
-    const label = `700 ${letters}px ${font}`;
-    for (const [name, x, y] of named) room.write(name, x, y, radius, letters, label, (words, u, v) => drawLabel(context, words, u, v, label, colors.ink, colors.paper));
+    reserveRoads(10 * unit);
+    bySize.forEach(nameRegion);
+
+    const pixels = clamp(18 * unit, 13, 22), label = `700 ${pixels}px ${font}`;
+    for (const [name, x, y, radius] of named) room.write(name, x, y, radius, pixels, label, (words, u, v) => drawLabel(context, words, u, v, label, colors.ink, colors.paper));
   }
 
   return { draw };

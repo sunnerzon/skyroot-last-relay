@@ -3,14 +3,16 @@
 // lit, not only its colour; a sun on it means its core is in your pack.
 import { element, onChange } from './element.js';
 import { icon } from './icons.js';
+import { readable } from './distance.js';
 
 const isTouch = () => document.body.classList.contains('touch');
 
 export function createQuestTracker(root, { theme, quest }) {
   const { objectives } = theme.text, { state } = quest;
-  const line = element('div', 'quest-line', root), more = element('div', 'quest-more', root);
+  const card = element('div', 'quest-card', root), line = element('div', 'quest-line', card), more = element('div', 'quest-more', card);
   const counts = element('div', 'counts', root), row = element('div', 'towers', counts);
   const shards = element('span', 'count', counts), wonders = element('span', 'count', counts);
+  more.setAttribute('aria-live', 'off'); // it changes with every step
   const nameOf = (id) => theme.landmarks.find((mark) => mark.id === id).name;
 
   const towers = theme.quest.relays.map((id) => {
@@ -32,7 +34,6 @@ export function createQuestTracker(root, { theme, quest }) {
   const detail = onChange((words) => { more.textContent = words; });
   const count = onChange((words) => { shards.innerHTML = `${icon('shard')}<span>${words}</span>`; });
 
-  const regionOf = ({ region }) => theme.regions.find((one) => one.id === region)?.name ?? region;
   const wake = onChange((words) => { wonders.innerHTML = `${icon('wonder')}<span>${words}</span>`; });
 
   function wordsFor({ key, id }) {
@@ -47,12 +48,12 @@ export function createQuestTracker(root, { theme, quest }) {
     if (!target) return '';
     const away = Math.hypot(target.x - position.x, target.z - position.z);
     const turn = Math.atan2(target.x - position.x, position.z - target.z) / (Math.PI / 4);
-    return away < 12 ? '' : theme.text.whereabouts(Math.round(away / 5) * 5, theme.text.headings[(Math.round(turn) + 8) % 8]);
+    return away < 12 ? '' : theme.text.whereabouts(readable(away), theme.text.headings[(Math.round(turn) + 8) % 8]);
   }
 
   function update(actor) {
     const objective = quest.objective(actor), { wonder } = objective;
-    say(wonder ? objectives.wonder(regionOf(wonder)) : wordsFor(objective));
+    say(wonder ? objectives.wonder : wordsFor(objective));
     detail(whereTo(wonder ?? objective.target, actor.position));
     for (const tower of towers) {
       tower.light(state.relays.has(tower.id));

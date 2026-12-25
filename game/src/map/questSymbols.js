@@ -34,7 +34,8 @@ function rays(context, x, y, from, to, count) {
 /** Where the quest points now. */
 export function drawTarget(context, x, y, radius) {
   outline(context, diamond(x, y, radius * 0.82, radius));
-  paint(context, GOLD, INK, 3);
+  paint(context, GOLD, INK, radius * 0.42);
+  paint(context, GOLD, '#fff', radius * 0.16);
 }
 
 /** A relay: a hollow tower while dark, a filled one with rays once lit. */

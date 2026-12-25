@@ -23,7 +23,7 @@ export function createPlayerScreen({ theme, world, session }) {
   const image = drawMapImage({ heightField, surfaceMap, regionField, regions: theme.regions, colors: theme.mapColors });
   const questLayer = createQuestLayer({ theme, session });
   const shared = {
-    size: world.size, image, explored, regions: theme.regions, landmarks: theme.landmarks, journey, questLayer,
+    size: world.size, image, explored, regionField, regions: theme.regions, landmarks: theme.landmarks, journey, questLayer,
     colors: theme.mapColors, vehicleColors: theme.vehicleColors, text, font: FONT, north: text.compass[0],
   };
   const compass = createCompassStrip(find('.compass'), shared);
@@ -67,7 +67,9 @@ export function createPlayerScreen({ theme, world, session }) {
     const { target, trial, wonder } = quest.objective(actor), goal = target ?? wonder ?? null;
     compass.update(actor.position, viewYaw, goal);
     panel.update();
-    marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), target: goal }, actor.position, camera);
+    // Once the core itself is the goal, the marker says what the trial card says.
+    const metres = trial?.position === goal ? trial?.distance : undefined;
+    marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), target: goal, metres }, actor.position, camera);
     hintAtWonder(actor.position);
     miniMap.update(session.where());
     gauge.update(session);
