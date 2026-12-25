@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-25T15:06:48.400Z",
-  "game": "6de058e9d9e950bf6db3e8852795d5c7a852f2635da3f2f5949a6eeddcb2301b",
+  "takenAt": "2026-12-25T15:17:31.337Z",
+  "game": "a0f38e8231019c0d10b72d14a7efe7ce6b9a6fa47a5f854381f7a21144d6e4c5",
   "pictures": [
     {
       "name": "1-grove.jpg",
@@ -48,8 +48,8 @@
     },
     {
       "name": "2-glide.jpg",
-      "bytes": 185526,
-      "sha256": "359f2b2b9ef9e03164a36640b1e58df4abd483007c133c6fd9ee389d0f85667d",
+      "bytes": 180050,
+      "sha256": "d24a99de21d6b8118cc23db3539dc544ba33cca18d1aad0f0fb496247b24a1d3",
       "report": {
         "scene": "glide",
         "settled": true,
@@ -70,7 +70,7 @@
       },
       "onScreen": [
         "Ride the rising air, then glide into the Tide Core",
-        "60 m east",
+        "55 m east",
         "Glasswater",
         "Copperwind",
         "Whisperwood",
@@ -86,8 +86,8 @@
         "Gliding",
         "140 / 140",
         "Tide flight",
-        "62 m",
-        "61 m"
+        "56 m",
+        "54 m"
       ]
     },
     {
