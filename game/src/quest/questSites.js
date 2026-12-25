@@ -31,9 +31,11 @@ export function createQuestSites({ quest, landmarks, landmarkField, heightField,
   const cores = quest.cores.map((core) => ({ ...core, ...trials[core.trial](core, place(core.relay), { finder, around, socket: sockets.get(core.relay) }) }));
 
   const updrafts = quest.updrafts.map((draft) => {
-    const spot = draft.core ? cores.find((core) => core.id === draft.core).ledge
+    const source = cores.find((core) => core.id === draft.core);
+    const spot = source ? source.ledge
       : finder.ground(place(draft.near).x + draft.dx, place(draft.near).z + draft.dz, { room: draft.radius * 0.6, level: 0.8, reach: 40 });
-    return { ...draft, x: spot.x, z: spot.z, base: spot.y, top: spot.y + draft.height };
+    const height = source ? source.rise : draft.height;
+    return { ...draft, height, x: spot.x, z: spot.z, base: spot.y, top: spot.y + height };
   });
   const currents = quest.currents.map((current) => layCurrent(current, quest.current, updrafts, heightField));
 
@@ -71,9 +73,12 @@ const trials = {
     if (!lake) throw new Error(`No open water near ${core.relay} for the ${core.name}`);
     // Step back towards the relay until there is land to leap from.
     const dx = relay.x - lake.x, dz = relay.z - lake.z, distance = Math.hypot(dx, dz);
-    const step = Math.min(distance * 0.75, core.leap.far);
+    const step = Math.min(distance * 0.75, core.leap);
     const ledge = finder.ground(lake.x + (dx / distance) * step, lake.z + (dz / distance) * step, { room: 5, level: 0.8, reach: 50 });
-    return { home: new THREE.Vector3(lake.x, lake.y + core.height, lake.z), ledge, start: ledge };
+    const home = new THREE.Vector3(lake.x, lake.y + core.height, lake.z);
+    // High enough that an unhurried glide still arrives, however wide the water.
+    const rise = home.y - ledge.y + Math.hypot(ledge.x - lake.x, ledge.z - lake.z) / core.glide;
+    return { home, ledge, rise, start: ledge };
   },
 
   gateRun(core, relay, { finder, around }) {

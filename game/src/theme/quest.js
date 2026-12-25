@@ -7,9 +7,10 @@ export const quest = {
   relays: ['relayWest', 'relayEast', 'relayNorth'],
   reach: { height: 6, socket: 9, seed: 14, core: 3.4, shard: 2.6, camp: 60 },
 
-  // Each relay's core is won in a different way.
+  // Each relay's core is won in a different way. `leap` is how far the Tide
+  // Core hangs from the shore, `glide` the metres flown for each one of height.
   cores: [
-    { id: 'tide', relay: 'relayWest', trial: 'glideCatch', name: 'Tide Core', height: 15, reach: 6.5, shore: { near: 40, far: 330 }, open: 18, leap: { near: 60, far: 150 } },
+    { id: 'tide', relay: 'relayWest', trial: 'glideCatch', name: 'Tide Core', height: 15, reach: 6.5, shore: { near: 40, far: 330 }, open: 18, leap: 90, glide: 5 },
     {
       id: 'copper', relay: 'relayEast', trial: 'gateRun', name: 'Copper Core', width: 8.5, firstGate: 11, perGate: 7.5,
       // Bearings turn around the relay; 0 points at the Heart Ring.
@@ -30,7 +31,7 @@ export const quest = {
   // Columns that lift a glider, and rivers of air that carry it along.
   updrafts: [
     { id: 'ridge', near: 'windpost', dx: 0, dz: -46, height: 44, radius: 13 },
-    { id: 'shore', core: 'tide', height: 16, radius: 13 },
+    { id: 'shore', core: 'tide', radius: 13 },
     { id: 'west', near: 'relayWest', dx: 34, dz: 22, height: 62, radius: 13, opensWith: 'relayWest' },
     { id: 'east', near: 'relayEast', dx: -34, dz: 22, height: 62, radius: 13, opensWith: 'relayEast' },
     { id: 'north', near: 'relayNorth', dx: 22, dz: 36, height: 58, radius: 13, opensWith: 'relayNorth' },
