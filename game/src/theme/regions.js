@@ -24,7 +24,7 @@ export const regions = [
   {
     id: 'glasswaterBasin', name: 'Glasswater Basin', centre: [-640, 200], radius: 540,
     terrain: { base: 9, relief: 9, hillSize: 260, ridge: 0, ridgeSize: 400, terrace: 0.25, stepHeight: 7, roughness: 0.5, cliff: 0.1 },
-    ground: { low: '#4f9462', high: '#9cc25c', accent: '#dccb66', rock: '#cfc6a6', sand: '#f0e6c4', forest: '#2f7a66', snowLine: null },
+    ground: { low: '#4f9462', high: '#9cc25c', accent: '#dccb66', rock: '#c6ac98', sand: '#f0e6c4', forest: '#2f7a66', snowLine: null },
     flora: { windPine: 8, reed: 210, flatStone: 34, goldGrass: 64, meadowFlower: 90, copperShrub: 2, boulder: 3.4, grass: 1 },
     foliage: ['#e6f6ea', '#d2efe6', '#f4f8dc'],
   },
