@@ -1,7 +1,13 @@
 // Plants and rocks set out by hand where the scattered ones need company:
-// beside the overlook road and on the way to the Heart Ring.
+// at the start, beside the overlook road and on the way to the Heart Ring.
 // Each row is [kind, x, z, size]; kinds come from flora/plantModels.js.
 export const plantings = [
+  // Where the journey starts: a blooming corner between the road and the ruin.
+  ['meadowFlower', 9, 598, 2.2], ['meadowFlower', 7.4, 596.5, 2.0], ['meadowFlower', 10.6, 595.6, 2.1], ['meadowFlower', 6, 599, 1.8], ['meadowFlower', 8, 593.6, 2.2],
+  ['meadowFlower', 4.6, 595, 2.1], ['meadowFlower', 3, 597.4, 2.2], ['meadowFlower', 1.4, 594.2, 2.0], ['meadowFlower', 5.6, 591.4, 2.2], ['meadowFlower', 2.6, 590, 2.1],
+  ['meadowFlower', -0.6, 591.6, 2.2], ['meadowFlower', -2, 588, 2.1], ['meadowFlower', 17, 592, 2.1], ['meadowFlower', 18.4, 589.4, 2.2], ['meadowFlower', 16, 587, 2.0],
+  ['meadowFlower', 9.6, 603, 1.8], ['meadowFlower', 7.6, 604.4, 1.6], ['meadowFlower', 6, 602.2, 2], ['meadowFlower', 18.4, 602.6, 1.8], ['copperShrub', 4.4, 600.6, 1.2],
+  ['copperShrub', 0, 586, 1.4], ['copperShrub', -3.4, 583.4, 1.1], ['boulder', 2.4, 583.6, 1.5], ['copperShrub', 18, 583, 1.2], ['boulder', -9, 579, 1.9],
   // Overlook, west side of the road.
   ['copperShrub', -13.5, 341, 1.5], ['copperShrub', -15.4, 342.6, 1.1], ['boulder', -13.2, 338.4, 1.1], ['meadowFlower', -11.6, 343.6, 1.3],
   ['meadowFlower', -12.4, 345.2, 1.4], ['meadowFlower', -14, 344.4, 1.5], ['meadowFlower', -11.4, 340.8, 1.2], ['copperShrub', -18, 334, 1.7],

@@ -108,5 +108,52 @@ export async function world({ openGame, check, expect, metres }) {
     return `at most ${most('triangles')} triangles, ${most('calls')} draw calls`;
   });
 
+  await check('wonders stand on dry, walkable ground clear of roads and trials', async () => {
+    const wonders = await page.evaluate(() => {
+      const { theme, session, world } = window.__game, { heightField } = world;
+      const stops = [];
+      const collect = (entry) => {
+        if (!entry || typeof entry !== 'object') return;
+        if (Number.isFinite(entry.x) && Number.isFinite(entry.z)) stops.push(entry);
+        Object.values(entry).forEach(collect);
+      };
+      collect(session.quest.sites.cores);
+      return theme.wonders.map(({ id, x, z }) => {
+        const ground = heightField.groundHeight(x, z);
+        const rise = [[5, 0], [-5, 0], [0, 5], [0, -5]].map(([dx, dz]) => Math.abs(heightField.groundHeight(x + dx, z + dz) - ground));
+        return {
+          id, dry: ground - heightField.waterLevel(x, z), slope: Math.max(...rise) / 5, road: heightField.roadDistanceAt(x, z),
+          trial: Math.min(...stops.map((stop) => Math.hypot(stop.x - x, stop.z - z))),
+        };
+      });
+    });
+    const wrong = wonders.filter((spot) => !(spot.dry > 0.2 && spot.slope < 0.6 && spot.road > 8 && spot.trial > 15));
+    expect(wonders.length >= 8 && wrong.length === 0, JSON.stringify(wrong));
+    return `${wonders.length} wonders, nearest trial point ${metres(Math.min(...wonders.map((spot) => spot.trial)))}`;
+  });
+
+  await check('a wonder is dark until it is given power', async () => {
+    const light = await page.evaluate(() => {
+      const { theme, session, view, draw, world } = window.__game;
+      const { id, x, z } = theme.wonders.find((entry) => entry.id === 'lantern-mother');
+      const copy = document.createElement('canvas'), pen = copy.getContext('2d', { willReadFrequently: true });
+      copy.width = 96; copy.height = 54;
+      world.dayCycle.hour = 23;
+      session.traveller.placeAt(x, z + 26, 0);
+      view.settle(0);
+      const look = (power) => {
+        world.landmarkField.setPower(id, power);
+        draw();
+        pen.drawImage(document.querySelector('canvas'), 0, 0, copy.width, copy.height);
+        return pen.getImageData(0, 0, copy.width, copy.height).data.reduce((sum, value) => sum + value, 0) / (copy.width * copy.height * 4);
+      };
+      const result = { asleep: look(0), awake: look(1), again: look(0) };
+      world.dayCycle.hour = 10;
+      return result;
+    });
+    expect(light.awake > light.asleep + 0.3 && Math.abs(light.again - light.asleep) < 0.2, JSON.stringify(light));
+    return `mean brightness ${light.asleep.toFixed(1)} asleep, ${light.awake.toFixed(1)} awake`;
+  });
+
   await game.close();
 }

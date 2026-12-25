@@ -17,7 +17,7 @@ export const regions = [
     id: 'sunriseRidge', name: 'Sunrise Ridge', centre: [140, 660], radius: 640, nameShift: 210,
     terrain: { base: 34, relief: 17, hillSize: 360, ridge: 0, ridgeSize: 500, terrace: 0, stepHeight: 10, roughness: 0.6, cliff: 0.5 },
     ground: { low: '#dba844', high: '#f7da7c', rock: '#cdb491', sand: '#f2dfb0', forest: '#a98a3c', snowLine: null },
-    flora: { windPine: 5, copperShrub: 26, goldGrass: 120, meadowFlower: 230, boulder: 3.4, grass: 1 },
+    flora: { windPine: 5, copperShrub: 26, goldGrass: 120, meadowFlower: 140, boulder: 3.4, grass: 1 },
     foliage: ['#fff1dc', '#ffe2c4', '#f3d6b8'],
   },
   {
@@ -38,7 +38,7 @@ export const regions = [
     id: 'whisperwood', name: 'Whisperwood', centre: [20, -740], radius: 600,
     terrain: { base: 44, relief: 34, hillSize: 320, ridge: 14, ridgeSize: 420, terrace: 0, stepHeight: 16, roughness: 1.1, cliff: 0.6 },
     ground: { low: '#23564f', high: '#3f7a62', rock: '#6a7392', sand: '#a9b3a8', forest: '#17403f', snowLine: null },
-    flora: { windPine: 30, tallPine: 46, crystal: 9, glowcap: 62, boulder: 5, goldGrass: 5, copperShrub: 1, grass: 0.8 },
+    flora: { windPine: 12, tallPine: 44, crystal: 9, glowcap: 48, boulder: 5, goldGrass: 5, copperShrub: 1, grass: 0.8 },
     air: '#3fb3c4',
     foliage: ['#b9e6e0', '#9fd4d8', '#c6ead8'],
   },
