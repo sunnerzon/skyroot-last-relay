@@ -126,7 +126,7 @@ export const plantKinds = {
   boulder: { build: boulder, tint: 'rock', near: 110, far: 520, size: [0.6, 3], trunk: 1.05, top: 1.15, maxSlope: 1.3, shore: -0.8 },
   column: { build: column, tint: 'rock', near: 220, far: 1100, size: [0.8, 2.3], trunk: 1.7, top: 6.7, maxSlope: 0.5, shore: 2 },
   reed: { build: reed, tint: 'foliage', flat: true, near: 150, far: 150, size: [0.8, 1.4], trunk: 0, maxSlope: 0.5, shore: -0.55, highest: 1.6 },
-  tallPine: { build: tallPine, tint: 'foliage', tree: true, near: 85, far: 1150, size: [0.75, 1.5], trunk: 0.55, top: 11, maxSlope: 0.8, shore: 2 },
-  glowcap: { build: glowcap, tint: 'foliage', patch: 26, flat: true, near: 65, far: 280, size: [0.6, 2.1], trunk: 0, maxSlope: 0.8, shore: 1.2 },
+  tallPine: { build: tallPine, tint: 'foliage', tree: true, near: 62, far: 950, size: [0.75, 1.5], trunk: 0.55, top: 11, maxSlope: 0.8, shore: 2 },
+  glowcap: { build: glowcap, tint: 'foliage', patch: 26, flat: true, near: 42, far: 200, size: [0.6, 2.1], trunk: 0, maxSlope: 0.8, shore: 1.2 },
   flatStone: { build: flatStone, tint: 'rock', flat: true, near: 140, far: 140, size: [0.7, 1.9], trunk: 0, maxSlope: 0.45, shore: -0.75, highest: 0.7 },
 };

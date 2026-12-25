@@ -35,7 +35,7 @@ export const scenery = [
 
   // Sunrise Ridge: field walls and the houses they belonged to.
   ...many('lowWall', 'sunrise', meadow, 0, [[45, 588, 1.29], [19, 556, 1.35], [48, 676, 1.5], [2, 690, 1.6], [66, 470, 1.6], [22, 486, 1.5], [-52, 574, 0.3], [90, 520, 0.2], [-30, 360, 1]]),
-  ...many('ruinCorner', 'sunrise', meadow, 6, [[-42, 556, 0.6], [104, 500, -0.7], [-24, 432, 0.9], [100, 760, 2.6], [-120, 384, 1.2]]),
+  ...many('ruinCorner', 'sunrise', meadow, 6, [[-19, 556, 0.6], [104, 500, -0.7], [-24, 432, 0.9], [100, 760, 2.6], [-120, 384, 1.2]]),
 
   // Glasswater Basin: what the lake has swallowed.
   ...many('drownedArch', 'glasswater', river, 0, [[-420, 238, 0.15], [-326, 212, 0.7, 0.9], [-505, 205, -0.6]]),
@@ -49,7 +49,7 @@ export const scenery = [
   ...many('grandstand', 'copperwind', redrock, 8, [[536, 54, 3.14], [640, -226, 0]]),
 
   // Whisperwood: gates over the road, elder pines above the canopy.
-  ...many('stoneGate', 'whisperwood', wood, 0, [[0, -250, 0], [30, -350, -0.16], [28, -620, -0.49]]),
+  ...many('stoneGate', 'whisperwood', wood, 0, [[0, -250, 0], [30, -350, -0.16], [6.2, -495, 0.31]]),
   ...many('elderPine', 'whisperwood', wood, 0, [[70, -300, 0], [-62, -338, 1], [-75, -520, 2], [92, -478, 3], [132, -640, 4], [-92, -665, 5], [-30, -250, 2.4]]),
   ...many('fallenLog', 'whisperwood', wood, 0, [[14, -395, 0.4], [-14, -494, 1.2], [46, -560, 0.9], [54, -410, 2.1], [-58, -536, 0.2]]),
 

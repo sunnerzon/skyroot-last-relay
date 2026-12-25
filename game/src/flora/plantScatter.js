@@ -51,10 +51,12 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
     if (random() * peak[kind] * 2 > density) return null;
     const ground = heightField.surfaceHeight(x, z), above = ground - heightField.waterLevel(x, z);
     if (above < rules.shore || above > (rules.highest ?? Infinity)) return null;
-    if (heightField.roadDistanceAt(x, z) < (rules.trunk ? 2.5 : 1) || steepnessAt(x, z) > rules.maxSlope) return null;
+    const verge = heightField.roadDistanceAt(x, z);
+    if (verge < (rules.trunk ? 2.5 : 1) || steepnessAt(x, z) > rules.maxSlope) return null;
     if (isCleared(x, z)) return null;
 
-    return stand(rules, x, z, lerp(rules.size[0], rules.size[1], random() ** (rules.tint === 'rock' ? 2.4 : 1.2)), random);
+    const size = lerp(rules.size[0], rules.size[1], random() ** (rules.tint === 'rock' ? 2.4 : 1.2));
+    return verge < rules.trunk * size + 0.8 ? null : stand(rules, x, z, size, random);
   }
 
   /** Gives a plant of this size its footing, its turn and its colour. */
