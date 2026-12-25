@@ -28,16 +28,16 @@ export function createPlayerScreen({ theme, world, session }) {
   };
   const compass = createCompassStrip(find('.compass'), shared);
   const miniMap = createMiniMap(find('.minimap'), shared);
-  const tracker = createQuestTracker(find('.quest'), { theme, quest, energy: session.energy });
+  const tracker = createQuestTracker(find('.quest'), { theme, quest });
   const gauge = createWindGauge(find('.gauge'), text), hints = createControlHints(find('.hints'), text);
   const notes = createFieldNotes(hud), { waysides } = quest.state, hintedAt = new Set();
   const panel = createTrialPanel(element('div', 'trial', hud), { theme, quest });
   const marker = createGoalMarker(element('div', 'goal', hud), { theme });
   const refreshGoal = () => tracker.update(session.actor());
-  const progress = createProgressPanel(find('.map-progress'), {
+  const progress = createProgressPanel(find('.map-progress'), find('.map-steps'), {
     theme, quest, explored,
     isLand: (x, z) => heightField.groundHeight(x, z) > heightField.waterLevel(x, z),
-    goalWords: () => { refreshGoal(); return find('.quest-line').textContent; },
+    goalWords: () => { refreshGoal(); return { line: find('.quest-line').textContent, away: find('.quest-more').textContent }; },
   });
   const worldMap = createWorldMap(find('.world-map'), { ...shared, heightField, progress });
 

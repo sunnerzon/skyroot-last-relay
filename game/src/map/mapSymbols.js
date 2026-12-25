@@ -89,6 +89,20 @@ export function drawSkiff(context, x, y, radius, yaw, color, edge) {
   context.restore();
 }
 
+/** Words on a plate, for the few things that must be found at a glance. */
+export function drawTag(context, words, x, y, pixels, font, color, plate) {
+  context.font = font;
+  const wide = context.measureText(words).width + pixels * 0.8, tall = pixels * 1.36;
+  context.beginPath();
+  context.roundRect(x - wide / 2, y - tall / 2, wide, tall, pixels * 0.32);
+  context.fillStyle = plate;
+  context.fill();
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillStyle = color;
+  context.fillText(words, x, y + pixels * 0.06);
+}
+
 /** Text with a paper-coloured halo so it reads on any ground. */
 export function drawLabel(context, words, x, y, font, color, halo, haloWidth = 4) {
   context.font = font;

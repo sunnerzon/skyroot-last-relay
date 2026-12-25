@@ -1,5 +1,5 @@
-// The running trial, large enough to read in a glance: its sign and colour,
-// how far it has come and what is running out.
+// The running trial in a slim bar where the compass was: its sign and colour,
+// how far it has come and what is running out, large enough for one glance.
 import { element, onChange } from './element.js';
 import { icon } from './icons.js';
 
@@ -8,8 +8,8 @@ const HURRY = 3;
 
 export function createTrialPanel(root, { theme, quest }) {
   const { trials: words } = theme.text, hud = root.parentElement;
-  const sign = element('div', 'trial-sign', root), body = element('div', 'trial-body', root), clock = element('div', 'trial-clock', root);
-  const name = element('div', 'trial-name', body), count = element('div', 'trial-count', body), pips = element('div', 'trial-pips', body);
+  const sign = element('div', 'trial-sign', root), count = element('div', 'trial-count', root), clock = element('div', 'trial-clock', root);
+  const pips = element('div', 'trial-pips', root);
   const warn = element('div', 'trial-warn', root);
 
   const choose = onChange((kind) => {
@@ -18,7 +18,7 @@ export function createTrialPanel(root, { theme, quest }) {
     if (!kind) return;
     root.style.setProperty('--trial', theme.quest.colors.trials[kind]);
     sign.innerHTML = icon(SIGNS[kind]);
-    name.textContent = words[kind].name;
+    root.setAttribute('aria-label', words[kind].name);
   });
   const say = onChange((text) => { count.textContent = text; });
   const tick = onChange((text) => { clock.textContent = text; });

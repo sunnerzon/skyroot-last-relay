@@ -28,22 +28,22 @@ body {
 
 .hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgba(16, 30, 38, 0.9), 0 0 12px rgba(16, 30, 38, 0.55); }
 
-/* Quest line and the three towers */
-.quest { position: absolute; top: var(--edge-y); left: var(--edge-x); max-width: min(380px, 40vw); }
-.quest::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -70px -90px; background: radial-gradient(closest-side, rgba(16, 30, 38, 0.55), rgba(16, 30, 38, 0.35) 55%, transparent); }
-.quest-line { font-size: 19px; font-weight: 700; line-height: 1.25; }
-.quest-more { display: flex; align-items: center; gap: 12px; min-height: 22px; margin-top: 4px; color: var(--amber); font-weight: 650; font-variant-numeric: tabular-nums; }
+/* The goal in large type, and one row of counts under it */
+.quest { position: absolute; top: var(--edge-y); left: var(--edge-x); max-width: 32vw; }
+.quest::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -70px -90px; background: radial-gradient(closest-side, rgba(16, 30, 38, 0.6), rgba(16, 30, 38, 0.38) 55%, transparent); }
+.quest-line { font-size: clamp(17px, 2.5vw, 40px); font-weight: 800; line-height: 1.08; }
+.quest-more { margin-top: 3px; color: var(--amber); font-size: clamp(13px, 1.5vw, 24px); font-weight: 700; font-variant-numeric: tabular-nums; }
 .quest-more:empty { display: none; }
-.towers { display: flex; gap: 18px; margin-top: 10px; }
-.tower { display: grid; grid-template-columns: auto auto; column-gap: 3px; align-items: center; justify-content: start; font-size: 12px; font-weight: 600; }
-.tower .icon { width: 26px; height: 26px; }
-.tower-core { opacity: 0.55; }
-.tower-core .icon { width: 20px; height: 20px; }
-.tower-core.found { opacity: 1; color: var(--amber); }
-.tower-name { grid-column: 1 / -1; opacity: 0.85; }
-.tower.lit .tower-mark { color: var(--cyan); }
-.tower.lit .tower-name { color: var(--cyan); opacity: 1; }
-.shards { display: flex; align-items: center; gap: 5px; margin-top: 9px; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.counts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; font-size: clamp(13px, 1.5vw, 24px); font-weight: 750; font-variant-numeric: tabular-nums; }
+.count { display: flex; align-items: center; gap: 4px; }
+.towers { display: flex; gap: 6px; }
+.tower { position: relative; opacity: 0.75; }
+.tower .icon { width: clamp(24px, 2.8vw, 44px); height: clamp(24px, 2.8vw, 44px); }
+.tower-core { position: absolute; right: -4px; bottom: -3px; display: none; color: var(--amber); }
+.tower-core .icon { width: 0.95em; height: 0.95em; }
+.tower.held, .tower.lit { opacity: 1; }
+.tower.held:not(.lit) .tower-core { display: block; }
+.tower.lit { color: var(--cyan); }
 
 .compass { position: absolute; top: var(--edge-y); left: 50%; width: min(380px, 30vw); height: 46px; transform: translateX(-50%); }
 .minimap { position: absolute; top: var(--edge-y); right: var(--edge-x); width: 176px; height: 176px; }
@@ -65,22 +65,21 @@ body {
 kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5px; background: var(--cream); color: var(--ink); font: 700 13px/1.3 var(--font); text-align: center; text-shadow: none; }
 
 /* The running trial, and the marker over its goal */
-.trial { position: absolute; top: calc(var(--edge-y) + 58px); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0 18px; padding: 10px 24px 10px 16px; border-radius: 14px; border-bottom: 5px solid var(--trial); background: rgba(16, 30, 38, 0.72); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.trial { position: absolute; top: calc(var(--edge-y) - 6px); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0 14px; padding: 6px 18px 8px 12px; border-radius: 12px; background: rgba(16, 30, 38, 0.74); white-space: nowrap; font-size: clamp(26px, 3.9vw, 64px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .trial-sign { color: var(--trial); }
-.trial-sign .icon { width: 62px; height: 62px; }
-.trial-name { font-size: 15px; font-weight: 700; color: var(--trial); }
-.trial-count { font-size: 44px; font-weight: 800; line-height: 1; }
+.trial-sign .icon { width: 1em; height: 1em; }
 .trial-count.beat { animation: beat 0.5s; }
 @keyframes beat { 30% { color: var(--trial); transform: scale(1.12); } }
-.trial-pips { display: flex; gap: 5px; margin-top: 7px; }
-.trial-pips i { flex: 1; min-width: 12px; height: 7px; border-radius: 4px; background: rgba(246, 232, 206, 0.28); }
+.trial-clock { min-width: 1.9em; color: var(--amber); text-align: right; }
+.trial-clock:empty, .trial-warn:empty { display: none; }
+.trial-pips { grid-column: 1 / -1; display: flex; gap: 5px; margin-top: 6px; }
+.trial-pips i { flex: 1; height: 7px; border-radius: 4px; background: rgba(246, 232, 206, 0.28); }
 .trial-pips .done { background: var(--trial); }
 .trial-pips .now { box-shadow: inset 0 0 0 2px var(--trial); }
-.trial-clock { min-width: 2.1em; font-size: 62px; font-weight: 800; line-height: 1; text-align: right; }
-.trial-clock:empty, .trial-warn:empty { display: none; }
-.trial-warn { grid-column: 1 / -1; margin-top: 6px; font-size: 18px; font-weight: 700; text-align: center; }
+.trial-warn { grid-column: 1 / -1; margin-top: 6px; font-size: 18px; text-align: center; }
 .trial.hurry .trial-clock, .trial.hurry .trial-warn { color: #ff8a70; }
-.hud.on-trial .place { top: calc(var(--edge-y) + 190px); }
+.hud.on-trial .compass { visibility: hidden; } /* the marker over the goal says where */
+.hud.on-trial .place { top: calc(var(--edge-y) + 110px); }
 .goal { position: absolute; display: grid; justify-items: center; transform: translate(-50%, -50%); color: var(--trial); }
 .goal-sign { display: grid; place-content: center; width: 44px; height: 44px; border: 3px solid; border-radius: 50%; background: rgba(16, 30, 38, 0.6); }
 .goal-sign .icon { width: 26px; height: 26px; }

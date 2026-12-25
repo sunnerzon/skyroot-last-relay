@@ -29,5 +29,6 @@ export const vehicleColors = { hull: '#2f9aa0', deck: '#c79a6a', trim: '#e9d7b4'
 
 export const mapColors = {
   paper: '#f0e2c4', ink: '#3b3a4a', road: '#fff4d8', roadEdge: '#8a6a4a',
-  shallow: '#8ac7c6', deep: '#37789a', unknown: '#d9c9a8', player: '#b96649', waypoint: '#e2482f',
+  shallow: '#8ac7c6', deep: '#37789a', unknown: '#d9c9a8', player: '#d2391f', waypoint: '#7b4bb3',
+  goal: '#ffc867', plate: '#14303a',
 };

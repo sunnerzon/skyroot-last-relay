@@ -33,13 +33,14 @@
   <div class="touch-layer"></div>
 
   <section class="world-map" hidden>
-    <canvas class="map-canvas"></canvas>
+    <div class="map-view">
+      <canvas class="map-canvas"></canvas>
+      <div class="map-key" id="map-key" hidden><div class="map-steps"></div></div>
+    </div>
     <aside class="map-side">
-      <h2 class="map-title"></h2>
       <div class="map-progress"></div>
-      <div class="map-key"></div>
+      <button class="map-more" type="button" aria-controls="map-key"></button>
     </aside>
-    <p class="map-hint"></p>
     <button class="map-close" type="button" aria-label="Close map">&times;</button>
   </section>
 

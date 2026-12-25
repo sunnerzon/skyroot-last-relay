@@ -7,6 +7,7 @@ import { regionLooks } from './regionLooks.js';
 
 export const MAP_PIXELS = 1024, ROAD_PIXELS = 5;
 const CONTOUR = 40; // metres between height lines
+const TRAIL = 3.4; // roads narrower than this are footpaths
 
 const bytes = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
@@ -48,14 +49,19 @@ function paintLand(context, { heightField, surfaceMap, regionField, regions, col
   context.putImageData(image, 0, 0);
 }
 
-/** Every road and bridge, `width` wide, with a dark edge. */
+/**
+ * Every road and bridge with a dark edge, a main road `width` wide. Footpaths
+ * go under them as thin pale lines without an edge, so they stay a whisper.
+ */
 export function drawRoads(context, { roads, bridges }, colors, place, width) {
+  const paths = [...roads.map((road) => [road.samples, road.width]), ...bridges.map((bridge) => [bridge.path, bridge.width - 1])];
+  const isTrail = ([, metres]) => metres < TRAIL, main = paths.filter((one) => !isTrail(one));
   context.lineCap = context.lineJoin = 'round';
-  const paths = [...roads.map((road) => road.samples), ...bridges.map((bridge) => bridge.path)];
-  for (const [wide, color] of [[width, colors.roadEdge], [width * 0.58, colors.road]]) {
-    context.lineWidth = wide;
+  for (const [list, wide, color, alpha] of [[paths.filter(isTrail), 0.3, colors.road, 0.6], [main, 1, colors.roadEdge, 1], [main, 0.62, colors.road, 1]]) {
+    context.globalAlpha = alpha;
     context.strokeStyle = color;
-    for (const path of paths) {
+    for (const [path, metres] of list) {
+      context.lineWidth = width * wide * (alpha < 1 ? 1 : clamp(metres / 5, 0.7, 1.1));
       context.beginPath();
       for (const point of path) {
         const { x, y } = place(point.x, point.z);
@@ -64,6 +70,7 @@ export function drawRoads(context, { roads, bridges }, colors, place, width) {
       context.stroke();
     }
   }
+  context.globalAlpha = 1;
 }
 
 /** Returns a canvas showing the whole world, MAP_PIXELS wide. */
