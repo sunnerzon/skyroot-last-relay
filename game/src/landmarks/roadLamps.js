@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { createGlowMaterial, createStoneMaterial } from './stoneMaterials.js';
 
-const SPACING = 30, CLUSTER = 320;
+const SPACING = 25, APART = 11, CLUSTER = 320;
 
 function buildPost() {
   const stone = createMeshBuilder(3), glow = createMeshBuilder(4);
@@ -16,23 +16,27 @@ function buildPost() {
   return { stone: stone.build(), glow: glow.build() };
 }
 
-/** Walks every road and returns posts just off its edge, clear of pads, bridges and water. */
+/** Walks every road and returns posts in pairs off its edges, clear of pads, bridges and water. */
 function findPosts(heightField, avoid) {
   const posts = [];
+
+  function place(x, z, roadHeight, yaw, others) {
+    const y = heightField.groundHeight(x, z);
+    if (heightField.waterLevel(x, z) > y - 0.6 || Math.abs(y - roadHeight) > 1.4) return;
+    if (avoid.some((c) => Math.hypot(c.x - x, c.z - z) < c.radius * 0.75)) return;
+    if (others.some((p) => Math.hypot(p.x - x, p.z - z) < APART)) return;
+    posts.push({ x, y, z, yaw });
+  }
+
   for (const road of heightField.roads) {
-    let walked = SPACING / 2, side = 1;
+    let walked = SPACING / 2;
     for (let i = 1; i < road.samples.length; i++) {
       const a = road.samples[i - 1], b = road.samples[i], dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
       walked += length;
       if (walked < SPACING || !length) continue;
-      const off = (road.width / 2 + 1.2) * side, x = b.x - (dz / length) * off, z = b.z + (dx / length) * off;
-      const y = heightField.groundHeight(x, z);
-      if (heightField.waterLevel(x, z) > y - 0.6 || Math.abs(y - b.height) > 1.4) continue;
-      if (avoid.some((c) => Math.hypot(c.x - x, c.z - z) < c.radius * 0.75)) continue;
-      if (posts.some((p) => Math.hypot(p.x - x, p.z - z) < 11)) continue;
-      posts.push({ x, y, z, yaw: Math.atan2(dx, dz) });
       walked = 0;
-      side = -side;
+      const off = road.width / 2 + 0.9, others = posts.slice();
+      for (const side of [-off, off]) place(b.x - (dz / length) * side, b.z + (dx / length) * side, b.height, Math.atan2(dx, dz), others);
     }
   }
   return posts;
@@ -58,5 +62,5 @@ export function createRoadLamps({ heightField, solids, avoid, rockArt }) {
       group.add(mesh);
     }
   }
-  return { group, update: (night) => { brightness.value = 1.1 + night * 0.9; } };
+  return { group, update: (night) => { brightness.value = 1.3 + night * 0.8; } };
 }

@@ -1,5 +1,6 @@
 // Stages one still scene for `?shot=NAME&seed=N`, then raises
 // `window.__shotReady` once the finished picture is on the canvas.
+import { Vector2 } from 'three';
 import { emptyIntent } from '../input/playerInput.js';
 import { createRandom } from '../core/random.js';
 
@@ -36,6 +37,12 @@ function prepare(scene, { session, world, screen }) {
   }
 }
 
+/** Slides the picture sideways, so the traveller stands off centre. */
+function setAside({ camera, renderer }, share) {
+  const { x: width, y: height } = renderer.getSize(new Vector2());
+  if (share) camera.setViewOffset(width, height, share * width, 0, width, height);
+}
+
 export async function stageShot(name, seed, { theme, world, session, view, screen, stage }) {
   const scene = { ...(theme.stagedShots[name] || Object.values(theme.stagedShots)[0]), landmarks: theme.landmarks };
   Math.random = createRandom(seed); // dust is the only thing left to chance
@@ -45,6 +52,7 @@ export async function stageShot(name, seed, { theme, world, session, view, scree
   const cameraYaw = scene.yaw + scene.look, still = { lookX: 0, lookY: 0, zoom: 0 };
   view.settle(cameraYaw, scene.pitch);
   view.camera.zoom = scene.zoom;
+  setAside(stage, scene.aside || 0);
   for (let time = 0; time < scene.seconds; time += STEP) {
     session.advance({ ...emptyIntent(), ...actions[scene.act]() }, scene.yaw, STEP);
     view.camera.yaw = cameraYaw;

@@ -4,7 +4,8 @@ import { smoothstep } from '../core/math.js';
 import { airUniforms } from './atmosphere.js';
 
 const REAL_SECONDS_PER_DAY = 1080;
-const SOUTHWARD = 0.35; // leans the sun's path so north-facing views stay lit
+const SOUTHWARD = 0.55; // leans the sun's path so the view north is lit from behind
+const LINGER = 0.6; // below 1 keeps the sun well up until late, then drops it quickly
 const colorNames = ['zenith', 'horizon', 'glow', 'sun', 'sky', 'earth'];
 const numberNames = ['sunPower', 'ambient', 'haze', 'stars'];
 
@@ -33,7 +34,8 @@ export function createDayCycle(dayKeys, startHour) {
     for (const name of numberNames) light[name] = a[name] + (b[name] - a[name]) * t;
 
     const angle = ((cycle.hour - 6) / 12) * Math.PI;
-    sunDirection.set(Math.cos(angle), Math.sin(angle) * 0.92, SOUTHWARD).normalize();
+    const climb = Math.sin(angle);
+    sunDirection.set(Math.cos(angle), Math.sign(climb) * Math.abs(climb) ** LINGER * 0.92, SOUTHWARD).normalize();
     // After dusk the moon takes over the same light from the other side.
     const moon = sunDirection.y < 0;
     lightDirection.copy(sunDirection);

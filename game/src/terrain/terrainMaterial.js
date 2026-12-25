@@ -8,7 +8,7 @@ import { ROAD_RANGE, surfaceLookupGlsl, surfaceUniforms } from './surfaceMap.js'
 /** Irregular flagstones: x = 0 in the joints and 1 on a stone, y = shade of the stone. */
 const pavingGlsl = /* glsl */ `
   vec3 pavingAt(vec2 p) {
-    p *= vec2(0.82, 0.9);
+    p *= vec2(1.35, 1.5);
     vec2 cell = floor(p), inside = p - cell;
     float nearest = 9.0, second = 9.0, shade = 0.0;
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
@@ -76,11 +76,11 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       vec3 land = mix(soil, cliff, smoothstep(0.4, mix(0.72, 0.52, midway), steep));
 
       float road = groundPaint.a * ${ROAD_RANGE.toFixed(1)} - 4.0 + (medium - 0.5) * 1.1 * midway;
-      vec3 track = mix(uRoadSurface, uRoadEdge, smoothstep(-1.3, 0.1, road) * 0.65);
+      vec3 track = mix(uRoadSurface, uRoadEdge, smoothstep(-1.1, 0.1, road) * 0.6);
       if (road < 1.0 && viewDistance < 260.0) {
         vec3 stones = pavingAt(vAirPosition.xz);
         float laid = smoothstep(260.0, 60.0, viewDistance);
-        track *= mix(1.0, (0.8 + 0.36 * stones.y) * mix(0.55, 1.0, stones.x), laid);
+        track *= mix(1.0, (0.9 + 0.26 * stones.y) * mix(0.68, 1.0, stones.x), laid);
       }
       land = mix(land, track, smoothstep(0.55, -0.15, road) * step(groundPaint.a, 0.6));
       diffuseColor.rgb = land;

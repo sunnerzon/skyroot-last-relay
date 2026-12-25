@@ -37,6 +37,7 @@ export const worldShape = {
   // Broad dry valleys: ground is pulled down towards `floor`.
   valleys: [
     { points: [[0, -120], [30, -440], [40, -680]], width: 170, floor: 34 },
+    { points: [[-62, 292], [-215, 330]], width: 85, floor: 12 }, // opens the overlook to the river and the falls
   ],
   // Flat-topped hills with steep stepped sides; `height` is the top above the sea.
   plateaus: [

@@ -3,6 +3,7 @@
 //   at      where the traveller stands (x east, z south, metres)
 //   yaw     where they face; `look` turns the camera away from that
 //   act     'stand' | 'run' | 'glide' | 'ride', kept up for `seconds`
+//   aside   slides the picture, as a share of its width; the traveller moves left
 //   lift    metres above the ground to start from when gliding
 //   found   landmark ids already discovered; `map` opens the world map over `middle`
 //   power   how far each landmark has been woken, 0 to 1
@@ -10,7 +11,7 @@ const everyLandmark = ['relayWest', 'relayEast', 'relayNorth', 'heartRing', 'gla
 const allAwake = { relayWest: 1, relayEast: 1, relayNorth: 1, heartRing: 1 };
 
 export const stagedShots = {
-  vista: { at: { x: -8, z: 346 }, yaw: -0.02, look: 0.1, pitch: -0.05, zoom: 0.8, act: 'stand', seconds: 0.6, hour: 17.3, found: ['windpost'], power: { heartRing: 0.35 } },
+  vista: { at: { x: -8, z: 346 }, yaw: -0.02, look: -0.02, aside: 0.13, pitch: -0.05, zoom: 0.8, act: 'stand', seconds: 0.6, hour: 17.3, found: ['windpost'], power: { heartRing: 0.35 } },
   glide: { at: { x: -330, z: 330 }, yaw: -0.55, look: 0.1, pitch: -0.14, zoom: 0.9, act: 'glide', lift: 75, seconds: 1.4, hour: 17, found: ['windpost', 'glasswaterFalls'], power: { relayWest: 1 } },
   skiff: { at: { x: 440, z: 20 }, yaw: -1.35, look: 0.3, pitch: -0.1, zoom: 0.9, act: 'ride', seconds: 2, hour: 16.6, found: ['windpost'], power: { relayEast: 1 } },
   night: { at: { x: 40, z: 210 }, yaw: 0.15, look: 0, pitch: 0.02, zoom: 0.9, act: 'stand', seconds: 0.6, hour: 19.1, found: everyLandmark, power: allAwake },
