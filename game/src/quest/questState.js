@@ -1,9 +1,9 @@
 // What has been achieved, and nothing else: cores won, relays lit, the Seed,
-// shards and the last camp. Every change is told to one listener.
-export function createQuestState(quest, tell) {
+// shards, wonders and the last camp. Every change is told to one listener.
+export function createQuestState(quest, waysides, tell) {
   const coreIds = quest.cores.map(({ id }) => id);
   const state = {
-    cores: new Set(), relays: new Set(), shards: new Set(),
+    cores: new Set(), relays: new Set(), shards: new Set(), waysides,
     seedLit: false, camp: quest.camp, lesson: 0, elapsed: 0, falls: 0,
     held, winCore, lightRelay, lightSeed, takeShard, reachCamp, learn, reset, snapshot, restore,
   };
@@ -40,12 +40,13 @@ export function createQuestState(quest, tell) {
 
   function reset() {
     for (const set of [state.cores, state.relays, state.shards]) set.clear();
+    waysides.restore([]);
     Object.assign(state, { seedLit: false, camp: quest.camp, lesson: 0, elapsed: 0, falls: 0 });
   }
 
   function snapshot() {
     const { cores, relays, shards, seedLit, camp, lesson, elapsed, falls } = state;
-    return { cores: [...cores], relays: [...relays], shards: [...shards], seedLit, camp, lesson, elapsed, falls };
+    return { cores: [...cores], relays: [...relays], shards: [...shards], waysides: [...waysides.found], seedLit, camp, lesson, elapsed, falls };
   }
 
   /** Takes back a checked snapshot, dropping whatever cannot be true. */
@@ -54,6 +55,7 @@ export function createQuestState(quest, tell) {
     for (const id of coreIds) if (saved.cores.includes(id)) state.cores.add(id);
     for (const id of quest.relays) if (saved.relays.includes(id) && held() > 0) state.relays.add(id);
     quest.shards.forEach((_, i) => { if (saved.shards.includes(`shard${i + 1}`)) state.shards.add(`shard${i + 1}`); });
+    waysides.restore(saved.waysides ?? []);
     state.seedLit = saved.seedLit && state.relays.size === quest.relays.length;
     state.camp = [quest.camp, quest.seed, ...quest.relays].includes(saved.camp) ? saved.camp : quest.camp;
     Object.assign(state, { lesson: saved.lesson, elapsed: saved.elapsed, falls: saved.falls });

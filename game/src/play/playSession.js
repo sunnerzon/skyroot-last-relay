@@ -17,13 +17,13 @@ import { clamp, headingX, headingZ } from '../core/math.js';
 const MOUNT_REACH = 4.6, STEP_ASIDE = 2.3, LONGEST_STEP = 1 / 60;
 const SIGHT = { near: 210, perMetreUp: 1.1, far: 520 }; // how far the map fills in
 
-/** `onQuest` hears every quest event: core, relay, seed, shard, trialStep, trialLost, returned, finaleOver. */
+/** `onQuest` hears every quest event: core, relay, seed, shard, wonder, trialStep, trialLost, returned, finaleOver. */
 export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest }) {
   const { heightField, solids, regionField, size, dayCycle, landmarkField } = world;
   const { quest: plan } = theme;
   const { spawn, vehicleStart, startHour } = theme.worldShape;
   const sites = createQuestSites({ quest: plan, landmarks: theme.landmarks, landmarkField, heightField, solids });
-  const quest = createQuestDirector({ quest: plan, sites, heightField, tell: hearQuest });
+  const quest = createQuestDirector({ quest: plan, wonders: theme.wonders ?? [], sites, heightField, tell: hearQuest });
   const energy = createWindEnergy(plan.wind);
   const wind = createWindField({ ...sites, current: plan.current, isOpen: quest.isLit });
   const recovery = createRecovery({ rules: plan.recovery, size, onReturn: returnToCamp });
@@ -47,6 +47,10 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
     if (event.type === 'shard') {
       energy.widen(event.count);
       energy.fill();
+    }
+    if (event.type === 'wonder') {
+      energy.fill();
+      explored.reveal(event.x, event.z, plan.waysides.reveal);
     }
     if (event.type === 'seed') finale.begin();
     onQuest?.(event);
@@ -85,7 +89,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
   /** What the one Use button of a touch screen would do here, or null. */
   function nextUse() {
     const type = quest.offer(actor())?.type;
-    if (type === 'relay' || type === 'seed') return type;
+    if (type && type !== 'needCore') return type;
     if (session.riding) return 'leave';
     if (skiffInReach()) return 'ride';
     return canCallSkiff() ? 'call' : null;

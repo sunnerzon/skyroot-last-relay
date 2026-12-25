@@ -3,9 +3,11 @@
 import { Vector2 } from 'three';
 import { emptyIntent } from '../input/playerInput.js';
 import { createRandom } from '../core/random.js';
+import { yawTowards } from '../core/math.js';
+import { createTrialRunner } from './trialRunner.js';
 import { LESSONS } from '../quest/questDirector.js';
 
-const STEP = 1 / 60;
+const STEP = 1 / 60, LONGEST_RUN = 120;
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
 const actions = {
@@ -16,25 +18,37 @@ const actions = {
 };
 
 /** The quest as it stands in the scene, in the form a saved journey has. */
-function progressOf({ lit, holds = [], shards, seedLit = false }, { sites, state }) {
+function progressOf({ lit, holds = [], shards, wonders = [], seedLit = false }, { sites, state }) {
   const won = sites.cores.filter(({ id, relay }) => lit.includes(relay) || holds.includes(id));
   return {
-    cores: won.map(({ id }) => id), relays: lit, shards: sites.shards.slice(0, shards).map(({ id }) => id),
+    cores: won.map(({ id }) => id), relays: lit, shards: sites.shards.slice(0, shards).map(({ id }) => id), waysides: wonders,
     seedLit, camp: state.camp, lesson: LESSONS.done, elapsed: 0, falls: 0,
   };
 }
 
+/** Plays the scene's trial from its start until it is as far on as the scene asks. */
+function enterTrial(scene, session) {
+  const runner = createTrialRunner(session, scene.trial);
+  runner.begin();
+  for (let time = 0; !runner.isAt(scene); time += STEP) {
+    if (time > LONGEST_RUN) throw new Error(`The ${scene.trial} scene never got under way`);
+    session.advance({ ...emptyIntent(), ...runner.intent() }, runner.yaw(), STEP);
+  }
+  return runner;
+}
+
 function prepare(scene, { session, world, screen }) {
-  const { traveller, skiff, journey, explored, quest, energy } = session, { at, yaw, act } = scene;
+  const { traveller, skiff, journey, explored, quest, energy } = session, { at, yaw, act, trial } = scene;
   session.begin();
-  world.dayCycle.hour = scene.hour;
   scene.found.forEach((id) => journey.discovered.add(id));
   quest.restore(progressOf(scene, quest));
   energy.widen(scene.shards);
   energy.fill();
-  traveller.placeAt(at.x, at.z, yaw);
-  journey.region = world.regionField.regionAt(at.x, at.z); // no title across the view
+  const runner = trial && enterTrial(scene, session);
+  if (!trial) traveller.placeAt(at.x, at.z, yaw);
+  journey.region = world.regionField.regionAt(traveller.position.x, traveller.position.z); // no title across the view
   screen.notes.hush();
+  world.dayCycle.hour = scene.hour;
   if (act === 'glide') {
     traveller.position.y += scene.lift;
     traveller.mode = 'glide';
@@ -47,6 +61,7 @@ function prepare(scene, { session, world, screen }) {
   if (scene.map) {
     for (const mark of scene.landmarks) if (journey.discovered.has(mark.id)) explored.reveal(mark.x, mark.z, 620);
   }
+  return runner;
 }
 
 /** Slides the picture sideways, so the traveller stands off centre. */
@@ -59,14 +74,16 @@ export async function stageShot(name, seed, { theme, world, session, view, scree
   const scene = { ...(theme.stagedShots[name] || Object.values(theme.stagedShots)[0]), landmarks: theme.landmarks };
   Math.random = createRandom(seed); // dust is the only thing left to chance
   document.body.dataset.state = scene.map ? 'map' : 'playing';
-  prepare(scene, { session, world, screen });
+  const runner = prepare(scene, { session, world, screen });
 
-  const cameraYaw = scene.yaw + scene.look, still = { lookX: 0, lookY: 0, zoom: 0 };
+  const { position } = session.traveller, goal = runner?.target();
+  const facing = goal ? yawTowards(goal.x - position.x, goal.z - position.z) : scene.yaw;
+  const cameraYaw = facing + scene.look, still = { lookX: 0, lookY: 0, zoom: 0 };
   view.settle(cameraYaw, scene.pitch);
   view.camera.zoom = scene.zoom;
   setAside(stage, scene.aside || 0);
   for (let time = 0; time < scene.seconds; time += STEP) {
-    session.advance({ ...emptyIntent(), ...actions[scene.act]() }, scene.yaw, STEP);
+    session.advance({ ...emptyIntent(), ...(runner ? runner.intent() : actions[scene.act]()) }, runner ? runner.yaw() : facing, STEP);
     view.camera.yaw = cameraYaw;
     view.camera.pitch = scene.pitch;
     view.update(still, STEP);
@@ -81,7 +98,7 @@ export async function stageShot(name, seed, { theme, world, session, view, scree
   } else screen.setVisible(true);
   screen.notes.refreshGoal();
   for (let i = 0; i < 3; i++) {
-    screen.update(view.camera.yaw, 0);
+    screen.update(view.camera.yaw, 0, stage.camera);
     stage.render();
     await nextFrame();
   }

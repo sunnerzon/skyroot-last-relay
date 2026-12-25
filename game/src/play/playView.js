@@ -8,6 +8,7 @@ import { createDustPuffs } from '../effects/dustPuffs.js';
 import { createFinaleCamera } from '../camera/finaleCamera.js';
 import { createLightPaths } from '../quest/lightPaths.js';
 import { createQuestView } from '../quest/questView.js';
+import { createWonderView } from '../quest/wonderView.js';
 import { createStreamView } from '../wind/streamView.js';
 import { createFollowCamera } from '../camera/followCamera.js';
 import { createWaypointLight } from '../map/waypointLight.js';
@@ -26,11 +27,12 @@ export function createPlayView({ theme, world, stage, session }) {
   const props = createQuestView({ director: quest, colors });
   const paths = createLightPaths({ quest: theme.quest, sites, landmarks: theme.landmarks, heightField, colors });
   const streams = createStreamView({ wind: session.wind, current: theme.quest.current, color: colors.wind, glow });
+  const wonders = createWonderView({ waysides: quest.state.waysides, colors, rise: theme.quest.waysides.rise });
   const endingCamera = createFinaleCamera(stage.camera, { seed: sites.seed, heightField });
-  stage.scene.add(body.root, craft.root, dust.points, marker.mesh, props.group, paths.group, streams.group);
+  stage.scene.add(body.root, craft.root, dust.points, marker.mesh, props.group, paths.group, streams.group, wonders.group);
 
   const soil = new THREE.Color();
-  let trail = 0, jolt = 0, lastLanding = 0, ending = false;
+  let clock = 0, trail = 0, jolt = 0, lastLanding = 0, ending = false;
   const speedOf = ({ velocity }) => Math.hypot(velocity.x, velocity.z);
   const overWater = (x, z) => heightField.waterLevel(x, z) > heightField.groundHeight(x, z) + 0.05;
 
@@ -102,6 +104,8 @@ export function createPlayView({ theme, world, stage, session }) {
     showFinale();
     showLight();
     props.update(dt, subject().position, stage.camera.position);
+    clock += dt;
+    wonders.update(clock, dt, stage.camera.position, world.landmarkField.setPower);
     dust.update(dt, stage.viewHeight());
     marker.update(journey.waypoint, stage.camera.position);
     return world.follow(stage.camera, traveller.position, hurry);

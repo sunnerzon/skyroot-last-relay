@@ -12,7 +12,8 @@ export function createQuestHerald({ notes, theme, sound }) {
       notes.announce(news.seedAwake, news.seed, true);
     },
     shard: ({ count }) => notes.jot(news.shard(count, shards.length)),
-    trialStep: ({ core, index }) => { if (index === 0 && core.trial === 'wispChase') notes.jot(news.wispStarts); },
+    wonder: ({ name, words, count, total }) => notes.announce(news.wonder(count, total), name, false, words),
+    trialStep: ({ core, index }) => { if (index === (core.trial === 'gateRun' ? 1 : 0)) notes.jot(core.trial === 'wispChase' ? news.wispStarts : news.gatesStart); },
     trialLost: ({ core }) => notes.jot(news.trialLost[core.trial]),
     returned: ({ reason, camp }) => notes.announce(news.returned[reason], news.returnedTo(nameOf(camp))),
     skiffComing: () => notes.jot(news.skiffComing),

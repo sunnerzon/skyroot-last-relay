@@ -5,9 +5,11 @@ import { createQuestLayer } from '../map/questLayer.js';
 import { createWorldMap } from '../map/worldMap.js';
 import { createCompassStrip } from './compassStrip.js';
 import { createControlHints } from './controlHints.js';
-import { onChange } from './element.js';
+import { element, onChange } from './element.js';
 import { createFieldNotes } from './fieldNotes.js';
+import { createGoalMarker } from './goalMarker.js';
 import { createQuestTracker } from './questTracker.js';
+import { createTrialPanel } from './trialPanel.js';
 import { createWindGauge } from './windGauge.js';
 
 const FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
@@ -27,7 +29,9 @@ export function createPlayerScreen({ theme, world, session }) {
   const worldMap = createWorldMap(find('.world-map'), shared);
   const tracker = createQuestTracker(find('.quest'), { theme, quest, energy: session.energy });
   const gauge = createWindGauge(find('.gauge'), text), hints = createControlHints(find('.hints'), text);
-  const notes = createFieldNotes(hud);
+  const notes = createFieldNotes(hud), { waysides } = quest.state, hintedAt = new Set();
+  const panel = createTrialPanel(element('div', 'trial', hud), { theme, quest });
+  const marker = createGoalMarker(element('div', 'goal', hud), { theme });
   const refreshGoal = () => tracker.update(session.actor());
 
   const showVeil = onChange((share) => { veil.style.opacity = share; });
@@ -42,10 +46,22 @@ export function createPlayerScreen({ theme, world, session }) {
     return session.skiffInReach() && !session.riding ? notes.showPrompt('E', text.prompts.ride) : notes.showPrompt();
   }
 
-  function update(viewYaw, dt) {
+  /** Says once that a sleeping wonder is close. */
+  function hintAtWonder(position) {
+    const site = waysides.nearest(position);
+    if (!site || hintedAt.has(site.id) || quest.running() || Math.hypot(site.x - position.x, site.z - position.z) > theme.quest.waysides.hint) return;
+    hintedAt.add(site.id);
+    notes.jot(text.news.wonderNear);
+  }
+
+  function update(viewYaw, dt, camera) {
     const actor = session.actor();
     refreshGoal();
-    compass.update(actor.position, viewYaw, quest.objective(actor).target);
+    const { target, trial, wonder } = quest.objective(actor), goal = target ?? wonder ?? null;
+    compass.update(actor.position, viewYaw, goal);
+    panel.update();
+    marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), target: goal }, actor.position, camera);
+    hintAtWonder(actor.position);
     miniMap.update(session.where());
     gauge.update(session);
     hints.update(session);

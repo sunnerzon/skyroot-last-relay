@@ -1,8 +1,11 @@
-// Shows the quest in the world: every core where its trial has it, the gates,
-// the shards still out there, and the cores the player carries.
+// Shows the quest in the world: every core where its trial has it, the marks
+// that make each trial readable, the shards still out there, and the cores the player carries.
 import * as THREE from 'three';
 import { TAU, damp } from '../core/math.js';
-import { createCoreModel, createGateModel, createShardModel } from './questProps.js';
+import { createGroveMarks } from './groveMarks.js';
+import { createCoreModel, createShardModel } from './questProps.js';
+import { createRaceGate } from './raceGate.js';
+import { createTideMarks } from './tideMarks.js';
 
 const CARRY = { room: 1.15, height: 1.9, size: 0.3, pace: 1.5 };
 const FAR = 900;
@@ -12,11 +15,14 @@ export function createQuestView({ director, colors }) {
   const cores = trials.map((trial) => ({ trial, model: createCoreModel(colors.amber) }));
   const shards = sites.shards.map((shard) => ({ shard, model: createShardModel(colors.wind) }));
   const gates = trials.filter(({ core }) => core.gates).flatMap((trial) => trial.core.gates.map((gate, index) => {
-    const model = createGateModel(colors.amber, trial.core.width * 0.72);
-    model.root.position.set(gate.x, gate.y + 2.4, gate.z);
+    const model = createRaceGate(index + 1, colors.trials.gateRun);
+    model.root.position.set(gate.x, gate.y, gate.z);
     model.root.rotation.y = gate.yaw;
     return { trial, index, model };
   }));
+  const makeMarks = { glideCatch: createTideMarks, wispChase: createGroveMarks };
+  const marks = trials.filter(({ core }) => makeMarks[core.trial]).map((trial) => ({ trial, ...makeMarks[trial.core.trial](trial, colors.trials[trial.core.trial]) }));
+  group.add(...marks.map((mark) => mark.group));
   for (const { shard, model } of shards) model.root.position.set(shard.x, shard.y, shard.z);
   group.add(...cores.map(({ model }) => model.root), ...shards.map(({ model }) => model.root), ...gates.map(({ model }) => model.root));
   const spot = new THREE.Vector3();
@@ -49,8 +55,9 @@ export function createQuestView({ director, colors }) {
     }
     for (const { trial, index, model } of gates) {
       const over = state.cores.has(trial.core.id) || index < trial.progress;
-      model.show(over ? null : index === trial.progress ? 'next' : 'later');
+      model.show(over ? 'passed' : index === trial.progress ? 'next' : 'later', time, dt, eye.distanceTo(model.root.position));
     }
+    for (const mark of marks) mark.update(time, state.cores.has(mark.trial.core.id), eye);
   }
   return { group, update };
 }

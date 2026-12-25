@@ -11,6 +11,7 @@ import { createQuestHerald } from './ui/questHerald.js';
 import { createResultsPanel } from './ui/resultsPanel.js';
 import { createGameSound } from './audio/gameSound.js';
 import { createKeyboardMouse } from './input/keyboardMouse.js';
+import { createGamepad } from './input/gamepad.js';
 import { createTouchControls } from './input/touchControls.js';
 import { createPlayerInput } from './input/playerInput.js';
 import { readJourney } from './save/savedJourney.js';
@@ -63,7 +64,7 @@ async function start() {
 
   const keyboardMouse = createKeyboardMouse(canvas);
   const touch = createTouchControls(canvas, document.querySelector('.touch-layer'), text);
-  const input = createPlayerInput([keyboardMouse, touch]);
+  const input = createPlayerInput([keyboardMouse, touch, createGamepad()]);
   const results = createResultsPanel(document.querySelector('.results'), text, () => loop.play());
   loop = createGameLoop({ stage, session, view, screen, title, results, input, keyboardMouse, touch, sound, theme });
   document.querySelector('.map-close').addEventListener('click', loop.closeMap);

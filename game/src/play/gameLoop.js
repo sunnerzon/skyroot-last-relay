@@ -3,7 +3,7 @@
 import { eraseJourney, writeJourney } from '../save/savedJourney.js';
 
 const LONGEST_FRAME = 0.1, SAVE_EVERY = 6;
-const WORTH_SAVING = new Set(['core', 'relay', 'seed', 'shard']);
+const WORTH_SAVING = new Set(['core', 'relay', 'seed', 'shard', 'wonder']);
 
 export function createGameLoop({ stage, session, view, screen, title, results, input, keyboardMouse, touch, sound, theme }) {
   let state = 'title', last = 0, sinceSave = 0, warned = false, hasJourney = false;
@@ -82,7 +82,7 @@ export function createGameLoop({ stage, session, view, screen, title, results, i
     if (state === 'map') return; // the map covers the world
     view.update(state === 'playing' ? intent : null, state === 'playing' ? dt : 0);
     if (state === 'playing') {
-      screen.update(view.camera.yaw, dt);
+      screen.update(view.camera.yaw, dt, stage.camera);
       touch.showUse(session.nextUse());
       sound.update(session, dt);
     }

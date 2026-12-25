@@ -61,9 +61,15 @@ export const quest = {
     { current: 'northRun', at: 0.35 },
   ],
 
+  // Waking a wonder fills the wind and draws the land around it on the map.
+  waysides: { reach: 6, height: 8, hint: 110, reveal: 300, rise: 1.6 },
+
   wind: { base: 100, perShard: 10, surge: 21, boost: 10, groundRefill: 17, streamRefill: 48, wakeAt: 0.18 },
   recovery: { swim: 4.5, fallSpeed: 34, border: 70, fadeOut: 0.45, fadeIn: 0.7 },
   relayRise: 3.2, // seconds a relay takes to reach full light
   finaleLength: 15,
-  colors: { amber: '#ffc867', light: '#49e4d6', wind: '#f1fbf6' },
+  colors: {
+    amber: '#ffc867', light: '#49e4d6', wind: '#f1fbf6',
+    trials: { glideCatch: '#6fc8ff', gateRun: '#ff8b45', wispChase: '#c6f46a' },
+  },
 };

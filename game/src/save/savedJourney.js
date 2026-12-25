@@ -10,9 +10,9 @@ const count = (value) => (isNumber(value) && value >= 0 ? value : 0);
 
 /** The right shapes only; the quest itself drops ids it does not know. */
 function checkedQuest(quest) {
-  const { cores, relays, shards, seedLit, camp, lesson, elapsed, falls } = quest && typeof quest === 'object' ? quest : {};
+  const { cores, relays, shards, waysides, seedLit, camp, lesson, elapsed, falls } = quest && typeof quest === 'object' ? quest : {};
   return {
-    cores: words(cores), relays: words(relays), shards: words(shards), seedLit: seedLit === true, camp,
+    cores: words(cores), relays: words(relays), shards: words(shards), waysides: words(waysides), seedLit: seedLit === true, camp,
     lesson: count(lesson), elapsed: count(elapsed), falls: count(falls),
   };
 }

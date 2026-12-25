@@ -1,4 +1,4 @@
-// Things to collect and steer by: cores, shards, gates and the glow around them.
+// Things to collect and steer by: cores, shards and the glow around them.
 import * as THREE from 'three';
 
 let haloTexture = null;
@@ -17,7 +17,7 @@ function softGlow() {
   return haloTexture;
 }
 
-function createHalo(color, size) {
+export function createHalo(color, size) {
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(), color, transparent: true, depthWrite: false, opacity: 0.8 }));
   halo.scale.setScalar(size);
   halo.renderOrder = 6;
@@ -59,18 +59,4 @@ export function createShardModel(color) {
   edges.scale.copy(crystal.scale);
   root.add(createHalo(color, 3), crystal, edges);
   return { root, spin: (time) => { root.rotation.y = time * 1.6; } };
-}
-
-/** One hoop of the gate run. `show` takes 'next', 'later' or null. */
-export function createGateModel(color, radius) {
-  const material = new THREE.MeshBasicMaterial({ color, transparent: true });
-  const root = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.26, 8, 48), material);
-  const veil = new THREE.Mesh(new THREE.CircleGeometry(radius, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
-  root.add(veil);
-  function show(role) {
-    root.visible = Boolean(role);
-    veil.visible = role === 'next';
-    material.opacity = role === 'next' ? 1 : 0.4;
-  }
-  return { root, show };
 }

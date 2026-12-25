@@ -1,5 +1,5 @@
-// Top left: the one thing to do now, how far it is, the three towers and the
-// shards. A tower's shape changes when it is lit, not only its colour.
+// Top left: the one thing to do now, how far it is, the three towers, the
+// shards and the wonders. A tower's shape changes when it is lit, not only its colour.
 import { element, onChange } from './element.js';
 import { icon } from './icons.js';
 
@@ -8,7 +8,7 @@ const isTouch = () => document.body.classList.contains('touch');
 export function createQuestTracker(root, { theme, quest, energy }) {
   const { objectives } = theme.text, { state } = quest;
   const line = element('div', 'quest-line', root), more = element('div', 'quest-more', root);
-  const row = element('div', 'towers', root), shards = element('div', 'shards', root);
+  const row = element('div', 'towers', root), shards = element('div', 'shards', root), wonders = element('div', 'shards', root);
   const nameOf = (id) => theme.landmarks.find((mark) => mark.id === id).name;
 
   const towers = theme.quest.relays.map((id) => {
@@ -32,6 +32,9 @@ export function createQuestTracker(root, { theme, quest, energy }) {
   const detail = onChange((words) => { more.textContent = words; });
   const count = onChange((words) => { shards.innerHTML = `${icon('shard')}<span>${words}</span>`; });
 
+  const regionOf = ({ region }) => theme.regions.find((one) => one.id === region)?.name ?? region;
+  const wake = onChange((words) => { wonders.innerHTML = `${icon('wonder')}<span>${words}</span>`; });
+
   function wordsFor({ key, id }) {
     if (key === 'seek') return objectives.seek[id];
     if (key === 'deliver') return objectives.deliver(nameOf(id));
@@ -39,28 +42,25 @@ export function createQuestTracker(root, { theme, quest, energy }) {
     return objectives[key];
   }
 
-  /** Distance, or how a running trial is going. */
-  function progressOf({ target, trial }, position) {
-    if (trial?.stage === 'running') {
-      const clock = trial.timeLeft === undefined ? '' : `   ${Math.max(0, trial.timeLeft).toFixed(1)} s`;
-      return { words: `${trial.progress} / ${trial.total}${clock}`, late: trial.timeLeft < 3 };
-    }
-    if (!target) return { words: '', late: false };
+  /** How far, and which way. */
+  function whereTo(target, position) {
+    if (!target) return '';
     const away = Math.hypot(target.x - position.x, target.z - position.z);
-    return { words: away < 12 ? '' : `${Math.round(away / 5) * 5} m`, late: false };
+    const turn = Math.atan2(target.x - position.x, position.z - target.z) / (Math.PI / 4);
+    return away < 12 ? '' : theme.text.whereabouts(Math.round(away / 5) * 5, theme.text.headings[(Math.round(turn) + 8) % 8]);
   }
 
   function update(actor) {
-    const objective = quest.objective(actor), { words, late } = progressOf(objective, actor.position);
-    say(wordsFor(objective));
-    detail(words);
-    more.classList.toggle('quest-late', late);
+    const objective = quest.objective(actor), { wonder } = objective;
+    say(wonder ? objectives.wonder(regionOf(wonder)) : wordsFor(objective));
+    detail(whereTo(wonder ?? objective.target, actor.position));
     for (const tower of towers) {
       tower.light(state.relays.has(tower.id));
       tower.fill(state.cores.has(tower.coreId));
     }
     const extra = energy.max - theme.quest.wind.base;
     count(`${state.shards.size} / ${quest.sites.shards.length}${extra ? `   +${extra} wind` : ''}`);
+    wake(theme.text.news.wonder(state.waysides.count, state.waysides.total));
   }
 
   return { update };

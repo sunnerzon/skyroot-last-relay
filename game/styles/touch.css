@@ -29,6 +29,13 @@
 .touch .gauge { bottom: auto; top: calc(var(--edge-y) + 114px); width: 150px; }
 .touch .gauge-head { margin-bottom: 4px; font-size: 12px; }
 .touch .gauge-bar { height: 7px; }
+.touch .trial { gap: 0 10px; padding: 6px 14px 6px 10px; }
+.touch .trial-sign .icon { width: 36px; height: 36px; }
+.touch .trial-name { font-size: 12px; }
+.touch .trial-count { font-size: 25px; }
+.touch .trial-clock { font-size: 36px; }
+.touch .trial-warn { font-size: 14px; }
+.touch .on-trial .place { top: 42%; }
 .touch .place { top: 23%; width: 44vw; }
 .touch .place-name { font-size: 21px; }
 .touch .place.discovery .place-name { font-size: 25px; }

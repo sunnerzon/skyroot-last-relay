@@ -13,6 +13,10 @@ const drawings = {
   ride: '<path d="M1.8 14.6h13l7.4-3.4-3 6.4H5.4z" fill="currentColor"/><path d="M9.4 14V4.4c4 1.2 5.6 4.4 5.2 8.2M5 21h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   sound: '<path d="M3 9.4h3.8L12 5v14l-5.2-4.4H3z" fill="currentColor"/><path d="M15.4 9a4.4 4.4 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   silent: '<path d="M3 9.4h3.8L12 5v14l-5.2-4.4H3z" fill="currentColor"/><path d="m15.6 9.4 5.2 5.2M20.8 9.4l-5.2 5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  gate: '<path d="M4 22V4M20 22V4M2 5.5h20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7 7h3.4v7L8.7 12 7 14zM13.6 7H17v7l-1.7-2-1.7 2z" fill="currentColor"/>',
+  tide: '<path d="M12 2 21.5 13 12 9.8 2.5 13z" fill="currentColor"/><path d="M12 22v-8.5M8.6 16.6 12 13.2l3.4 3.4M6 22v-4M18 22v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  wisp: '<circle cx="16.5" cy="7.5" r="4.7" fill="currentColor"/><path d="M12.5 11.5C9 15 8.5 11.5 5.5 15S4 21 2.5 21.5M15 14c-2 3-3.5 2-5 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  wonder: '<path d="M12 1.5c1 6 3.5 8.7 9.5 10.5-6 1.8-8.5 4.5-9.5 10.5-1-6-3.5-8.7-9.5-10.5C8.5 10.2 11 7.5 12 1.5z" fill="currentColor"/>',
 };
 
 export const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${drawings[name]}</svg>`;
