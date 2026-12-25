@@ -17,7 +17,7 @@ export const regions = [
   {
     id: 'sunriseRidge', name: 'Sunrise Ridge', centre: [140, 660], radius: 640, nameShift: 210,
     terrain: { base: 34, relief: 17, hillSize: 360, ridge: 0, ridgeSize: 500, terrace: 0, stepHeight: 10, roughness: 0.6, cliff: 0.5 },
-    ground: { low: '#dba844', high: '#f7da7c', accent: '#e0913c', rock: '#cdb491', sand: '#f2dfb0', forest: '#a98a3c', snowLine: null },
+    ground: { low: '#dba844', high: '#f7da7c', accent: '#e6a243', rock: '#cdb491', sand: '#f2dfb0', forest: '#a98a3c', snowLine: null },
     flora: { windPine: 5, copperShrub: 26, goldGrass: 120, meadowFlower: 140, boulder: 3.4, grass: 1 },
     foliage: ['#fff1dc', '#ffe2c4', '#f3d6b8'],
   },
@@ -32,7 +32,7 @@ export const regions = [
     id: 'copperwindTerraces', name: 'Copperwind Terraces', centre: [690, 40], radius: 560,
     terrain: { base: 42, relief: 58, hillSize: 380, ridge: 0, ridgeSize: 400, terrace: 0.95, stepHeight: 19, roughness: 0.7, cliff: 0.85 },
     ground: { low: '#b8623c', high: '#dd9159', accent: '#f0b456', rock: '#a9492e', sand: '#e2a877', forest: '#8d452e', snowLine: null },
-    flora: { copperShrub: 46, goldGrass: 100, meadowFlower: 14, windPine: 3, column: 0.7, boulder: 7, grass: 0.75 },
+    flora: { copperShrub: 46, goldGrass: 88, meadowFlower: 14, windPine: 3, column: 0.7, boulder: 7, grass: 0.55 },
     foliage: ['#ffb694', '#ff9f78', '#ffcfa6'],
   },
   {

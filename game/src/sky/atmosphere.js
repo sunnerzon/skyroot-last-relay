@@ -57,7 +57,7 @@ export const airGlsl = /* glsl */ `
   float sunFleck(vec3 at) {
     vec2 q = (at.xz - uSunDirection.xz / max(uSunDirection.y, 0.25) * at.y) * 0.62;
     float fleck = sin(q.x + 1.4 * sin(q.y * 0.6)) * sin(q.y * 1.15 + 1.6 * sin(q.x * 0.5));
-    return smoothstep(0.35, 0.8, fleck);
+    return smoothstep(0.35, 0.8, fleck) * smoothstep(85.0, 30.0, distance(at, cameraPosition));
   }
 
   /** Shafts leaning out of the sun, thicker the more forest air lies in between. */

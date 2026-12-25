@@ -60,7 +60,7 @@ const fragmentShader = /* glsl */ `
     vec2 sunward = normalize(vec2(across, 0.75));
     float relief = shape - cauliflower(p + sunward * 0.16, period);
     float lit = clamp(0.62 - 0.22 * dot(dir, uSunDirection) + relief * 1.9 + height * 0.4 - (1.0 - smoothstep(0.0, 0.4, height)) * 0.25, 0.0, 1.0);
-    vec3 shade = mix(uHorizon, uZenith, 0.36) * 1.06;
+    vec3 shade = mix(uHorizon, uZenith, 0.34) * vec3(0.98, 1.08, 1.14);
     vec3 bright = mix(uHorizon, uGlow, 0.45) * 1.2 + 0.09 * uDaylight;
     float rim = (1.0 - smoothstep(0.0, 0.2, density)) * pow(max(dot(dir, uSunDirection), 0.0), 4.0);
     return vec4(mix(shade, bright, smoothstep(0.05, 0.95, lit)) + uGlow * rim * 0.4, body);

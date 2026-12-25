@@ -55,7 +55,7 @@ const fragmentShader = /* glsl */ `
     float fresnel = 0.03 + 0.72 * pow(1.0 - max(dot(eye, normal), 0.0), 4.0);
     vec3 bounce = reflect(-eye, normal);
     bounce.y = abs(bounce.y);
-    vec3 color = mix(body, mix(skyGradient(bounce), uZenith * 1.2, 0.4), fresnel);
+    vec3 color = mix(body, mix(skyGradient(bounce), uZenith * vec3(1.0, 1.3, 1.3), 0.5), fresnel);
 
     float glint = pow(max(dot(bounce, uSunDirection), 0.0), 220.0);
     color += uGlow * uDaylight * glint * 5.0;
