@@ -11,41 +11,43 @@
 //          rock, sand, forest (tint under dense trees), snowLine (m or null)
 // nameShift  metres the name moves east on the map, clear of the wind river
 // flora:   plants per hectare, by plant model name (see flora/plantModels.js)
+// air:     mist colour that hangs in this region only (one region may have it)
 export const regions = [
   {
     id: 'sunriseRidge', name: 'Sunrise Ridge', centre: [140, 660], radius: 640, nameShift: 210,
     terrain: { base: 34, relief: 17, hillSize: 360, ridge: 0, ridgeSize: 500, terrace: 0, stepHeight: 10, roughness: 0.6, cliff: 0.5 },
-    ground: { low: '#cf9a3e', high: '#f2c25c', rock: '#c9a27c', sand: '#ecd3a0', forest: '#a8713a', snowLine: null },
-    flora: { windPine: 3, copperShrub: 22, goldGrass: 130, meadowFlower: 90, boulder: 2.4, grass: 1 },
+    ground: { low: '#dba844', high: '#f7da7c', rock: '#cdb491', sand: '#f2dfb0', forest: '#a98a3c', snowLine: null },
+    flora: { windPine: 5, copperShrub: 26, goldGrass: 120, meadowFlower: 230, boulder: 3.4, grass: 1 },
     foliage: ['#fff1dc', '#ffe2c4', '#f3d6b8'],
   },
   {
     id: 'glasswaterBasin', name: 'Glasswater Basin', centre: [-640, 200], radius: 540,
     terrain: { base: 9, relief: 9, hillSize: 260, ridge: 0, ridgeSize: 400, terrace: 0.25, stepHeight: 7, roughness: 0.5, cliff: 0.1 },
-    ground: { low: '#5f9a78', high: '#a9b566', rock: '#d9bc96', sand: '#efdcb4', forest: '#3f8070', snowLine: null },
-    flora: { windPine: 7, reed: 46, goldGrass: 40, meadowFlower: 80, copperShrub: 4, boulder: 3, grass: 1 },
+    ground: { low: '#3d8f74', high: '#86bd63', rock: '#cfc6a6', sand: '#f0e6c4', forest: '#2f7a66', snowLine: null },
+    flora: { windPine: 8, reed: 210, flatStone: 34, goldGrass: 22, meadowFlower: 90, copperShrub: 2, boulder: 3.4, grass: 1 },
     foliage: ['#e6f6ea', '#d2efe6', '#f4f8dc'],
   },
   {
     id: 'copperwindTerraces', name: 'Copperwind Terraces', centre: [690, 40], radius: 560,
     terrain: { base: 42, relief: 58, hillSize: 380, ridge: 0, ridgeSize: 400, terrace: 0.95, stepHeight: 19, roughness: 0.7, cliff: 0.85 },
-    ground: { low: '#c9935a', high: '#efc169', rock: '#c67d5c', sand: '#eec08c', forest: '#a9603a', snowLine: null },
-    flora: { copperShrub: 30, goldGrass: 120, meadowFlower: 26, windPine: 4, column: 0.3, boulder: 3.5, grass: 0.8 },
-    foliage: ['#ffd9c0', '#ffc4a4', '#ffe6c8'],
+    ground: { low: '#b8623c', high: '#dd9159', rock: '#a9492e', sand: '#e2a877', forest: '#8d452e', snowLine: null },
+    flora: { copperShrub: 46, goldGrass: 60, meadowFlower: 14, windPine: 3, column: 0.7, boulder: 7, grass: 0.5 },
+    foliage: ['#ffb694', '#ff9f78', '#ffcfa6'],
   },
   {
     id: 'whisperwood', name: 'Whisperwood', centre: [20, -740], radius: 600,
     terrain: { base: 44, relief: 34, hillSize: 320, ridge: 14, ridgeSize: 420, terrace: 0, stepHeight: 16, roughness: 1.1, cliff: 0.6 },
-    ground: { low: '#2f6a5c', high: '#5d8a62', rock: '#7e86a0', sand: '#c9c0a4', forest: '#225854', snowLine: null },
-    flora: { windPine: 58, crystal: 5, boulder: 4, goldGrass: 14, copperShrub: 2, grass: 0.9 },
-    foliage: ['#cfeee6', '#b4dfe0', '#dcf2dc'],
+    ground: { low: '#23564f', high: '#3f7a62', rock: '#6a7392', sand: '#a9b3a8', forest: '#17403f', snowLine: null },
+    flora: { windPine: 30, tallPine: 46, crystal: 9, glowcap: 62, boulder: 5, goldGrass: 5, copperShrub: 1, grass: 0.8 },
+    air: '#3fb3c4',
+    foliage: ['#b9e6e0', '#9fd4d8', '#c6ead8'],
   },
   {
     id: 'heartRing', name: 'Heart Ring', centre: [70, 40], radius: 330,
     terrain: { base: 15, relief: 6, hillSize: 240, ridge: 0, ridgeSize: 400, terrace: 0, stepHeight: 10, roughness: 0.4, cliff: 0.3 },
-    ground: { low: '#8fa650', high: '#dcbf5c', rock: '#d9bc96', sand: '#e9d4a8', forest: '#6f8a4c', snowLine: null },
-    flora: { windPine: 9, copperShrub: 26, goldGrass: 85, meadowFlower: 110, boulder: 3, column: 0.5, grass: 1 },
-    foliage: ['#ffeed4', '#f8f4d6', '#ffe0c0'],
+    ground: { low: '#8f9f78', high: '#cdc89a', rock: '#d6cbb4', sand: '#e9dfc0', forest: '#6c8260', snowLine: null },
+    flora: { windPine: 6, copperShrub: 5, goldGrass: 40, meadowFlower: 60, boulder: 3, column: 2.2, grass: 1 },
+    foliage: ['#f4f2dc', '#e6efd6', '#fbf0d2'],
   },
 ];
 

@@ -1,6 +1,7 @@
 // Built things that dress the land but are not places to discover.
 // Same fields as theme/landmarks.js, without a name or a hint; `follows` names
-// the landmark whose power also lights this one.
+// the landmark whose power also lights this one, and everything small that
+// shares a `batch` is drawn together.
 const copper = { stone: '#d8b48c', trim: '#b3583c', glow: '#49e4d6', moss: '#d9a24a' };
 
 const river = { stone: '#e2d6bc', trim: '#3b7f86', glow: '#49e4d6', moss: '#7f9a58' };
@@ -10,6 +11,14 @@ const wood = { stone: '#aeb0bc', trim: '#5a6480', glow: '#49e4d6', moss: '#5f8f7
 const chain = (follows, colors, places) => places.map(([x, z], i) => (
   { id: `${follows}Pylon${i}`, follows, x, z, model: 'relayPylon', scale: 1.15, yaw: i * 0.7, pad: 5, colors }
 ));
+
+/** Many of one model in one region, as [x, z, yaw, scale]. */
+const many = (model, batch, colors, pad, places) => places.map(([x, z, yaw = 0, scale = 1], i) => (
+  { id: `${batch}-${model}${i}`, batch, x, z, model, scale, yaw, pad, colors }
+));
+const meadow = { stone: '#dcc8a0', trim: '#b08a5c', glow: '#ffc45e', moss: '#b9a54a' };
+const redrock = { stone: '#c4643f', trim: '#a04a30', glow: '#ffb14a', moss: '#c9803f' };
+const solemn = { stone: '#c9c8c0', trim: '#8f93a0', glow: '#49e4d6', moss: '#9fae7d' };
 
 export const scenery = [
   ...chain('relayEast', copper, [[112, 22], [204, -64], [300, -26], [420, -6], [530, -34]]),
@@ -23,4 +32,28 @@ export const scenery = [
   { id: 'glowRingWood', x: 118, z: -560, model: 'crystalCluster', scale: 1.2, yaw: 0.4, pad: 0, colors: { stone: '#7e86a0', trim: '#5a6480', glow: '#49e4d6' } },
   { id: 'glowGate', x: 2, z: -474, model: 'crystalCluster', scale: 0.8, yaw: 2, pad: 0, colors: { stone: '#7e86a0', trim: '#5a6480', glow: '#49e4d6' } },
   { id: 'glowRelay', x: 92, z: -700, model: 'crystalCluster', scale: 1.4, yaw: 1.1, pad: 0, colors: { stone: '#7e86a0', trim: '#5a6480', glow: '#49e4d6' } },
+
+  // Sunrise Ridge: field walls and the houses they belonged to.
+  ...many('lowWall', 'sunrise', meadow, 0, [[45, 588, 1.29], [19, 556, 1.35], [48, 676, 1.5], [2, 690, 1.6], [66, 470, 1.6], [22, 486, 1.5], [-52, 574, 0.3], [90, 520, 0.2], [-30, 360, 1]]),
+  ...many('ruinCorner', 'sunrise', meadow, 6, [[-42, 556, 0.6], [104, 500, -0.7], [-24, 432, 0.9], [100, 760, 2.6], [-120, 384, 1.2]]),
+
+  // Glasswater Basin: what the lake has swallowed.
+  ...many('drownedArch', 'glasswater', river, 0, [[-420, 238, 0.15], [-326, 212, 0.7, 0.9], [-505, 205, -0.6]]),
+  ...many('ruinCorner', 'glasswater', river, 6, [[-372, 272, 2.6], [-204, 250, 0.4]]),
+  ...many('lowWall', 'glasswater', river, 0, [[-160, 283, 0.1], [-430, 310, 0.5]]),
+
+  // Copperwind Terraces: the old raceway between arches of red rock.
+  ...many('rockArch', 'copperwind', redrock, 0, [[330, 100, 1.99], [452, -60, 2.93], [500, 112, 0.5, 1.35], [700, 90, 2.4, 1.5], [410, -120, 1.1, 1.2]]),
+  ...many('raceGate', 'copperwind', redrock, 0, [[530, 24, 1.72], [220, 128, 1.75]]),
+  ...many('flagRow', 'copperwind', redrock, 0, [[277, 122, 0.25], [384, 74, 0.58], [481, 38, 0.1], [571, 7, 0.2]]),
+  ...many('grandstand', 'copperwind', redrock, 8, [[536, 54, 3.14], [640, -226, 0]]),
+
+  // Whisperwood: gates over the road, elder pines above the canopy.
+  ...many('stoneGate', 'whisperwood', wood, 0, [[0, -250, 0], [30, -350, -0.16], [28, -620, -0.49]]),
+  ...many('elderPine', 'whisperwood', wood, 0, [[70, -300, 0], [-62, -338, 1], [-75, -520, 2], [92, -478, 3], [132, -640, 4], [-92, -665, 5], [-30, -250, 2.4]]),
+  ...many('fallenLog', 'whisperwood', wood, 0, [[14, -395, 0.4], [-14, -494, 1.2], [46, -560, 0.9], [54, -410, 2.1], [-58, -536, 0.2]]),
+
+  // Heart Ring: standing stones that wake together with it.
+  ...[[7, 213, 0.27], [-7, 217, 0.27], [2, 168, 0], [-14, 168, 0], [11, 101, 0], [-5, 99, 0], [105, 52, -0.3], [91, 48, -0.3], [77, -93, 0.46], [63, -87, 0.46], [37, -163, 0.41], [23, -157, 0.41]]
+    .map(([x, z, yaw], i) => ({ id: `ringStone${i}`, follows: 'heartRing', x, z, model: 'standingStone', scale: 1, yaw, pad: 0, colors: solemn })),
 ];

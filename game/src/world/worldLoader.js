@@ -20,7 +20,7 @@ import { createGrassField } from '../flora/grassField.js';
 import { createDayCycle } from '../sky/dayCycle.js';
 import { createSkyDome } from '../sky/skyDome.js';
 import { createSunLight } from '../sky/sunLight.js';
-import { airUniforms } from '../sky/atmosphere.js';
+import { airUniforms, setGroveAir } from '../sky/atmosphere.js';
 import { loadArtTextures } from './artTextures.js';
 
 const SLICE_MS = 24;
@@ -39,12 +39,13 @@ async function inSlices(count, work, report) {
 }
 
 export async function loadWorld({ theme, scene, quality, report }) {
-  const { worldShape: shape, regions, highland, landmarks, scenery, routes } = theme;
-  const { size, seed } = shape, built = [...landmarks, ...scenery];
+  const { worldShape: shape, regions, highland, landmarks, scenery, wonders, routes } = theme;
+  const { size, seed } = shape, built = [...landmarks, ...scenery, ...wonders];
   const artReady = loadArtTextures();
   const noise = createNoise(seed), regionField = createRegionField(regions, size, noise);
   report(0.03);
   await breathe();
+  setGroveAir(regions);
   const macro = generateTerrain({ shape, regions, landmarks: built, routes, regionField, noise });
   report(0.3);
   await breathe();
@@ -60,7 +61,7 @@ export async function loadWorld({ theme, scene, quality, report }) {
   await breathe();
 
   const solids = createSolidObstacles(heightField);
-  const monuments = createLandmarkField({ landmarks, scenery, heightField, solids, rockArt: art.rock });
+  const monuments = createLandmarkField({ landmarks, scenery, wonders, heightField, solids, rockArt: art.rock });
   const bridges = createBridges(heightField.bridges, theme.roadColors, solids, art.rock);
   const clearings = [...built.map(({ x, z, pad }) => ({ x, z, radius: pad })), { x: shape.spawn.x, z: shape.spawn.z, radius: 9 }];
   const lamps = createRoadLamps({ heightField, solids, avoid: clearings, rockArt: art.rock });

@@ -6,7 +6,7 @@ import { landmarkModels } from './landmarkModels.js';
 import { createStillBatch } from './stillBatch.js';
 import { createBeamMaterial, createCascadeMaterial, createGlowMaterial, createHaloMaterial, createStoneMaterial } from './stoneMaterials.js';
 
-/** Landmarks that wait for the player start dark; everything else is lit, or `follows` one of them. */
+/** Landmarks that wait for the player start dark, as every wonder does; everything else is lit, or `follows` one of them. */
 const ASLEEP = new Set(['heartRing', 'glasswaterRelay', 'copperwindRelay', 'whisperwoodRelay']);
 const IDLE_SPIN = 0.12;
 
@@ -36,22 +36,35 @@ function sheetGeometry(profile) {
   return geometry;
 }
 
-export function createLandmarkField({ landmarks, scenery, heightField, solids, rockArt }) {
+export function createLandmarkField({ landmarks, scenery, wonders = [], heightField, solids, rockArt }) {
   const group = new THREE.Group(), brightness = { value: 1 };
   const cascade = createCascadeMaterial();
-  const raised = new Map(), stoneByMoss = new Map(), chains = createStillBatch();
+  const raised = new Map(), stoneByMoss = new Map(), batches = new Map();
+  const waiting = new Set(wonders.map(({ id }) => id));
 
   function stoneFor(moss) {
     if (!stoneByMoss.has(moss)) stoneByMoss.set(moss, createStoneMaterial(rockArt, moss));
     return stoneByMoss.get(moss);
   }
 
+  function createLight(level) {
+    const power = { value: level };
+    return { power, glowMaterial: createGlowMaterial(power, brightness) };
+  }
+
+  /** Still parts that share one light: a chain behind its leader, or everything small in one region. */
+  function batchFor(name, light) {
+    if (!batches.has(name)) batches.set(name, { still: createStillBatch(), light: light || createLight(1) });
+    return batches.get(name);
+  }
+
   function raise(landmark) {
     const build = landmarkModels[landmark.model];
     if (!build) throw new Error(`Unknown landmark model: ${landmark.model}`);
-    const leader = raised.get(landmark.follows);
-    const power = leader?.power || { value: ASLEEP.has(landmark.model) ? 0 : 1 };
-    const stoneMaterial = stoneFor(landmark.colors.moss), glowMaterial = leader?.glowMaterial || createGlowMaterial(power, brightness);
+    const leader = raised.get(landmark.follows), batch = leader ? batchFor(landmark.follows, leader) : landmark.batch && batchFor(landmark.batch);
+    const sleeps = ASLEEP.has(landmark.model) || waiting.has(landmark.id);
+    const { power, glowMaterial } = batch?.light || createLight(sleeps ? 0 : 1);
+    const stoneMaterial = stoneFor(landmark.colors.moss);
     const ground = landmark.floor ?? heightField.groundHeight(landmark.x, landmark.z);
     const place = new THREE.Group(), local = [], anchors = {}, moving = [], lights = [];
     place.position.set(landmark.x, ground, landmark.z);
@@ -72,6 +85,11 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
     }
 
     const tools = {
+      /** Height of the land below a point of the model, so walls and flags can follow a slope. */
+      ground(x, z) {
+        const spot = toWorldSolid({ x, z, bottom: 0, top: 0, halfX: 0, halfZ: 0, yaw: 0 }, landmark, ground);
+        return (heightField.groundHeight(spot.x, spot.z) - ground) / landmark.scale;
+      },
       addMoving({ at, turn = [0, 0, 0], spin = [0, 0, 0], bob = [0, 0, 0], powered = false, build: fill }) {
         const holder = new THREE.Group();
         holder.position.fromArray(at);
@@ -102,13 +120,13 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
     for (const solid of local) solids.add(toWorldSolid(solid, landmark, ground));
     for (const light of lights) light.visible = power.value > 0;
     group.add(place);
-    if (leader) chains.take(place);
+    if (batch) batch.still.take(place);
     else place.updateMatrixWorld(true);
     raised.set(landmark.id, { place, power, glowMaterial, moving, lights, anchors: { socket: [0, 0, 4], lamp: [0, 10, 0], ...anchors } });
   }
 
-  for (const landmark of [...landmarks, ...scenery]) raise(landmark);
-  chains.finish(group);
+  for (const landmark of [...landmarks, ...scenery, ...wonders]) raise(landmark);
+  for (const { still } of batches.values()) still.finish(group);
 
   /** 0 leaves a landmark dark, 1 lights its inlay, lamp or Seed fully. */
   function setPower(id, amount) {

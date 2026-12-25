@@ -11,7 +11,17 @@ export const airUniforms = {
   uDaylight: { value: new THREE.Color() },
   uHaze: { value: 1 },
   uStars: { value: 0 },
+  uGrove: { value: new THREE.Vector4(0, 0, 1, 0) },
+  uGroveAir: { value: new THREE.Color() },
 };
+
+/** Gives one region air of its own colour; the theme marks it with `air`. */
+export function setGroveAir(regions) {
+  const region = regions.find(({ air }) => air);
+  if (!region) return;
+  airUniforms.uGrove.value.set(region.centre[0], region.centre[1], region.radius, 1);
+  airUniforms.uGroveAir.value.set(region.air);
+}
 
 export const airGlsl = /* glsl */ `
   uniform float uTime;
@@ -22,6 +32,17 @@ export const airGlsl = /* glsl */ `
   uniform vec3 uDaylight;
   uniform float uHaze;
   uniform float uStars;
+  uniform vec4 uGrove; // x, z, radius, strength
+  uniform vec3 uGroveAir;
+
+  float insideGrove(vec3 at) {
+    float near = 1.0 - smoothstep(0.5, 0.95, distance(at.xz, uGrove.xy) / uGrove.z);
+    return near * uGrove.w * exp(-max(at.y - 30.0, 0.0) / 90.0);
+  }
+
+  vec3 groveLight() {
+    return uGroveAir * (0.1 + 0.62 * uDaylight);
+  }
 
   vec3 skyGradient(vec3 dir) {
     float up = clamp(dir.y, 0.0, 1.0);
@@ -29,7 +50,7 @@ export const airGlsl = /* glsl */ `
     float toSun = max(dot(dir, uSunDirection), 0.0);
     float low = pow(1.0 - up, 3.0);
     sky = mix(sky, uGlow, (pow(toSun, 5.0) * 0.55 + pow(toSun, 40.0) * 0.35) * (0.25 + 0.75 * low));
-    return sky;
+    return mix(sky, groveLight(), insideGrove(cameraPosition) * pow(1.0 - up, 4.0) * 0.6);
   }
 
   vec3 applyAir(vec3 color, vec3 worldPosition) {
@@ -40,7 +61,8 @@ export const airGlsl = /* glsl */ `
     float amount = 1.0 - exp(-far * uHaze * 0.000155 * (0.8 + 0.65 * lowland));
     amount = max(amount, smoothstep(3600.0, 6800.0, far));
     vec3 air = skyGradient(normalize(vec3(dir.x, max(dir.y, 0.0) * 0.5 + 0.015, dir.z)));
-    return mix(color, air, amount);
+    float mist = insideGrove(worldPosition) * (0.08 + 0.42 * (1.0 - exp(-far * 0.0045)));
+    return mix(mix(color, groveLight(), mist), air, amount);
   }
 `;
 
