@@ -132,22 +132,25 @@ export async function world({ openGame, check, expect, metres }) {
     return `${wonders.length} wonders, nearest trial point ${metres(Math.min(...wonders.map((spot) => spot.trial)))}`;
   });
 
-  await check('a wonder is dark until it is given power', async () => {
+  await check('a wonder is dark until it is woken', async () => {
     const light = await page.evaluate(() => {
-      const { theme, session, view, draw, world } = window.__game;
+      const { theme, session, view, draw, world } = window.__game, { waysides } = session.quest.state;
       const { id, x, z } = theme.wonders.find((entry) => entry.id === 'lantern-mother');
       const copy = document.createElement('canvas'), pen = copy.getContext('2d', { willReadFrequently: true });
       copy.width = 96; copy.height = 54;
       world.dayCycle.hour = 23;
       session.traveller.placeAt(x, z + 26, 0);
       view.settle(0);
-      const look = (power) => {
-        world.landmarkField.setPower(id, power);
+      const still = { lookX: 0, lookY: 0, zoom: 0 };
+      const look = (woken) => {
+        waysides.restore([]);
+        if (woken) waysides.wake(id);
+        for (let step = 0; step < 24; step++) view.update(still, 0.1); // time enough for the light to rise or fade
         draw();
         pen.drawImage(document.querySelector('canvas'), 0, 0, copy.width, copy.height);
         return pen.getImageData(0, 0, copy.width, copy.height).data.reduce((sum, value) => sum + value, 0) / (copy.width * copy.height * 4);
       };
-      const result = { asleep: look(0), awake: look(1), again: look(0) };
+      const result = { asleep: look(false), awake: look(true), again: look(false) };
       world.dayCycle.hour = 10;
       return result;
     });

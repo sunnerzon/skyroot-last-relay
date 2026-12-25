@@ -20,6 +20,7 @@ Then open the address it prints. Node 22 or later, no packages to install.
 
 - **Go anywhere.** The three Relays can be lit in any order, and nothing walls off the map.
 - **Each core asks for something different.** Glide through one, race the Skiff through copper gates for another, and follow a wisp through Whisperwood for the third.
+- **Ten sleeping wonders** stand off the roads, two in each region, for anyone who wanders over to wake them.
 - **The wind comes back as you do.** Every lit Relay opens new rising air and a new current to ride. Twelve Wind Shards widen how much wind you can spend.
 - **The journey saves itself** in the browser, with a map that fills in where you have been.
 

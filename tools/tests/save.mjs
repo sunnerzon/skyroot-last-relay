@@ -27,6 +27,30 @@ export async function save({ openGame, check, expect, metres }) {
     expect(after.explored === before.explored, 'the explored map was lost');
   });
 
+  await check('every wonder can be walked up to, woken with E, and stays awake', async () => {
+    const woken = await page.evaluate(() => {
+      const { session, view, play, loop, theme } = window.__game, { waysides } = session.quest.state;
+      const failed = [], steps = 12 / 0.25;
+      loop.play();
+      for (const { id, x, z, pad = 0 } of theme.wonders) {
+        const from = pad + 12;
+        session.traveller.placeAt(x, z + from, 0);
+        view.camera.yaw = 0; // north, straight at it
+        for (let i = 0; i < steps && session.quest.offer(session.actor())?.id !== id; i++) play(0.25, { moveY: 1 });
+        play(0.1, {}, { ridePressed: true });
+        if (!waysides.found.has(id)) failed.push(id);
+      }
+      loop.save();
+      return { failed, count: waysides.count, total: waysides.total };
+    });
+    expect(woken.failed.length === 0, `could not wake ${woken.failed.join(', ')}`);
+    await page.close();
+    page = await openTest(game);
+    const kept = await page.evaluate(() => window.__game.session.quest.state.waysides.count);
+    expect(kept === woken.total, `${kept} of ${woken.total} came back`);
+    return `${kept} of ${woken.total}`;
+  });
+
   await check('a damaged save starts a fresh journey', async () => {
     await page.evaluate((key) => localStorage.setItem(key, '{"version":1,"player":{"x":"no"'), SAVE_KEY);
     await page.close();
