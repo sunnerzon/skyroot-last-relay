@@ -40,7 +40,7 @@ function peakHeight(peak, noise, x, z) {
   const d = Math.hypot(x - peak.x, z - peak.z) / peak.radius * wobble;
   if (d >= 1) return 0;
   const crest = 0.72 + 0.42 * noise.ridged(x / 260, z / 260, 4);
-  let h = peak.height * Math.pow(1 - d, 1.55) * crest;
+  let h = peak.height * Math.pow(1 - d, 1.3) * crest;
   if (peak.crater) h -= peak.crater * smoothstep(0.17, 0.05, d);
   return h;
 }

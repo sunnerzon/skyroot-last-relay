@@ -22,17 +22,17 @@ export const worldShape = {
 
   // The snow wall behind Whisperwood, and its lower arms east and west.
   peaks: [
-    { x: -180, z: -1500, radius: 620, height: 640 },
-    { x: 470, z: -1420, radius: 560, height: 560 },
-    { x: -800, z: -1330, radius: 580, height: 520 },
-    { x: 1060, z: -1180, radius: 520, height: 470 },
-    { x: -1290, z: -800, radius: 500, height: 400 },
-    { x: 1370, z: -600, radius: 460, height: 380 },
-    { x: -1400, z: -60, radius: 380, height: 230 },
-    { x: 1430, z: 130, radius: 380, height: 260 },
+    { x: -120, z: -1640, radius: 700, height: 215 },
+    { x: 560, z: -1560, radius: 640, height: 260 },
+    { x: -820, z: -1480, radius: 680, height: 250 },
+    { x: 1180, z: -1240, radius: 560, height: 190 },
+    { x: -1380, z: -860, radius: 540, height: 185 },
+    { x: 1480, z: -560, radius: 460, height: 160 },
+    { x: -1460, z: -60, radius: 380, height: 120 },
+    { x: 1470, z: 130, radius: 380, height: 130 },
   ],
   ridges: [
-    { points: [[-1290, -800], [-800, -1330], [-180, -1500], [470, -1420], [1060, -1180], [1370, -600]], width: 360, height: 150 },
+    { points: [[-1380, -860], [-820, -1480], [-120, -1640], [560, -1560], [1180, -1240], [1480, -560]], width: 380, height: 60 },
   ],
   // Broad dry valleys: ground is pulled down towards `floor`.
   valleys: [
@@ -40,9 +40,9 @@ export const worldShape = {
   ],
   // Flat-topped hills with steep stepped sides; `height` is the top above the sea.
   plateaus: [
-    { x: -26, z: 402, radius: 46, height: 50, steps: 2 }, // the overlook above the bridge
+    { x: -12, z: 362, radius: 40, height: 40, steps: 2 }, // the overlook above the bridge
     { x: -270, z: 50, radius: 92, height: 42, steps: 1 }, // the shelf Glasswater Falls drops from
-    { x: 268, z: -34, radius: 84, height: 76, steps: 3 }, // the mill mesa, first of the Copperwind terraces
+    { x: 236, z: -24, radius: 78, height: 74, steps: 3 }, // the mill mesa, first of the Copperwind terraces
   ],
   // Channels sit below sea level, so the sea fills them like a river.
   channels: [

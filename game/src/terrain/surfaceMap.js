@@ -64,7 +64,7 @@ export function createSurfaceMap({ regions, highland, regionField, canopy, noise
         }
         snowLine = lerp(snowLine, highland.snowLine, altitude);
       }
-      const snowAmount = smoothstep(snowLine - 22, snowLine + 26, h + patch * 34) * smoothstep(0.55, 0.78, ny);
+      const snowAmount = smoothstep(snowLine - 22, snowLine + 26, h + patch * 34) * smoothstep(0.4, 0.66, ny);
       const around = (at(ix - 5, iz) + at(ix + 5, iz) + at(ix, iz - 5) + at(ix, iz + 5)) / 4;
       const relief = 1 + clamp((h - around) / 26, -0.24, 0.14);
       const underwater = lift < 0 ? lerp(1, 0.55, clamp(-lift / 9, 0, 1)) : 1;

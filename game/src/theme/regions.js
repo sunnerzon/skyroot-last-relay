@@ -14,7 +14,7 @@ export const regions = [
   {
     id: 'sunriseRidge', name: 'Sunrise Ridge', centre: [140, 660], radius: 640,
     terrain: { base: 34, relief: 17, hillSize: 360, ridge: 0, ridgeSize: 500, terrace: 0, stepHeight: 10, roughness: 0.6, cliff: 0.5 },
-    ground: { low: '#c08a35', high: '#e5aa43', rock: '#c9a27c', sand: '#ecd3a0', forest: '#a8713a', snowLine: null },
+    ground: { low: '#cf9a3e', high: '#f2c25c', rock: '#c9a27c', sand: '#ecd3a0', forest: '#a8713a', snowLine: null },
     flora: { windPine: 3, copperShrub: 16, goldGrass: 150, boulder: 2.4, grass: 1 },
     foliage: ['#fff1dc', '#ffe2c4', '#f3d6b8'],
   },
@@ -28,7 +28,7 @@ export const regions = [
   {
     id: 'copperwindTerraces', name: 'Copperwind Terraces', centre: [690, 40], radius: 560,
     terrain: { base: 42, relief: 58, hillSize: 380, ridge: 0, ridgeSize: 400, terrace: 0.95, stepHeight: 19, roughness: 0.7, cliff: 0.85 },
-    ground: { low: '#cf7f45', high: '#e0a24a', rock: '#b9603f', sand: '#eec08c', forest: '#a9603a', snowLine: null },
+    ground: { low: '#d98a48', high: '#efb858', rock: '#b9603f', sand: '#eec08c', forest: '#a9603a', snowLine: null },
     flora: { copperShrub: 26, goldGrass: 90, windPine: 1.6, column: 1.2, boulder: 5, grass: 0.65 },
     foliage: ['#ffd9c0', '#ffc4a4', '#ffe6c8'],
   },
@@ -42,11 +42,11 @@ export const regions = [
   {
     id: 'heartRing', name: 'Heart Ring', centre: [70, 40], radius: 330,
     terrain: { base: 15, relief: 6, hillSize: 240, ridge: 0, ridgeSize: 400, terrace: 0, stepHeight: 10, roughness: 0.4, cliff: 0.3 },
-    ground: { low: '#8f9a4c', high: '#cdab4f', rock: '#d9bc96', sand: '#e9d4a8', forest: '#6f8a4c', snowLine: null },
+    ground: { low: '#8fa650', high: '#dcbf5c', rock: '#d9bc96', sand: '#e9d4a8', forest: '#6f8a4c', snowLine: null },
     flora: { windPine: 2, copperShrub: 12, goldGrass: 85, boulder: 2, column: 0.5, grass: 1 },
     foliage: ['#ffeed4', '#f8f4d6', '#ffe0c0'],
   },
 ];
 
 // Above these heights every region turns to the same violet rock and snow.
-export const highland = { from: 105, full: 190, low: '#5c6189', high: '#8480a8', rock: '#656b94', snowLine: 265 };
+export const highland = { from: 85, full: 165, low: '#5f6a92', high: '#8d8bb4', rock: '#6d74a0', snowLine: 172 };

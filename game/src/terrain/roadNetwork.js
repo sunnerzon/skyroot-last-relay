@@ -3,7 +3,7 @@
 import { lerp, smoothstep, clamp } from '../core/math.js';
 
 const SAMPLE_SPACING = 6;
-const BRIDGE_CLEARANCE = 6.5;
+const BRIDGE_CLEARANCE = 9;
 const REACH = 30;
 
 function sampleCurve(points) {
