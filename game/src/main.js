@@ -7,6 +7,9 @@ import { createPlayView } from './play/playView.js';
 import { createGameLoop } from './play/gameLoop.js';
 import { createPlayerScreen } from './ui/playerScreen.js';
 import { createTitleScreen } from './ui/titleScreen.js';
+import { createQuestHerald } from './ui/questHerald.js';
+import { createResultsPanel } from './ui/resultsPanel.js';
+import { createGameSound } from './audio/gameSound.js';
 import { createKeyboardMouse } from './input/keyboardMouse.js';
 import { createTouchControls } from './input/touchControls.js';
 import { createPlayerInput } from './input/playerInput.js';
@@ -25,8 +28,9 @@ function chooseQuality() {
 }
 
 async function start() {
-  const title = createTitleScreen(document.querySelector('.title'), text, { onStart: () => loop.play(), onRestart: () => loop.startOver() });
-  let stage, loop;
+  let stage, loop, screen, hear;
+  const sound = createGameSound();
+  const title = createTitleScreen(document.querySelector('.title'), text, { onStart: () => loop.play(), onRestart: () => loop.startOver(), sound });
   try {
     stage = createStage(canvas, { fixedRatio: shot ? 1 : 0 });
   } catch {
@@ -35,7 +39,6 @@ async function start() {
   }
 
   const world = await loadWorld({ theme, scene: stage.scene, quality: chooseQuality(), report: title.showProgress });
-  let screen;
   const session = createPlaySession({
     theme, world,
     onDiscover(mark) {
@@ -43,10 +46,14 @@ async function start() {
       screen?.notes.refreshGoal();
     },
     onRegion: (region) => screen?.notes.announce(text.entering, region.name, false),
-    onRide: (riding) => riding && screen?.notes.jot(`E  ${text.leaveHint}`),
+    onQuest(event) {
+      hear?.(event);
+      loop?.hearQuest(event);
+    },
   });
   const view = createPlayView({ theme, world, stage, session });
   screen = createPlayerScreen({ theme, world, session });
+  hear = createQuestHerald({ notes: screen.notes, theme, sound });
 
   if (shot) {
     title.hide();
@@ -57,7 +64,8 @@ async function start() {
   const keyboardMouse = createKeyboardMouse(canvas);
   const touch = createTouchControls(canvas, document.querySelector('.touch-layer'), text);
   const input = createPlayerInput([keyboardMouse, touch]);
-  loop = createGameLoop({ stage, session, view, screen, title, input, keyboardMouse, text });
+  const results = createResultsPanel(document.querySelector('.results'), text, () => loop.play());
+  loop = createGameLoop({ stage, session, view, screen, title, results, input, keyboardMouse, touch, sound, theme });
   document.querySelector('.map-close').addEventListener('click', loop.closeMap);
 
   const saved = readJourney(world.size, worldShape.seed);

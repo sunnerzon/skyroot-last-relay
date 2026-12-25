@@ -1,0 +1,59 @@
+/* Phones and tablets: thumb controls, and a smaller display around them. */
+.touch-layer { display: none; position: fixed; inset: 0; pointer-events: none; }
+.touch[data-state="playing"] .touch-layer { display: block; }
+.stick { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 2px solid rgba(246, 232, 206, 0.45); background: rgba(23, 42, 50, 0.24); opacity: 0; transition: opacity 0.15s; }
+.stick.held { opacity: 1; }
+.stick-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(246, 232, 206, 0.75); }
+
+.touch-button { position: absolute; display: grid; place-content: center; border-radius: 50%; border: 2px solid rgba(246, 232, 206, 0.5); background: rgba(23, 42, 50, 0.5); color: var(--cream); font-size: 13px; font-weight: 650; line-height: 1.1; text-align: center; pointer-events: auto; touch-action: none; }
+.touch-button.held { background: rgba(246, 232, 206, 0.85); color: var(--ink); }
+.touch-jump { right: var(--edge-x); bottom: var(--edge-y); width: 88px; height: 88px; }
+.touch-run { right: calc(var(--edge-x) + 98px); bottom: var(--edge-y); width: 66px; height: 66px; }
+.touch-use { right: calc(var(--edge-x) + 82px); bottom: calc(var(--edge-y) + 76px); width: 70px; height: 70px; }
+.touch-use.ready { border-color: var(--amber); background: var(--amber); color: var(--ink); }
+.touch-map, .touch-pause { top: var(--edge-y); width: 48px; height: 48px; font-size: 12px; }
+.touch-pause { right: calc(var(--edge-x) + 116px); }
+.touch-map { right: calc(var(--edge-x) + 170px); }
+.touch .hud.finale ~ .touch-layer .touch-button:not(.touch-jump) { visibility: hidden; }
+
+.touch { --edge-y: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom)); }
+.touch .hints { display: none; }
+.touch .quest { max-width: 290px; }
+.touch .quest-line { font-size: 16px; }
+.touch .towers { gap: 13px; margin-top: 7px; }
+.touch .tower .icon { width: 22px; height: 22px; }
+.touch .tower-core .icon { width: 17px; height: 17px; }
+.touch .tower-name { font-size: 11px; }
+.touch .minimap { width: 106px; height: 106px; }
+.touch .compass { width: min(210px, 24vw); }
+.touch .gauge { bottom: auto; top: calc(var(--edge-y) + 114px); width: 150px; }
+.touch .gauge-head { margin-bottom: 4px; font-size: 12px; }
+.touch .gauge-bar { height: 7px; }
+.touch .place { top: 23%; width: 44vw; }
+.touch .place-name { font-size: 21px; }
+.touch .place.discovery .place-name { font-size: 25px; }
+.touch .place-words { font-size: 13px; }
+.touch .prompt { bottom: 21%; padding: 8px 14px; font-size: 15px; }
+.touch .prompt kbd { display: none; }
+.touch .note { bottom: 9%; font-size: 13px; }
+.touch .skip { right: auto; left: 50%; transform: translateX(-50%); }
+
+.touch .title-panel { top: 4vh; }
+.touch .title h1 { font-size: clamp(38px, 6vw, 80px); }
+.touch .premise { margin-top: 5px; }
+.touch .menu { gap: 7px; margin-top: 10px; }
+.touch .menu button { min-height: 44px; }
+.touch .controls { display: none; }
+.touch .touch-words { display: block; position: absolute; right: var(--edge-x); bottom: 8px; left: var(--edge-x); margin: 0; font-size: 12px; font-weight: 600; text-align: center; text-shadow: 0 1px 4px rgba(16, 30, 38, 0.95); }
+.touch .title[data-mode="loading"] .touch-words { visibility: hidden; }
+.touch .title.paused .title-panel { transform: translate(-50%, -52%); }
+.touch .results dl { margin: 14px 0; padding: 10px 0; }
+.touch .map-hint { font-size: 12px; }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .touch .compass { display: none; }
+  .touch .quest { max-width: 48vw; }
+  .touch .touch-map { right: var(--edge-x); top: calc(var(--edge-y) + 160px); }
+  .touch .touch-pause { right: calc(var(--edge-x) + 58px); top: calc(var(--edge-y) + 160px); }
+  .touch .place { top: 34%; width: 84vw; }
+}

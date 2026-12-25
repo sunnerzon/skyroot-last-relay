@@ -5,6 +5,7 @@ export { regions, highland } from './regions.js';
 export { landmarks } from './landmarks.js';
 export { scenery } from './scenery.js';
 export { plantings } from './plantings.js';
+export { quest } from './quest.js';
 export { routes } from './routes.js';
 export { dayKeys, waterColors, roadColors, travellerColors, vehicleColors, mapColors } from './palette.js';
 export { text } from './text.js';

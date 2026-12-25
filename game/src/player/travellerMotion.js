@@ -12,15 +12,19 @@ const JUMP_SPEED = 7.4, RISE_GRAVITY = 18, FALL_GRAVITY = 29, FALL_LIMIT = 42;
 const COYOTE_TIME = 0.12, JUMP_MEMORY = 0.14;
 const STEEP = 0.64; // normal.y below this and boots lose their grip
 const STEP_DOWN = 0.5;
-const GLIDE = { cruise: 15.5, dive: 25, sink: 2.1, diveSink: 7.5, turn: 1.5, clearance: 1.6 };
+const GLIDE = { cruise: 15.5, surge: 27, sink: 2.1, surgeSink: 3.4, turn: 1.5, clearance: 1.6, draftClearance: 0.5 };
+const CIRCLE = { pace: 9.5, room: 7, turn: 2.6 }; // riding an updraft hands-off
+const DRAFT_JUMP = 1.35; // rising air under the boots
+const CARRY_AGAINST = 0.35; // steering harder than this against a current leaves it
 const SWIM = { float: 1.08, enter: 1.15, speed: 3.2, fast: 4.6 };
 
-export function createTravellerMotion({ heightField, solids, start }) {
+/** `air` tells the glider what the wind does here and pays for its surges. */
+export function createTravellerMotion({ heightField, solids, start, air }) {
   const edge = heightField.size / 2 - 40;
   const normal = new THREE.Vector3();
   const body = {
     position: new THREE.Vector3(start.x, 0, start.z), velocity: new THREE.Vector3(),
-    yaw: start.yaw, bank: 0, mode: 'ground', grade: 0, landing: 0, airTime: 0,
+    yaw: start.yaw, bank: 0, mode: 'ground', stream: null, surging: false, grade: 0, landing: 0, airTime: 0,
     step, placeAt,
   };
   let sinceGround = 0, sinceJumpPress = 1;
@@ -68,14 +72,15 @@ export function createTravellerMotion({ heightField, solids, start }) {
     if (wish.amount > 0.05) body.yaw = dampAngle(body.yaw, yawTowards(wish.x, wish.z), 11, dt);
     velocity.y = 0;
     sinceGround = 0;
-    if (sinceJumpPress < JUMP_MEMORY) leap(JUMP_SPEED);
+    if (sinceJumpPress < JUMP_MEMORY) leap(JUMP_SPEED * (air.flowAt(position).lift > 0 ? DRAFT_JUMP : 1));
   }
 
   function fall(wish, intent, dt) {
     const { velocity, position } = body;
     if (sinceJumpPress < JUMP_MEMORY && sinceGround < COYOTE_TIME && velocity.y <= 0) return leap(JUMP_SPEED);
     const floor = solids.floorHeight(position.x, position.z, position.y);
-    if (intent.jumpPressed && position.y - floor > GLIDE.clearance) {
+    const clearance = air.flowAt(position).lift > 0 ? GLIDE.draftClearance : GLIDE.clearance;
+    if (intent.jumpPressed && position.y - floor > clearance) {
       body.mode = 'glide';
       sinceJumpPress = 1;
       return undefined;
@@ -97,17 +102,45 @@ export function createTravellerMotion({ heightField, solids, start }) {
       sinceJumpPress = 1;
       return;
     }
-    const turn = wish.amount > 0.1 ? clamp(wrapAngle(yawTowards(wish.x, wish.z) - body.yaw) * 1.8, -GLIDE.turn, GLIDE.turn) : 0;
-    body.bank = damp(body.bank, turn * 0.42, 5, dt);
+    const flow = air.flowAt(position);
+    const carried = flow.carry > 0 && !isLeaving(wish, flow);
+    body.surging = !carried && wish.run && air.energy.spend(air.surgeCost, dt);
+    body.stream = flow.stream;
+    if (flow.stream) air.energy.drink(dt);
+    const steering = wish.amount > 0.1, circling = !carried && !steering && flow.lift > 0;
+    const heading = carried ? currentHeading(flow, position) : steering ? yawTowards(wish.x, wish.z) : circling ? circleHeading(flow.stream, position) : body.yaw;
+    const limit = circling ? CIRCLE.turn : GLIDE.turn;
+    const turn = clamp(wrapAngle(heading - body.yaw) * 1.8 * (limit / GLIDE.turn), -limit, limit);
+    body.bank = damp(body.bank, turn * 0.42, circling ? 9 : 5, dt);
     body.yaw = wrapAngle(body.yaw + (body.bank / 0.42) * dt);
     const forwardX = headingX(body.yaw), forwardZ = headingZ(body.yaw);
-    const pace = damp(Math.hypot(velocity.x, velocity.z), wish.run ? GLIDE.dive : GLIDE.cruise, 1.1, dt);
+    const cruise = circling ? CIRCLE.pace : body.surging ? GLIDE.surge : GLIDE.cruise;
+    const pace = damp(Math.hypot(velocity.x, velocity.z), carried ? Math.max(flow.carry, cruise) : cruise, circling ? 3 : carried ? 1.8 : 1.1, dt);
     // Air pushed up a hillside carries the wing over it.
     const ground = Math.max(heightField.groundHeight(position.x, position.z), 0);
     const ahead = Math.max(heightField.groundHeight(position.x + forwardX * 26, position.z + forwardZ * 26), 0);
-    const lift = clamp((ahead - ground) / 26, 0, 1) * 13 * smoothstep(60, 12, position.y - ground);
-    const sink = (wish.run ? GLIDE.diveSink : GLIDE.sink) + Math.abs(body.bank) * 1.6;
-    velocity.set(forwardX * pace, damp(velocity.y, lift - sink, 2.6, dt), forwardZ * pace);
+    const slopeLift = clamp((ahead - ground) / 26, 0, 1) * 13 * smoothstep(60, 12, position.y - ground);
+    const sink = (body.surging ? GLIDE.surgeSink : GLIDE.sink) + Math.abs(body.bank) * 1.6;
+    const climb = carried ? flow.along.y * flow.carry + (flow.centre.y - position.y) * 0.9 : slopeLift + flow.lift - sink;
+    velocity.set(forwardX * pace, damp(velocity.y, climb, 2.6, dt), forwardZ * pace);
+  }
+
+  /** Steering across or against a current is how you climb out of it. */
+  function isLeaving(wish, { along }) {
+    return wish.amount > 0.1 && wish.x * along.x + wish.z * along.z < CARRY_AGAINST;
+  }
+
+  /** Round and round inside a rising column, whichever way the wing already leans. */
+  function circleHeading(draft, position) {
+    const outX = position.x - draft.x, outZ = position.z - draft.z, out = Math.hypot(outX, outZ) || 1;
+    const hand = outX * headingZ(body.yaw) - outZ * headingX(body.yaw) >= 0 ? 1 : -1;
+    const inward = clamp((out - CIRCLE.room) / 3, -0.8, 1.6);
+    return yawTowards((-outZ * hand - outX * inward) / out, (outX * hand - outZ * inward) / out);
+  }
+
+  /** Down the current, leaning back towards its middle. */
+  function currentHeading({ along, centre }, position) {
+    return yawTowards(along.x * 26 + (centre.x - position.x), along.z * 26 + (centre.z - position.z));
   }
 
   function swim(wish, water, dt) {
@@ -188,7 +221,7 @@ export function createTravellerMotion({ heightField, solids, start }) {
     else if (body.mode === 'air') fall(wish, intent, dt);
     else if (body.mode === 'glide') glide(wish, intent, dt);
     else swim(wish, heightField.waterLevel(body.position.x, body.position.z), dt);
-    if (body.mode !== 'glide') body.bank = approach(body.bank, 0, dt * 3);
+    if (body.mode !== 'glide') Object.assign(body, { bank: approach(body.bank, 0, dt * 3), stream: null, surging: false });
     settle(dt);
     body.airTime = body.mode === 'air' || body.mode === 'glide' ? body.airTime + dt : 0;
   }

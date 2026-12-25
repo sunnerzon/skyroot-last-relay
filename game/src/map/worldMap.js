@@ -1,13 +1,15 @@
 // The full-screen world map: pan, zoom, landmarks, and a marker of your own.
 import { clamp } from '../core/math.js';
+import { element } from '../ui/element.js';
 import { COVER_OPACITY } from './exploredArea.js';
 import { MAP_PIXELS } from './mapImage.js';
+import { keyDrawings } from './questLayer.js';
 import { mapToWorld, worldToMap } from './mapProjection.js';
 import { drawArrow, drawLabel, drawLandmark, drawSkiff, drawWaypoint } from './mapSymbols.js';
 
-const DEEPEST_ZOOM = 5, CLICK_SLOP = 6;
+const DEEPEST_ZOOM = 5, CLICK_SLOP = 6, KEY_PIXELS = 22;
 
-export function createWorldMap(panel, { size, image, explored, regions, landmarks, journey, colors, vehicleColors, text, font }) {
+export function createWorldMap(panel, { size, image, explored, regions, landmarks, journey, colors, vehicleColors, questLayer, text, font }) {
   const canvas = panel.querySelector('canvas'), context = canvas.getContext('2d');
   const view = { x: 0, z: 0, zoom: 1.25 }; // world point at the middle, zoom 1 = whole world fits
   const fingers = new Map();
@@ -25,6 +27,21 @@ export function createWorldMap(panel, { size, image, explored, regions, landmark
     const point = mapToWorld(u + shift - canvas.clientWidth / 2, v + shift - canvas.clientHeight / 2, size, pixels());
     return { x: point.x + view.x, z: point.z + view.z };
   };
+
+  const place = (x, z) => { const { u, v } = toScreen(x, z); return { x: u, y: v }; };
+
+  function writeKey() {
+    const drawings = { ...keyDrawings, skiff: (pen, x, y) => drawSkiff(pen, x, y, 7, 0, vehicleColors.trim, colors.ink) };
+    const key = panel.querySelector('.map-key');
+    for (const [name, words] of Object.entries(text.mapKey)) {
+      const row = element('div', '', key), sample = element('canvas', '', row);
+      sample.width = sample.height = KEY_PIXELS * 2;
+      const pen = sample.getContext('2d');
+      pen.scale(2, 2);
+      drawings[name](pen, KEY_PIXELS / 2, KEY_PIXELS / 2);
+      element('span', '', row, words);
+    }
+  }
 
   function keepInside() {
     const limit = (extent) => Math.max(0, size / 2 - (extent / pixels()) * size * 0.35);
@@ -106,10 +123,12 @@ export function createWorldMap(panel, { size, image, explored, regions, landmark
     context.fillStyle = colors.unknown;
     context.fillRect(0, 0, width, height);
     context.globalAlpha = 1;
-    const corner = toScreen(-size / 2, -size / 2), whole = pixels();
+    const snap = (value) => Math.round(value * ratio) / ratio; // a half-covered pixel would show as a line round the map
+    const corner = toScreen(-size / 2, -size / 2), whole = snap(pixels());
     context.imageSmoothingQuality = 'high';
-    context.drawImage(image, 0, 0, MAP_PIXELS, MAP_PIXELS, corner.u, corner.v, whole, whole);
-    context.drawImage(explored.coverImage(), corner.u, corner.v, whole, whole);
+    context.drawImage(image, 0, 0, MAP_PIXELS, MAP_PIXELS, snap(corner.u), snap(corner.v), whole, whole);
+    context.drawImage(explored.coverImage(), snap(corner.u), snap(corner.v), whole, whole);
+    questLayer.drawLinks(context, place, 1.6 + view.zoom * 0.5);
 
     context.save();
     context.globalAlpha = 0.72;
@@ -120,12 +139,19 @@ export function createWorldMap(panel, { size, image, explored, regions, landmark
     }
     context.restore();
 
-    const radius = clamp(9 + view.zoom * 3.2, 11, 21);
+    const radius = clamp(9 + view.zoom * 3.2, 11, 21), named = [];
     for (const mark of landmarks) {
       const found = journey.discovered.has(mark.id), at = toScreen(mark.x, mark.z);
-      drawLandmark(context, at.u, at.v, found ? radius : radius * 0.86, mark, found, colors);
-      if (found) drawLabel(context, mark.name, at.u, at.v + radius + 12, `600 13px ${font}`, colors.ink, colors.paper);
+      const relay = questLayer.drawMark(context, at.u, at.v, radius, mark);
+      if (!relay) drawLandmark(context, at.u, at.v, found ? radius : radius * 0.86, mark, found, colors);
+      if (found || relay) named.push([mark.name, at]);
     }
+    for (const [name, at] of named) { // after every symbol, so none covers a name
+      const drop = questLayer.crowdsBelow(place, at.u, at.v, radius + 26) ? -radius - 12 : radius + 12;
+      drawLabel(context, name, at.u, at.v + drop, `600 13px ${font}`, colors.ink, colors.paper);
+    }
+    questLayer.drawFinds(context, place, radius * 0.62);
+    questLayer.drawGoal(context, place, radius * 0.7);
     if (scene) {
       const skiff = toScreen(scene.skiff.x, scene.skiff.z), player = toScreen(scene.player.x, scene.player.z);
       if (!scene.riding) drawSkiff(context, skiff.u, skiff.v, 8, scene.skiff.yaw, vehicleColors.trim, colors.ink);
@@ -152,6 +178,9 @@ export function createWorldMap(panel, { size, image, explored, regions, landmark
     panel.hidden = true;
     fingers.clear();
   }
+
+  panel.querySelector('.map-title').textContent = text.mapTitle;
+  writeKey();
 
   return { show, hide, toScreen, toWorld, isOpen: () => open };
 }

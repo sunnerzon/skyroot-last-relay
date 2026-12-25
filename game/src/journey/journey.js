@@ -3,7 +3,7 @@
 const REGION_SETTLE = 1.4; // seconds inside before a region is announced
 
 export function createJourney({ landmarks, regionField, onDiscover, onRegion }) {
-  const journey = { discovered: new Set(), waypoint: null, region: null, update, reset, isComplete };
+  const journey = { discovered: new Set(), waypoint: null, region: null, update, reset };
   let candidate = null, held = 0;
 
   function update(position, dt) {
@@ -26,9 +26,6 @@ export function createJourney({ landmarks, regionField, onDiscover, onRegion }) 
   function reset() {
     journey.discovered.clear();
     journey.waypoint = journey.region = candidate = null;
-  }
-  function isComplete() {
-    return journey.discovered.size === landmarks.length;
   }
 
   return journey;
