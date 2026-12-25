@@ -27,7 +27,7 @@ export const worldShape = {
     { x: 240, z: -1120, radius: 470, height: 235 },
     { x: -830, z: -840, radius: 430, height: 190 },
     { x: 1120, z: -1020, radius: 480, height: 250, crater: 74 },
-    { x: 60, z: -190, radius: 330, height: 52 },
+    { x: 10, z: 640, radius: 260, height: 62 },
   ],
   ridges: [
     { points: [[-1180, -640], [-830, -840], [-330, -1010], [240, -1120], [640, -900]], width: 330, height: 120 },
@@ -40,8 +40,8 @@ export const worldShape = {
   ],
   // Channels sit below sea level, so the sea fills them like a river.
   channels: [
-    { points: [[-330, 260], [-250, 520], [-60, 700], [-120, 930], [-40, 1330]], width: 62, floor: -7 },
-    { points: [[-330, 260], [-620, 60], [-900, 130], [-1240, 60], [-1700, 250]], width: 44, floor: -5 },
+    { points: [[-330, 260], [-300, 520], [-250, 700], [-200, 930], [-40, 1330]], width: 62, floor: -7 },
+    { points: [[-330, 260], [-620, 170], [-900, 130], [-1240, 60], [-1700, 250]], width: 44, floor: -5 },
   ],
   // level: null means "just below the lowest point of the rim".
   lakes: [
@@ -51,6 +51,6 @@ export const worldShape = {
   ],
 
   startHour: 9,
-  spawn: { x: 236, z: 690, yaw: 0.2 },
-  vehicleStart: { x: 224, z: 676, yaw: 0.5 },
+  spawn: { x: 22, z: 640, yaw: 0 },
+  vehicleStart: { x: 32, z: 634, yaw: 0 },
 };

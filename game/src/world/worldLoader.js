@@ -57,7 +57,7 @@ export async function loadWorld({ theme, scene, quality, report }) {
   await breathe();
 
   const solids = createSolidObstacles(heightField);
-  const monuments = createLandmarkField({ landmarks, heightField, solids });
+  const landmarkField = createLandmarkField({ landmarks, heightField, solids });
   const bridges = createBridges(heightField.bridges, theme.roadColors, solids);
   const clearings = [...landmarks.map(({ x, z, pad }) => ({ x, z, radius: pad })), { x: shape.spawn.x, z: shape.spawn.z, radius: 9 }];
   const scatter = createPlantScatter({ seed, regions, regionField, canopy, noise, heightField, clearings });
@@ -71,7 +71,7 @@ export async function loadWorld({ theme, scene, quality, report }) {
   const grass = createGrassField({ seed, regions, regionField, heightField, surfaceMap, clearings });
   const dayCycle = createDayCycle(theme.dayKeys, shape.startHour);
   const sunLight = createSunLight(scene, dayCycle, quality.shadowSize);
-  scene.add(createSkyDome(dayCycle.sunDirection), terrain.group, water.group, monuments.group, bridges, plants.group, grass.mesh);
+  scene.add(createSkyDome(dayCycle.sunDirection), terrain.group, water.group, landmarkField.group, bridges, plants.group, grass.mesh);
 
   const lookAngle = new THREE.Vector3();
   /** Streams detail in around the camera; true once nothing is left to build. */
@@ -85,7 +85,6 @@ export async function loadWorld({ theme, scene, quality, report }) {
     const grown = plants.update(camera.position, yaw, halfView, limit);
     grass.update(focus);
     sunLight.update(focus);
-    monuments.update(dayCycle.night);
     return settled && grown;
   }
   function passTime(dt) {
@@ -94,5 +93,5 @@ export async function loadWorld({ theme, scene, quality, report }) {
   }
 
   report(1);
-  return { size, heightField, surfaceMap, regionField, solids, dayCycle, follow, passTime };
+  return { size, heightField, surfaceMap, regionField, solids, landmarkField, dayCycle, follow, passTime };
 }
