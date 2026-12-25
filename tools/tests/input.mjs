@@ -32,7 +32,7 @@ async function layoutFaults() {
     const riding = mode === 'ride' || mode === 'boost';
     gauge.update({ energy, riding, skiff: { boosting: mode === 'boost' }, traveller: { mode: mode === 'stream' ? 'glide' : mode, stream: mode === 'stream' } });
     const [head] = [...document.querySelectorAll('.gauge-head')].slice(-1), words = head.querySelector('.gauge-mode span');
-    if (words.scrollWidth > words.clientWidth || head.scrollWidth > head.clientWidth) faults.push(`the gauge cuts off "${words.textContent}"`);
+    if (words.scrollWidth > words.clientWidth || words.scrollHeight > words.clientHeight || head.scrollWidth > head.clientWidth) faults.push(`the gauge cuts off "${words.textContent}"`);
   }
 
   const root = document.createElement('div');

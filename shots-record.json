@@ -1,11 +1,11 @@
 {
-  "takenAt": "2026-12-25T17:20:52.496Z",
-  "game": "49c1866f9f3a60a2103d75296dfe42f02e346cc6a6773c266567c8a25e695666",
+  "takenAt": "2026-12-25T17:51:32.253Z",
+  "game": "fe25d16782edea37c235baec50e93093ea28ff152b33ed230cc27bd0cfebb440",
   "pictures": [
     {
       "name": "1-glide.jpg",
-      "bytes": 192643,
-      "sha256": "363c5f87dd349d93d1b7c8866108cc960ceb4a58638feefcc724da6354b818f3",
+      "bytes": 192258,
+      "sha256": "7fe025828a0dbab36f63d67ffa32a89062e40e0e4b7e8852dd03c46f04972a4a",
       "report": {
         "scene": "glide",
         "settled": true,
@@ -44,8 +44,8 @@
     },
     {
       "name": "2-grove.jpg",
-      "bytes": 202879,
-      "sha256": "3b9ea4d5c6240e216e3a964852d8f5249b4c0f8ad131e5059816d33a36261057",
+      "bytes": 202942,
+      "sha256": "d023dad62b20e19946f3041577ab57640b0ba1f978089e645d0061c13407e961",
       "report": {
         "scene": "grove",
         "settled": true,
@@ -85,8 +85,8 @@
     },
     {
       "name": "3-gates.jpg",
-      "bytes": 214116,
-      "sha256": "964f7cb54e0a5ff4bddad021a279b11bace0ebb5634aff9ddc01d4d32af0c612",
+      "bytes": 214074,
+      "sha256": "934501371c5e6c8ab4cbdd09e1a35034ace334fabb80ce2a823defb13ffa3cee",
       "report": {
         "scene": "gates",
         "settled": true,
