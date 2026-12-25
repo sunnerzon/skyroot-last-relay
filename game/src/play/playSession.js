@@ -1,16 +1,15 @@
 // The rules of play: one traveller, one skiff, who is steering which, and the
 // quest around them. Steps in fixed slices of time and never touches the screen.
-import { createTravellerMotion } from '../player/travellerMotion.js';
-import { CALL_RANGE, createSkiffMotion } from '../vehicle/skiffMotion.js';
-import { SEAT } from '../vehicle/skiffModel.js';
-import { createExploredArea } from '../map/exploredArea.js';
-import { createJourney } from '../journey/journey.js';
-import { createQuestSites } from '../quest/questSites.js';
 import { createQuestDirector } from '../quest/questDirector.js';
+import { createQuestSites } from '../quest/questSites.js';
 import { createRecovery } from '../quest/recovery.js';
 import { createFinale } from '../quest/finale.js';
+import { createTravellerMotion } from '../player/travellerMotion.js';
+import { CALL_RANGE, SEAT, createSkiffMotion } from '../vehicle/skiffMotion.js';
 import { createWindField } from '../wind/windField.js';
 import { createWindEnergy } from '../wind/windEnergy.js';
+import { createJourney } from '../journey/journey.js';
+import { createExploredArea } from '../map/exploredArea.js';
 import { emptyIntent } from '../input/playerInput.js';
 import { clamp, headingX, headingZ } from '../core/math.js';
 

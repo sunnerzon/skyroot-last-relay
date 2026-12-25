@@ -8,6 +8,7 @@ const CRUISE = 25, BOOST = 35, REVERSE = 7, THRUST = 15, BRAKE = 24;
 const GRIP = 2.7, TURN = 1.55, GRAVITY = 20;
 const CALL_SPEED = 32, CALL_STOP = 5.5;
 export const CALL_RANGE = 90;
+export const SEAT = { y: -0.28, z: 0.35 }; // where the rider's feet origin goes
 
 /** `boost` pays for the fast gear: { energy, cost } or nothing at all. */
 export function createSkiffMotion({ heightField, solids, start, boost }) {
