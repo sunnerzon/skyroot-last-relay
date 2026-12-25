@@ -1,20 +1,22 @@
 // Entry point: loads the world, wires the parts together, starts the game.
-import * as theme from './theme/theme.js';
-import { createStage } from './render/stage.js';
-import { loadWorld } from './world/worldLoader.js';
+// Read the imports from the top: the rules of play, what the player sees and
+// presses, then the world, its picture and its sound.
 import { createPlaySession } from './play/playSession.js';
-import { createPlayView } from './play/playView.js';
 import { createGameLoop } from './play/gameLoop.js';
 import { createPlayerScreen } from './ui/playerScreen.js';
-import { createTitleScreen } from './ui/titleScreen.js';
 import { createQuestHerald } from './ui/questHerald.js';
-import { createResultsPanel } from './ui/resultsPanel.js';
-import { createGameSound } from './audio/gameSound.js';
+import { createPlayerInput } from './input/playerInput.js';
 import { createKeyboardMouse } from './input/keyboardMouse.js';
 import { createGamepad } from './input/gamepad.js';
 import { createTouchControls } from './input/touchControls.js';
-import { createPlayerInput } from './input/playerInput.js';
+import { createTitleScreen } from './ui/titleScreen.js';
+import { createResultsPanel } from './ui/resultsPanel.js';
 import { readJourney } from './save/savedJourney.js';
+import { createPlayView } from './play/playView.js';
+import { createStage } from './render/stage.js';
+import * as theme from './theme/theme.js';
+import { loadWorld } from './world/worldLoader.js';
+import { createGameSound } from './audio/gameSound.js';
 import { stageShot } from './capture/shotStager.js';
 import { exposeTestHandle } from './capture/testHandle.js';
 

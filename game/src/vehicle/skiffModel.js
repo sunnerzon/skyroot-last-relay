@@ -4,8 +4,6 @@ import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { giveAir } from '../sky/atmosphere.js';
 
-export const SEAT = { y: -0.28, z: 0.35 }; // where the rider's feet origin goes
-
 // Cross sections from nose to stern: [z, half width, deck height, keel depth].
 const RIBS = [[-2.9, 0.03, 0.72, 0.55], [-2.3, 0.34, 0.54, 0.05], [-1.5, 0.62, 0.42, -0.2], [-0.5, 0.8, 0.36, -0.32], [0.5, 0.84, 0.36, -0.34], [1.4, 0.72, 0.44, -0.24], [2.1, 0.46, 0.6, 0.04], [2.6, 0.12, 0.82, 0.4]];
 
