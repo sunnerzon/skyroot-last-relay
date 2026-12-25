@@ -6,7 +6,7 @@
 
 The wind over Skyroot has died. Cross an open river country on foot, by glider and by hover Skiff, carry three Sun Cores to three dark Relays, and wake the Seed at the broken Heart Ring. It runs in the browser, offline, with nothing to install.
 
-![The traveller follows a wisp from lantern to lantern through Whisperwood](screenshots/1-grove.jpg)
+![The traveller glides over the Glasswater towards a Sun Core, with the Heart Ring and the Tide Light behind](screenshots/1-glide.jpg)
 
 ## Run it
 

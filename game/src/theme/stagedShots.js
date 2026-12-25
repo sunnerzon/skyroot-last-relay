@@ -10,7 +10,7 @@
 //   found   landmark ids already discovered; `map` opens the world map over `middle`
 //   lit     relays woken so far; `holds` cores carried, `shards` how many are
 //           taken, `wonders` already awake, `seedLit` once the ending has played
-const everyLandmark = ['relayWest', 'relayEast', 'relayNorth', 'heartRing', 'glasswaterFalls', 'whisperGate', 'lookout', 'windpost'];
+const everyLandmark = ['relayWest', 'relayEast', 'relayNorth', 'heartRing', 'glasswaterFalls', 'whisperGate', 'lookout', 'windpost', 'tideLight'];
 const everyRelay = ['relayWest', 'relayEast', 'relayNorth'];
 
 export const stagedShots = {
@@ -18,8 +18,8 @@ export const stagedShots = {
   soar: { at: { x: -246, z: 330 }, yaw: 0.02, look: 0.1, aside: 0.17, pitch: -0.13, zoom: 0.85, act: 'glide', lift: 62, seconds: 1.4, hour: 17, found: ['windpost', 'glasswaterFalls', 'relayWest'], lit: ['relayWest'], holds: ['copper'], shards: 4 },
   skiff: { at: { x: 548, z: 62 }, yaw: -0.02, look: -0.25, aside: 0.22, pitch: -0.08, zoom: 0.8, act: 'ride', seconds: 2, hour: 16.6, found: ['windpost', 'relayEast'], lit: ['relayEast'], shards: 3 },
   night: { at: { x: -130, z: 290 }, yaw: 0.05, look: 0.1, aside: 0.1, pitch: -0.06, zoom: 0.85, act: 'glide', lift: 42, seconds: 1.2, hour: 19.1, found: everyLandmark, lit: everyRelay, shards: 9, seedLit: true },
-  grove: { trial: 'wispChase', progress: 1, near: 10, look: 0.5, aside: 0.13, pitch: -0.07, zoom: 0.66, seconds: 1.2, hour: 16.7, found: ['windpost', 'whisperGate', 'relayWest'], lit: ['relayWest'], shards: 4, wonders: ['tide-organ', 'reed-mast'] },
-  glide: { trial: 'glideCatch', near: 66, look: 0.58, aside: 0.17, pitch: -0.29, zoom: 0.74, seconds: 0.8, hour: 16.4, found: ['windpost', 'glasswaterFalls'], lit: [], shards: 3, wonders: ['dawn-dial'] },
-  gates: { trial: 'gateRun', progress: 3, near: 72, look: 0.3, aside: 0.14, pitch: -0.1, zoom: 0.8, seconds: 0.8, hour: 16.8, found: ['windpost', 'relayEast'], lit: [], shards: 3, wonders: ['dawn-dial', 'red-galleon'] },
+  grove: { trial: 'wispChase', progress: 2, near: 10, look: 0.62, aside: 0.13, pitch: -0.07, zoom: 0.72, seconds: 1.2, hour: 16.7, found: ['windpost', 'whisperGate', 'relayWest'], lit: ['relayWest'], shards: 4, wonders: ['tide-organ', 'reed-mast'] },
+  glide: { trial: 'glideCatch', near: 74, look: 0.56, aside: 0.17, pitch: -0.17, zoom: 0.72, seconds: 0.8, hour: 16.4, found: ['windpost', 'glasswaterFalls'], lit: [], shards: 3, wonders: ['dawn-dial'] },
+  gates: { trial: 'gateRun', progress: 2, near: 62, look: 0.24, aside: 0.14, pitch: -0.1, zoom: 0.8, seconds: 0.8, hour: 16.8, found: ['windpost', 'relayEast'], lit: [], shards: 3, wonders: ['dawn-dial', 'red-galleon'] },
   map: { at: { x: -330, z: 250 }, yaw: 0.6, look: 0, pitch: -0.1, zoom: 1, act: 'stand', seconds: 0.3, hour: 17, found: ['windpost', 'heartRing', 'glasswaterFalls', 'relayWest', 'whisperGate'], lit: ['relayWest'], shards: 5, wonders: ['tide-organ', 'reed-mast', 'dawn-dial'], map: true, middle: { x: 0, z: 0 } },
 };

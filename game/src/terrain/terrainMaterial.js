@@ -110,6 +110,9 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       // Turf hangs bright over the edge and the stone right under it lies in shade.
       soil *= 1.0 + 0.16 * smoothstep(0.12, 0.34, steep);
       cliff *= 1.0 - 0.3 * smoothstep(0.75, 0.45, steep);
+      // A bank too low to be a cliff shows worn stone, without a cliff's deep shade.
+      float bank = smoothstep(0.85, 0.5, max(rockPaint.a, steep));
+      cliff = mix(cliff, mix(soil, rockPaint.rgb, 0.6) * (0.86 + 0.2 * fine), bank * 0.85);
       vec3 land = mix(soil, cliff, bare);
 
       float road = groundPaint.a * ${ROAD_RANGE.toFixed(1)} - 4.0 + (medium - 0.5) * 1.1 * midway;
