@@ -57,6 +57,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
 .map-hint { right: var(--edge-x); bottom: var(--edge-y); max-width: 50vw; font-size: 13px; font-weight: 600; text-align: right; }
 .map-close { position: absolute; top: var(--edge-y); right: var(--edge-x); width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 26px; line-height: 1; }
 
+/* Low windows: a tighter title, and the keys make way for the erase question. */
+@media (max-height: 480px) {
+  .title-panel { top: 3vh; }
+  .title h1 { font-size: clamp(34px, 5.4vw, 64px); }
+  .premise { margin-top: 4px; max-width: none; }
+  .menu { gap: 7px; margin-top: 10px; }
+  .controls { gap: 4px 16px; font-size: 12px; }
+  .title:has(.confirm:not([hidden])) :is(.controls, .premise) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .title { transition: none; } }
 @media (max-width: 760px) and (orientation: portrait) {
   .title-panel { left: 50%; width: 88vw; }

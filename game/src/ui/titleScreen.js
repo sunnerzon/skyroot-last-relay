@@ -28,7 +28,7 @@ export function createTitleScreen(panel, text, { onStart, onRestart, sound }) {
   function ask(asking) {
     confirm.hidden = !asking;
     restart.hidden = asking;
-    if (asking) find('.confirm-no').focus({ preventScroll: true });
+    (asking ? find('.confirm-no') : start).focus({ preventScroll: true });
   }
   function showSound() {
     mute.innerHTML = `${icon(sound.muted ? 'silent' : 'sound')}<span>${sound.muted ? text.unmute : text.mute}</span>`;
