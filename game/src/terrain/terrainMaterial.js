@@ -22,6 +22,23 @@ const pavingGlsl = /* glsl */ `
   }
 `;
 
+/** Rock broken into leaning blocks: xyz = lean of the face, w = 0 in the joints. */
+const blocksGlsl = /* glsl */ `
+  vec4 blocksAt(vec3 p) {
+    vec3 corner = floor(p - 0.5), chosen = corner;
+    float nearest = 9.0, second = 9.0;
+    for (int i = 0; i < 8; i++) {
+      vec3 id = corner + vec3(i & 1, (i >> 1) & 1, i >> 2);
+      vec3 away = id + 0.25 + 0.5 * vec3(hash21(id.xy + id.z * 7.3), hash21(id.yz + id.x * 5.1), hash21(id.zx + id.y * 3.7)) - p;
+      float d = dot(away, away);
+      if (d < nearest) { second = nearest; nearest = d; chosen = id; }
+      else if (d < second) second = d;
+    }
+    vec3 lean = vec3(hash21(chosen.xz + chosen.y * 9.1), hash21(chosen.yx + chosen.z * 4.3), hash21(chosen.zy + chosen.x * 6.7)) - 0.5;
+    return vec4(lean, smoothstep(0.0, 0.09, sqrt(second) - sqrt(nearest)));
+  }
+`;
+
 export function createTerrainMaterial(textures, groundArt, size, roadColors) {
   return giveAir(new THREE.MeshLambertMaterial({ color: 0xffffff }), {
     key: 'terrain',
@@ -46,6 +63,7 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       ${rockGrainGlsl}
       ${grassGrainGlsl}
       ${pavingGlsl}
+      ${blocksGlsl}
     `,
     colorCode: /* glsl */ `
       vec2 paintUv = surfaceUv(vAirPosition.xz);
@@ -74,10 +92,24 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       float seam = valueNoise(vec2(vAirPosition.y * 0.21 + coarse * 0.7, 21.0));
       cliff = mix(cliff, cliff * vec3(0.86, 0.6, 0.5), smoothstep(0.52, 0.66, seam) * midway * 0.75);
       float gully = valueNoise(vAirPosition.xz * 0.21 + 40.0) * 0.65 + valueNoise(vAirPosition.xz * 0.6) * 0.35;
-      cliff *= mix(1.0, 0.68 + 0.5 * smoothstep(0.25, 0.6, gully), midway);
+      cliff *= mix(1.0, 0.84 + 0.24 * smoothstep(0.25, 0.6, gully), midway);
       cliff *= mix(vec3(1.0), rockGrainAt(vAirPosition / 13.0, vGroundNormal), smoothstep(620.0, 60.0, viewDistance) * 0.85);
       float steep = rockPaint.a + (coarse - 0.5) * 0.24 * midway + (medium - 0.5) * 0.2 * nearby;
-      vec3 land = mix(soil, cliff, smoothstep(0.4, mix(0.72, 0.52, midway), steep));
+      float bare = smoothstep(0.38, mix(0.62, 0.48, midway), steep);
+      vec3 lean = vec3(0.0);
+      if (bare > 0.0 && viewDistance < 1600.0) {
+        float clear = smoothstep(1600.0, 700.0, viewDistance);
+        vec3 bent = vAirPosition + (coarse - 0.5) * 5.0;
+        vec4 block = blocksAt(bent / vec3(13.0, 17.0, 13.0));
+        vec4 chip = blocksAt(bent / vec3(4.3, 5.2, 4.3));
+        float close = smoothstep(420.0, 120.0, viewDistance);
+        lean = (block.xyz * 1.25 + chip.xyz * 0.6 * close) * clear * bare;
+        cliff *= mix(1.0, (0.92 + block.x * 0.34) * mix(0.62, 1.0, block.w) * mix(1.0, mix(0.78, 1.0, chip.w), close), clear);
+      }
+      // Turf hangs bright over the edge and the stone right under it lies in shade.
+      soil *= 1.0 + 0.16 * smoothstep(0.12, 0.34, steep);
+      cliff *= 1.0 - 0.3 * smoothstep(0.75, 0.45, steep);
+      vec3 land = mix(soil, cliff, bare);
 
       float road = groundPaint.a * ${ROAD_RANGE.toFixed(1)} - 4.0 + (medium - 0.5) * 1.1 * midway;
       vec3 track = mix(uRoadSurface, uRoadEdge, smoothstep(-1.1, 0.1, road) * 0.6);
@@ -93,6 +125,7 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       vec2 leaning = slopePaint.rg * 2.0 - 1.0;
       vec3 paintedNormal = vec3(leaning.x, sqrt(max(0.02, 1.0 - dot(leaning, leaning))), leaning.y);
       vec3 worldNormal = normalize(mix(paintedNormal, vGroundNormal, smoothstep(150.0, 60.0, viewDistance)));
+      worldNormal = normalize(worldNormal + lean);
       worldNormal.xz += nearby * (vec2(fine, medium) - 0.5) * 0.16;
       normal = normalize((viewMatrix * vec4(worldNormal, 0.0)).xyz);
     `,

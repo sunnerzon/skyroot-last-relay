@@ -46,7 +46,9 @@ const fragmentShader = /* glsl */ `
     float c = valueNoise(p * 1.7 + vec2(uTime * -0.6, uTime * 0.7));
     vec3 normal = normalize(vec3((a - 0.5) * 0.24 + (c - 0.5) * 0.14, 1.0, (b - 0.5) * 0.24 + (a - c) * 0.1) * vec3(0.25 + 0.75 * ripple, 1.0, 0.25 + 0.75 * ripple));
 
-    float deep = 1.0 - exp(-max(depth, 0.0) * 0.17);
+    float deep = 1.0 - exp(-max(depth, 0.0) * 0.13);
+    float shoal = depth + (valueNoise(p * 0.03) - 0.5) * 3.0 + (a - 0.5) * 0.8;
+    deep = clamp(deep + 0.1 * (smoothstep(3.4, 3.9, shoal) + smoothstep(7.2, 7.8, shoal)) - 0.1, 0.0, 1.0);
     vec3 body = mix(uShallow, uDeep, deep) * uDaylight;
     body *= 0.94 + 0.12 * valueNoise(p * 0.012 + uTime * 0.01);
 

@@ -60,8 +60,8 @@ const fragmentShader = /* glsl */ `
     vec2 sunward = normalize(vec2(across, 0.75));
     float relief = shape - cauliflower(p + sunward * 0.16, period);
     float lit = clamp(0.5 + relief * 1.9 + height * 0.4 - (1.0 - smoothstep(0.0, 0.4, height)) * 0.25, 0.0, 1.0);
-    vec3 shade = mix(uHorizon, uZenith, 0.42);
-    vec3 bright = mix(uHorizon, uGlow, 0.45) * 1.16 + 0.05 * uDaylight;
+    vec3 shade = mix(uHorizon, uZenith, 0.36);
+    vec3 bright = mix(uHorizon, uGlow, 0.45) * 1.2 + 0.09 * uDaylight;
     float rim = (1.0 - smoothstep(0.0, 0.2, density)) * pow(max(dot(dir, uSunDirection), 0.0), 4.0);
     return vec4(mix(shade, bright, smoothstep(0.05, 0.95, lit)) + uGlow * rim * 0.4, body);
   }
@@ -94,7 +94,7 @@ const fragmentShader = /* glsl */ `
       color = mix(color, near.rgb, near.a * 0.95 * smoothstep(0.02, 0.12, dir.y));
     }
 
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(color + sunShafts(dir, 400.0), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
