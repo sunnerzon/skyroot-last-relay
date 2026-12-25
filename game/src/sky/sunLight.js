@@ -1,5 +1,6 @@
 // Sun, moon and sky light, with a shadow window that travels with the player.
 import * as THREE from 'three';
+import { airUniforms } from './atmosphere.js';
 
 const SHADOW_REACH = 95;
 const LIGHT_DISTANCE = 420;
@@ -18,6 +19,7 @@ export function createSunLight(scene, dayCycle, shadowSize) {
   const right = new THREE.Vector3(), up = new THREE.Vector3(), centre = new THREE.Vector3();
 
   function update(focus) {
+    airUniforms.uFocus.value.copy(focus);
     const { light, lightDirection } = dayCycle;
     sun.color.copy(light.sun);
     sun.intensity = light.sunPower;

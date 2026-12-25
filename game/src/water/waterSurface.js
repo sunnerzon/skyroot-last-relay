@@ -38,22 +38,24 @@ const fragmentShader = /* glsl */ `
     vec3 toEye = cameraPosition - vWorld;
     float far = length(toEye);
     vec3 eye = toEye / far;
-    float ripple = smoothstep(1400.0, 40.0, far);
+    float ripple = smoothstep(420.0, 20.0, far);
 
     vec2 p = vWorld.xz;
     float a = valueNoise(p * 0.22 + vec2(uTime * 0.32, uTime * 0.18));
     float b = valueNoise(p * 0.61 - vec2(uTime * 0.41, uTime * -0.27));
     float c = valueNoise(p * 1.7 + vec2(uTime * -0.6, uTime * 0.7));
-    vec3 normal = normalize(vec3((a - 0.5) * 0.24 + (c - 0.5) * 0.14, 1.0, (b - 0.5) * 0.24 + (a - c) * 0.1) * vec3(0.25 + 0.75 * ripple, 1.0, 0.25 + 0.75 * ripple));
+    vec3 normal = normalize(vec3((a - 0.5) * 0.24 + (c - 0.5) * 0.14, 1.0, (b - 0.5) * 0.24 + (a - c) * 0.1) * vec3(0.12 + 0.88 * ripple, 1.0, 0.12 + 0.88 * ripple));
 
-    float deep = 1.0 - exp(-max(depth, 0.0) * 0.17);
+    float deep = 1.0 - exp(-max(depth, 0.0) * 0.13);
+    float shoal = depth + (valueNoise(p * 0.03) - 0.5) * 3.0 + (a - 0.5) * 0.8;
+    deep = clamp(deep + 0.17 * (smoothstep(3.2, 3.8, shoal) + smoothstep(7.0, 7.8, shoal)) - 0.17, 0.0, 1.0);
     vec3 body = mix(uShallow, uDeep, deep) * uDaylight;
     body *= 0.94 + 0.12 * valueNoise(p * 0.012 + uTime * 0.01);
 
     float fresnel = 0.03 + 0.72 * pow(1.0 - max(dot(eye, normal), 0.0), 4.0);
     vec3 bounce = reflect(-eye, normal);
     bounce.y = abs(bounce.y);
-    vec3 color = mix(body, skyGradient(bounce), fresnel);
+    vec3 color = mix(body, mix(skyGradient(bounce), uZenith * vec3(1.0, 1.3, 1.3), 0.5), fresnel);
 
     float glint = pow(max(dot(bounce, uSunDirection), 0.0), 220.0);
     color += uGlow * uDaylight * glint * 5.0;

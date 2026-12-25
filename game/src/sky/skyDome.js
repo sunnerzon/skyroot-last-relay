@@ -51,7 +51,7 @@ const fragmentShader = /* glsl */ `
     if (height > room + 0.3 || height < -0.2) return vec4(0.0);
     vec2 p = vec2(turn * period, dir.y * period / 6.28318 * 1.25 + seed);
     float shape = cauliflower(p, period);
-    float density = room - height * 0.95 - 0.52 + shape * 0.62;
+    float density = room - height * 0.95 - 0.58 + shape * 0.62;
     density -= smoothstep(0.1, -0.12, height + (shape - 0.5) * 0.1) * 0.8;
     float body = smoothstep(0.0, 0.055, density);
     if (body < 0.004) return vec4(0.0);
@@ -59,9 +59,9 @@ const fragmentShader = /* glsl */ `
     float across = sin((sunTurn - turn) * 6.28318);
     vec2 sunward = normalize(vec2(across, 0.75));
     float relief = shape - cauliflower(p + sunward * 0.16, period);
-    float lit = clamp(0.5 + relief * 1.9 + height * 0.4 - (1.0 - smoothstep(0.0, 0.4, height)) * 0.25, 0.0, 1.0);
-    vec3 shade = mix(uHorizon, uZenith, 0.42);
-    vec3 bright = mix(uHorizon, uGlow, 0.45) * 1.16 + 0.05 * uDaylight;
+    float lit = clamp(0.54 - 0.2 * dot(dir, uSunDirection) + relief * 1.9 + height * 0.4 - (1.0 - smoothstep(0.0, 0.4, height)) * 0.25, 0.0, 1.0);
+    vec3 shade = mix(uHorizon, uZenith, 0.34) * vec3(0.98, 1.08, 1.14);
+    vec3 bright = mix(uHorizon, uGlow, 0.45) * 1.2 + 0.09 * uDaylight;
     float rim = (1.0 - smoothstep(0.0, 0.2, density)) * pow(max(dot(dir, uSunDirection), 0.0), 4.0);
     return vec4(mix(shade, bright, smoothstep(0.05, 0.95, lit)) + uGlow * rim * 0.4, body);
   }
@@ -86,15 +86,15 @@ const fragmentShader = /* glsl */ `
     if (dir.y > 0.0) {
       vec2 high = dir.xz / (dir.y + 0.22) + uTime * vec2(0.0016, 0.0006);
       float wisp = valueNoise(high * vec2(1.3, 5.2) + valueNoise(high * 1.7) * 2.4) * 0.6 + valueNoise(high * vec2(3.1, 14.0)) * 0.4;
-      float veil = smoothstep(0.52, 0.86, wisp) * smoothstep(0.1, 0.4, dir.y) * 0.28;
-      color = mix(color, mix(uHorizon, uGlow, 0.35) * 1.05, veil);
+      float veil = smoothstep(0.52, 0.86, wisp) * smoothstep(0.1, 0.4, dir.y) * 0.3;
+      color = mix(color, mix(uHorizon, uGlow, 0.35) * 1.12 + 0.05, veil);
       vec4 far = cumulus(dir, 64.0, 0.015, 0.2, 2.0, 0.00012);
       color = mix(color, mix(far.rgb, uHorizon, 0.3), far.a * 0.85 * smoothstep(0.0, 0.05, dir.y));
       vec4 near = cumulus(dir, 26.0, 0.07, 0.56, 9.0, 0.00025);
       color = mix(color, near.rgb, near.a * 0.95 * smoothstep(0.02, 0.12, dir.y));
     }
 
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(color + sunShafts(dir, 400.0), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }

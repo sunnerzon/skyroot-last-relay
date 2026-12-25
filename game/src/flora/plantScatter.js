@@ -47,7 +47,7 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
     let density = 0;
     for (let i = 0; i < weights.length; i++) density += weights[i] * (regions[i].flora[kind] || 0);
     if (rules.tree) density *= canopy.clumpAt(x, z);
-    if (rules.patch) density *= noise.noise(x / rules.patch + rules.patch, z / rules.patch) > 0.08 ? 2 : 0.12;
+    if (rules.patch) density *= noise.noise(x / rules.patch + rules.patch, z / rules.patch) > 0.08 ? 2.2 : 0.07;
     if (random() * peak[kind] * 2 > density) return null;
     const ground = heightField.surfaceHeight(x, z), above = ground - heightField.waterLevel(x, z);
     if (above < rules.shore || above > (rules.highest ?? Infinity)) return null;

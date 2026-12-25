@@ -14,7 +14,7 @@ export function createSurfaceMap({ regions, highland, regionField, canopy, noise
   const rock = new Uint8Array(stride * stride * 4); // rgb colour, a = steepness
   const slope = new Uint8Array(stride * stride * 4); // rg = normal x/z, b = snow, a = forest
   const palettes = regions.map(({ ground: g }) => ({
-    low: hexToBytes(g.low), high: hexToBytes(g.high), rock: hexToBytes(g.rock),
+    low: hexToBytes(g.low), high: hexToBytes(g.high), accent: hexToBytes(g.accent), rock: hexToBytes(g.rock),
     sand: hexToBytes(g.sand), forest: hexToBytes(g.forest), snowLine: g.snowLine ?? 900,
   }));
   const weights = new Float32Array(regions.length);
@@ -38,6 +38,7 @@ export function createSurfaceMap({ regions, highland, regionField, canopy, noise
       regionField.weightsAt(x, z, weights);
       const patch = noise.fbm(x / 95, z / 95, 3), grain = noise.noise(x / 21, z / 21);
       const tone = clamp(0.5 + patch * 0.85 + grain * 0.16, 0, 1);
+      const swath = smoothstep(0.02, 0.16, noise.fbm(x / 74 + 31, z / 52 - 17, 2) + grain * 0.12) * 0.72;
       const lift = h - heightField.waterLevel(x, z);
       const beach = smoothstep(4.6, 1.7, lift + patch * 2.2 + grain * 0.6);
       const cover = canopy.coverAt(x, z) * (1 - beach) * smoothstep(0.7, 0.88, ny);
@@ -50,7 +51,7 @@ export function createSurfaceMap({ regions, highland, regionField, canopy, noise
         snowLine += w * p.snowLine;
         for (let ch = 0; ch < 3; ch++) {
           let v = lerp(p.low[ch], p.high[ch], tone);
-          v = lerp(v, p.forest[ch], cover * 0.8);
+          v = lerp(lerp(v, p.accent[ch], swath), p.forest[ch], cover * 0.8);
           c[ch] += w * lerp(v, p.sand[ch], beach);
           r[ch] += w * p.rock[ch];
         }
