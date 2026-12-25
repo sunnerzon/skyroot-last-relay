@@ -15,14 +15,14 @@ export const regions = [
     id: 'sunriseRidge', name: 'Sunrise Ridge', centre: [140, 660], radius: 640,
     terrain: { base: 34, relief: 17, hillSize: 360, ridge: 0, ridgeSize: 500, terrace: 0, stepHeight: 10, roughness: 0.6, cliff: 0.5 },
     ground: { low: '#cf9a3e', high: '#f2c25c', rock: '#c9a27c', sand: '#ecd3a0', forest: '#a8713a', snowLine: null },
-    flora: { windPine: 3, copperShrub: 16, goldGrass: 150, boulder: 2.4, grass: 1 },
+    flora: { windPine: 3, copperShrub: 22, goldGrass: 130, meadowFlower: 90, boulder: 2.4, grass: 1 },
     foliage: ['#fff1dc', '#ffe2c4', '#f3d6b8'],
   },
   {
     id: 'glasswaterBasin', name: 'Glasswater Basin', centre: [-640, 200], radius: 540,
     terrain: { base: 9, relief: 9, hillSize: 260, ridge: 0, ridgeSize: 400, terrace: 0.25, stepHeight: 7, roughness: 0.5, cliff: 0.1 },
     ground: { low: '#5f9a78', high: '#a9b566', rock: '#d9bc96', sand: '#efdcb4', forest: '#3f8070', snowLine: null },
-    flora: { windPine: 5, reed: 46, goldGrass: 46, copperShrub: 3, boulder: 3, grass: 1 },
+    flora: { windPine: 7, reed: 46, goldGrass: 40, meadowFlower: 80, copperShrub: 4, boulder: 3, grass: 1 },
     foliage: ['#e6f6ea', '#d2efe6', '#f4f8dc'],
   },
   {
@@ -43,7 +43,7 @@ export const regions = [
     id: 'heartRing', name: 'Heart Ring', centre: [70, 40], radius: 330,
     terrain: { base: 15, relief: 6, hillSize: 240, ridge: 0, ridgeSize: 400, terrace: 0, stepHeight: 10, roughness: 0.4, cliff: 0.3 },
     ground: { low: '#8fa650', high: '#dcbf5c', rock: '#d9bc96', sand: '#e9d4a8', forest: '#6f8a4c', snowLine: null },
-    flora: { windPine: 2, copperShrub: 12, goldGrass: 85, boulder: 2, column: 0.5, grass: 1 },
+    flora: { windPine: 5, copperShrub: 24, goldGrass: 85, meadowFlower: 110, boulder: 3, column: 0.5, grass: 1 },
     foliage: ['#ffeed4', '#f8f4d6', '#ffe0c0'],
   },
 ];

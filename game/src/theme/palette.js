@@ -8,9 +8,9 @@ export const dayKeys = [
   { hour: 6.2, zenith: '#4a63ae', horizon: '#f6b7a0', glow: '#ff9a72', sun: '#ffb88a', sunPower: 2.2, sky: '#a9b0e0', earth: '#7d665e', ambient: 1.3, haze: 1.3, stars: 0.1 },
   { hour: 8.5, zenith: '#3f78c4', horizon: '#d9dcec', glow: '#ffe0b8', sun: '#ffe2b4', sunPower: 3.1, sky: '#b4cdf2', earth: '#948a6c', ambient: 1.3, haze: 1, stars: 0 },
   { hour: 13, zenith: '#3a78c8', horizon: '#cfe0f0', glow: '#fff0d4', sun: '#fff0d6', sunPower: 3.5, sky: '#b8d4f8', earth: '#9a9070', ambient: 1.35, haze: 0.9, stars: 0 },
-  { hour: 16, zenith: '#4a72bc', horizon: '#e6cfd6', glow: '#ffd6a0', sun: '#ffdca6', sunPower: 3.7, sky: '#bcc6f0', earth: '#a58c70', ambient: 1.4, haze: 1, stars: 0 },
-  { hour: 17.2, zenith: '#4a5fae', horizon: '#f2b5a8', glow: '#ffb070', sun: '#ffcf96', sunPower: 3.8, sky: '#b4b6ec', earth: '#a5806a', ambient: 1.45, haze: 1.1, stars: 0.02 },
-  { hour: 18.4, zenith: '#43509c', horizon: '#f59c86', glow: '#ff8450', sun: '#ff9f66', sunPower: 2.5, sky: '#9c94d2', earth: '#785a5c', ambient: 1.2, haze: 1.25, stars: 0.12 },
+  { hour: 16, zenith: '#3f74c0', horizon: '#e4d6d8', glow: '#ffe0b4', sun: '#ffe6bc', sunPower: 3.8, sky: '#c4d2ee', earth: '#a8926e', ambient: 1.4, haze: 1, stars: 0 },
+  { hour: 17.2, zenith: '#4168b4', horizon: '#f0c8b8', glow: '#ffc890', sun: '#ffdeb0', sunPower: 4, sky: '#bfc9ea', earth: '#a88a6a', ambient: 1.45, haze: 1.1, stars: 0.02 },
+  { hour: 18.4, zenith: '#4158a4', horizon: '#f5a68c', glow: '#ff8450', sun: '#ff9f66', sunPower: 2.5, sky: '#9c94d2', earth: '#785a5c', ambient: 1.2, haze: 1.25, stars: 0.12 },
   { hour: 20, zenith: '#202f70', horizon: '#8a6ba2', glow: '#c0749a', sun: '#aebcf8', sunPower: 0.9, sky: '#7084cc', earth: '#3c3f62', ambient: 1.3, haze: 1, stars: 0.7 },
   { hour: 24, zenith: '#101d46', horizon: '#3a4f86', glow: '#5a6ba8', sun: '#9fbcff', sunPower: 0.95, sky: '#6280c8', earth: '#2f3a5c', ambient: 1.35, haze: 0.8, stars: 1 },
 ];
@@ -20,8 +20,8 @@ export const waterColors = { shallow: '#4fb3ac', deep: '#1f5f7c', foam: '#fbf3e6
 export const roadColors = { surface: '#e8d6b4', edge: '#a88a66', bridge: '#dcc3a0', bridgeRail: '#cbab84' };
 
 export const travellerColors = {
-  helmet: '#f1e6d2', visor: '#16333f', signal: '#49e4d6', cape: '#b96649', capeDark: '#8a4632', capeMark: '#f1dcb8',
-  coat: '#e2cfae', trousers: '#6b5648', boots: '#4d3527', leather: '#7a4f36', pack: '#a5764f', bedroll: '#4e8a8c',
+  helmet: '#f1e6d2', visor: '#16333f', signal: '#49e4d6', cape: '#cc5430', capeDark: '#a23f26', capeMark: '#f1dcb8',
+  coat: '#e2cfae', trousers: '#96795e', boots: '#85532f', leather: '#8a5a3a', bedroll: '#4e8a8c',
   glider: '#f3e4c4', gliderTrim: '#b96649',
 };
 

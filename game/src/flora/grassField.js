@@ -39,7 +39,7 @@ export function createGrassField({ seed, regions, regionField, heightField, surf
       float pushed = 1.0 - smoothstep(0.3, 1.5, length(rootAt - uGrassFocus));
       transformed.y *= 1.0 - pushed * 0.75;`,
     fragmentHead: 'varying float vBlade;',
-    colorCode: 'diffuseColor.rgb *= 0.9 + vBlade * 0.75;',
+    colorCode: 'diffuseColor.rgb *= 0.92 + vBlade * 1.15;',
     normalCode: 'normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);',
   });
 

@@ -19,7 +19,7 @@ function standingBlocks() {
 function ringStones(stone, glow, colors) {
   for (const { from, to, index } of standingBlocks()) {
     const swell = [0, 0.7, -0.5, 0.35][index % 4];
-    const shade = ['#dcc09a', '#d2b38e', '#e4cba6'][index % 3];
+    const shade = ['#f0dfbf', '#e6d2ae', '#f6e8cc'][index % 3];
     arcBlock(stone, { centre: CENTRE, inner: INNER - swell * 0.5, outer: OUTER + swell, depth: DEPTH + swell, from, to, bevel: 1.7 }, shade);
     if (index % 3 === 1) {
       const a = from + (to - from) * 0.12, c = from + (to - from) * 0.3;
@@ -41,7 +41,7 @@ function floatingStones(addMoving, colors) {
   chunks.forEach(([x, y, size, roll, yaw], i) => addMoving({
     at: [x, y, (i % 2) * 3 - 1.5], turn: [0.2, yaw, roll], bob: [0.8, 0.35 + i * 0.07, i * 1.7],
     build(stone, glow) {
-      stone.box(size, size, size, ['#dcc09a', '#cfae88'][i % 2], { jitter: size * 0.04 });
+      stone.box(size, size, size, ['#f0dfbf', '#e2cca6'][i % 2], { jitter: size * 0.04 });
       if (i > 0) return;
       for (const side of [-1, 1]) {
         stone.box(size * 1.06, size * 0.16, size * 1.06, colors.trim, { at: [0, side * size * 0.36, 0] });
@@ -54,15 +54,15 @@ function floatingStones(addMoving, colors) {
 
 function platform(stone, glow, solids, colors) {
   TIERS.forEach(({ radius, top }, i) => {
-    tier(stone, { bottom: i ? TIERS[i - 1].top - 1 : -4, top, radius, sides: 24, turn: TAU / 48, chamfer: 0.7, flare: i ? 0 : 1.5 }, ['#cdb08a', '#dcc29c', '#e6d0ac'][i]);
+    tier(stone, { bottom: i ? TIERS[i - 1].top - 1 : -4, top, radius, sides: 24, turn: TAU / 48, chamfer: 0.7, flare: i ? 0 : 1.5 }, ['#dcc6a0', '#e8d5b0', '#f2e2c0'][i]);
     solids.push({ shape: 'cylinder', x: 0, z: 0, radius: radius - 0.3, bottom: -4, top });
   });
   glow.ring(22, 0.22, 48, colors.glow, { at: [0, PLATFORM + 0.02, 0], turn: [Math.PI / 2, 0, 0], stretch: [1, 1, 0.4] });
   for (const side of [1, -1]) {
-    stairs(stone, solids, { width: 15, start: side * 60, end: side * 29.5, bottom: 0, top: PLATFORM, step: 0.5 }, '#ecd9b8');
+    stairs(stone, solids, { width: 15, start: side * 60, end: side * 29.5, bottom: 0, top: PLATFORM, step: 0.5 }, '#f6e8cc');
     for (const x of [-9.4, 9.4]) {
       [[54, 5], [45, 9], [36, 13.5]].forEach(([z, height]) => {
-        stone.box(3.4, height + 3, 8.8, '#d5b993', { at: [x, height / 2 - 0.9, side * z] });
+        stone.box(3.4, height + 3, 8.8, '#e6d0aa', { at: [x, height / 2 - 0.9, side * z] });
         stone.box(3.9, 0.7, 9.2, colors.trim, { at: [x, height + 0.7, side * z] });
         glow.box(0.9, 1.6, 0.9, colors.glow, { at: [x, height + 1.9, side * (z + 2.6)] });
         solids.push({ shape: 'box', x, z: side * z, halfX: 1.9, halfZ: 4.5, yaw: 0, bottom: -2, top: height + 1.05, rise: 0 });
@@ -76,10 +76,10 @@ function colonnade(stone, solids, colors) {
   for (let i = 0; i < 14; i++) {
     const a = (i + 0.5) * (TAU / 14), broken = i % 3 === 1;
     if (Math.abs(Math.sin(a)) < 0.3) continue;
-    pillar(stone, solids, { x: Math.sin(a) * 55, z: Math.cos(a) * 55, height: broken ? 4 + (i % 4) : 11.5, radius: 1.5, broken }, '#d8bd97', colors.trim);
+    pillar(stone, solids, { x: Math.sin(a) * 55, z: Math.cos(a) * 55, height: broken ? 4 + (i % 4) : 11.5, radius: 1.5, broken }, '#e8d3ae', colors.trim);
   }
   for (const [x, z, size, turn] of [[-62, 24, 5, 0.5], [59, -28, 6, 1.2], [66, 16, 3.4, 0.3], [-52, -40, 4, 0.9]]) {
-    stone.box(size * 1.5, size, size, '#d2b38e', { at: [x, size * 0.28, z], turn: [0.22, turn, 0.16], jitter: 0.2 });
+    stone.box(size * 1.5, size, size, '#e0c8a0', { at: [x, size * 0.28, z], turn: [0.22, turn, 0.16], jitter: 0.2 });
     solids.push({ shape: 'cylinder', x, z, radius: size * 0.75, bottom: -2, top: size * 0.75 });
   }
 }
@@ -105,18 +105,19 @@ function bipyramid(b, radius, up, down, color, options) {
   loft(b, [tip(-down), rim, tip(up)], color, options);
 }
 
-function seed(addMoving, addBeam, colors) {
+function seed(addMoving, addBeam, addHalo, colors) {
+  addHalo({ at: [0, SEED_HEIGHT, 0], radius: 36 }, AMBER);
   addMoving({
     at: [0, SEED_HEIGHT, 0], spin: [0, 0.22, 0], bob: [1.3, 0.5, 0],
     build(_, glow) {
-      bipyramid(glow, 7.2, 14, 14, AMBER, { leaf: 1, foot: '#ff9a3c' });
+      bipyramid(glow, 9.5, 20, 20, AMBER, { leaf: 1, foot: '#ff9a3c' });
     },
   });
   addMoving({
     at: [0, SEED_HEIGHT, 0], spin: [0, -0.35, 0], bob: [0.9, 0.42, 1],
     build(_, glow) {
       for (let i = 0; i < 9; i++) {
-        const a = i * 0.7 * TAU, r = 11.5 + (i % 3) * 2, size = 0.7 + (i % 4) * 0.35;
+        const a = i * 0.7 * TAU, r = 15 + (i % 3) * 2.5, size = 0.7 + (i % 4) * 0.35;
         glow.tube(0, size, size * 2, 4, i % 3 ? AMBER : colors.glow, { at: [Math.sin(a) * r, ((i * 5) % 17) - 8, Math.cos(a) * r], leaf: 1 });
         glow.tube(size, 0, size * 2, 4, i % 3 ? AMBER : colors.glow, { at: [Math.sin(a) * r, ((i * 5) % 17) - 8 - size * 2, Math.cos(a) * r], leaf: 1 });
       }
@@ -125,13 +126,13 @@ function seed(addMoving, addBeam, colors) {
   addBeam({ at: [0, PLATFORM, 0], radius: 2.6, height: 230 }, colors.glow);
 }
 
-export function buildHeartRing({ stone, glow, colors, solids, anchors, addMoving, addBeam }) {
+export function buildHeartRing({ stone, glow, colors, solids, anchors, addMoving, addBeam, addHalo }) {
   ringStones(stone, glow, colors);
   platform(stone, glow, solids, colors);
   colonnade(stone, solids, colors);
   ringSolids(solids);
   floatingStones(addMoving, colors);
-  seed(addMoving, addBeam, colors);
+  seed(addMoving, addBeam, addHalo, colors);
   socketPedestal(stone, glow, solids, { y: PLATFORM, z: 17 }, colors);
   anchors.socket = [0, PLATFORM, 20];
   anchors.lamp = [0, 138, 0];

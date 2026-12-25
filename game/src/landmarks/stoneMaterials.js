@@ -34,7 +34,7 @@ export function createGlowMaterial(power, brightness) {
     fragmentHead: 'uniform float uPower;\nuniform float uBrightness;\nvarying float vEmber;\nvarying float vFacet;',
     colorCode: /* glsl */ `
       diffuseColor.rgb *= vFacet;
-      vec3 asleep = diffuseColor.rgb * mix(0.2, 0.62, vEmber);
+      vec3 asleep = diffuseColor.rgb * mix(0.2, 1.0, vEmber);
       float pulse = 0.94 + 0.06 * sin(uTime * 2.1 + vAirPosition.y * 0.25);
       diffuseColor.rgb = mix(asleep, diffuseColor.rgb * uBrightness * pulse, uPower);`,
   });
@@ -68,6 +68,32 @@ export function createCascadeMaterial() {
         gl_FragColor = vec4(applyAir(color, vWorld), edge * (0.72 + 0.28 * foam));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+      }`,
+  });
+}
+
+/** A soft ball of light around a lamp: faint asleep, twice as strong awake. */
+export function createHaloMaterial(color, power) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(color) }, uPower: power },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      varying vec3 vFacing;
+      varying vec3 vToEye;
+      void main() {
+        vec4 seen = modelViewMatrix * vec4(position, 1.0);
+        vFacing = normalMatrix * normal;
+        vToEye = -seen.xyz;
+        gl_Position = projectionMatrix * seen;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uPower;
+      varying vec3 vFacing;
+      varying vec3 vToEye;
+      void main() {
+        float core = max(0.0, dot(normalize(vFacing), normalize(vToEye)));
+        gl_FragColor = vec4(uColor, pow(core, 4.0) * (0.3 + 0.4 * uPower));
       }`,
   });
 }

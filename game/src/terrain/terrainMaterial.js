@@ -8,7 +8,7 @@ import { ROAD_RANGE, surfaceLookupGlsl, surfaceUniforms } from './surfaceMap.js'
 /** Irregular flagstones: x = 0 in the joints and 1 on a stone, y = shade of the stone. */
 const pavingGlsl = /* glsl */ `
   vec3 pavingAt(vec2 p) {
-    p *= vec2(1.35, 1.5);
+    p *= vec2(2.0, 2.2);
     vec2 cell = floor(p), inside = p - cell;
     float nearest = 9.0, second = 9.0, shade = 0.0;
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {

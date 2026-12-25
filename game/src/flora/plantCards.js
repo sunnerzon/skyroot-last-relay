@@ -12,9 +12,10 @@ const cells = {
 
 /**
  * One plant of the given height. `turns` lists the yaw of each card.
+ * `lift` brightens the painting to match the detailed model it stands in for.
  * Both faces carry an upward-leaning normal, so cards light like soft crowns.
  */
-export function createCardGeometry(name, height, turns, { tilt = 0, footShade = 0.62 } = {}) {
+export function createCardGeometry(name, height, turns, { tilt = 0, footShade = 0.62, lift = 1 } = {}) {
   const cell = cells[name], scale = height / (cell.bottom - cell.top);
   const x0 = (cell.left - cell.root) * scale, x1 = (cell.right - cell.root) * scale;
   const u0 = cell.left / SHEET, u1 = cell.right / SHEET, v0 = 1 - cell.bottom / SHEET, v1 = 1 - cell.top / SHEET;
@@ -29,7 +30,7 @@ export function createCardGeometry(name, height, turns, { tilt = 0, footShade = 
         const nx = (sin * 0.5 * face) + (x / height) * cos * 0.5, nz = (cos * 0.5 * face) - (x / height) * sin * 0.5;
         const inverse = 1 / Math.hypot(nx, 0.85, nz);
         normals.push(nx * inverse, 0.85 * inverse, nz * inverse);
-        const shade = y > 0 ? 1 : footShade;
+        const shade = lift * (y > 0 ? 1 : footShade);
         colors.push(shade, shade, shade);
         leaves.push(1);
         uvs.push(u, v);

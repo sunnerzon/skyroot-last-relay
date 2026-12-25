@@ -1,4 +1,4 @@
-// The traveller: cream helmet with cyan ear lamps, copper cape, pack and
+// The traveller: cream helmet with cyan ear lamps, copper cape and a
 // bedroll. Jointed low-poly parts, 1.8 m tall, facing -z.
 import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
@@ -9,23 +9,38 @@ export const SCARF_LINKS = 6;
 /** Open cone of cloth centred on the back (+z); `half` is half its angle. */
 const sheet = (top, bottom, height, half) => new THREE.CylinderGeometry(top, bottom, height, 14, 1, true, -half, half * 2);
 
-function wearPack(b, colors) {
-  b.box(0.36, 0.42, 0.2, colors.pack, { at: [0, 0.23, 0.29], foot: colors.leather });
-  b.box(0.38, 0.13, 0.22, colors.leather, { at: [0, 0.4, 0.29] });
-  for (const side of [-1, 1]) {
-    b.box(0.09, 0.2, 0.15, colors.leather, { at: [side * 0.22, 0.14, 0.29] });
-    b.box(0.035, 0.44, 0.02, colors.capeMark, { at: [side * 0.11, 0.24, 0.398] });
-    b.box(0.05, 0.42, 0.03, colors.leather, { at: [side * 0.14, 0.25, -0.185] });
+/** Bedroll and satchels, slung low so that the cape hangs free above them. */
+function wearBelt(b, colors) {
+  b.tube(0.09, 0.09, 0.5, 10, colors.bedroll, { at: [0, -0.11, 0.3], turn: [0, 0, Math.PI / 2] });
+  for (const x of [-0.15, 0.15]) b.tube(0.098, 0.098, 0.04, 10, colors.leather, { at: [x, -0.11, 0.3], turn: [0, 0, Math.PI / 2] });
+  for (const x of [-0.252, 0.252]) b.tube(0.055, 0.055, 0.01, 8, colors.capeMark, { at: [x, -0.11, 0.3], turn: [0, 0, Math.PI / 2] });
+  for (const side of [-1, 1]) b.box(0.05, 0.42, 0.03, colors.leather, { at: [side * 0.14, 0.25, -0.185] });
+}
+
+const CAPE = { collar: 0.17, hem: 0.41, up: 0.06, down: -0.45, half: 1.3 };
+
+/** Short cape, open at the front, with a pale band of diamonds above its hem. */
+function wearCape(b, colors) {
+  const { collar, hem, up, down, half } = CAPE, placed = { at: [0, 0, 0.015], stretch: [1.12, 1, 0.94] };
+  b.add(sheet(collar, hem, up - down, half), colors.cape, { ...placed, at: [0, (up + down) / 2, 0.015], foot: colors.capeDark });
+  const on = (angle, y) => {
+    const r = collar + (hem - collar) * ((up - y) / (up - down)) + 0.008;
+    return [Math.sin(angle) * r * 1.12, y, Math.cos(angle) * r * 0.94 + 0.015];
+  };
+  const marks = [], count = 9, step = (half * 2) / count;
+  for (let i = 0; i < count; i++) {
+    const a = -half + (i + 0.5) * step, wide = step * 0.36;
+    marks.push(on(a, -0.27), on(a - wide, -0.335), on(a + wide, -0.335), on(a - wide, -0.335), on(a, -0.4), on(a + wide, -0.335));
+    for (const y of [-0.425, -0.235]) marks.push(on(a - step / 2, y), on(a - step / 2, y - 0.016), on(a + step / 2, y), on(a + step / 2, y), on(a - step / 2, y - 0.016), on(a + step / 2, y - 0.016));
   }
-  b.tube(0.095, 0.095, 0.52, 9, colors.bedroll, { at: [0, 0.545, 0.29], turn: [0, 0, Math.PI / 2] });
-  for (const x of [-0.15, 0.15]) b.tube(0.103, 0.103, 0.04, 9, colors.leather, { at: [x, 0.545, 0.29], turn: [0, 0, Math.PI / 2] });
-  for (const x of [-0.262, 0.262]) b.tube(0.055, 0.055, 0.01, 8, colors.capeMark, { at: [x, 0.545, 0.29], turn: [0, 0, Math.PI / 2] });
+  b.faces(marks, colors.capeMark, {});
+  b.ring(0.125, 0.05, 12, colors.cape, { at: [0, 0.075, 0], turn: [Math.PI / 2 - 0.1, 0, 0] });
 }
 
 function wearHelmet(b, colors) {
   b.tube(0.1, 0.12, 0.1, 8, colors.leather, { at: [0, 0.02, 0] });
-  b.blob(0.2, 2, colors.helmet, { at: [0, 0.19, 0], stretch: [0.93, 1.02, 1.04] });
-  b.blob(0.17, 2, colors.visor, { at: [0, 0.175, -0.062], stretch: [0.92, 0.72, 0.95] });
+  b.blob(0.2, 3, colors.helmet, { at: [0, 0.19, 0], stretch: [0.93, 1.02, 1.04] });
+  b.blob(0.17, 3, colors.visor, { at: [0, 0.175, -0.062], stretch: [0.92, 0.72, 0.95] });
   b.box(0.05, 0.05, 0.36, colors.cape, { at: [0, 0.375, 0.02] });
   for (const side of [-1, 1]) b.tube(0.075, 0.085, 0.045, 10, colors.capeMark, { at: [side * 0.172, 0.19, 0.01], turn: [0, 0, side * -Math.PI / 2] });
   b.tube(0.008, 0.01, 0.17, 4, colors.leather, { at: [0.12, 0.38, 0.05] });
@@ -57,11 +72,11 @@ export function createTravellerModel(colors) {
     b.tube(0.13, 0.225, 0.14, 8, colors.coat, { at: [0, 0.41, 0], stretch: [1.2, 1, 0.8] });
     b.tube(0.246, 0.246, 0.07, 8, colors.leather, { at: [0, 0.03, 0], stretch: [1.12, 1, 0.8] });
     b.box(0.05, 0.46, 0.03, colors.leather, { at: [0, 0.23, -0.185], turn: [0, 0, 0.62] });
-    wearPack(b, colors);
+    wearBelt(b, colors);
   });
   const signal = giveAir(new THREE.MeshBasicMaterial({ color: colors.signal }), { key: 'plainGlow' });
   part(chest, 0, 0, 0, (b) => {
-    b.box(0.13, 0.17, 0.02, colors.signal, { at: [0, 0.21, 0.405] });
+    b.box(0.085, 0.085, 0.02, colors.signal, { at: [0, 0.3, 0.262], turn: [-0.42, 0, Math.PI / 4] });
     b.box(0.04, 0.05, 0.02, colors.signal, { at: [-0.1, 0.35, -0.2] });
   }, signal);
   const tail = part(hips, 0, 0.06, 0, (b) => {
@@ -72,12 +87,7 @@ export function createTravellerModel(colors) {
     for (const side of [-1, 1]) b.ring(0.062, 0.016, 12, colors.signal, { at: [side * 0.186, 0, 0.01], turn: [0, Math.PI / 2, 0] });
     b.blob(0.022, 0, colors.signal, { at: [0.12, 0.27, 0.05] });
   }, signal);
-  // Short cape: over the shoulders, open at the front, hung clear of the pack.
-  part(chest, 0, 0.41, 0, (b) => {
-    b.add(sheet(0.15, 0.36, 0.3, 1.62), colors.cape, { at: [0, -0.07, 0.015], stretch: [1.12, 1, 0.94], foot: colors.capeDark });
-    b.add(sheet(0.345, 0.367, 0.035, 1.6), colors.capeMark, { at: [0, -0.19, 0.015], stretch: [1.12, 1, 0.94] });
-    b.ring(0.125, 0.05, 10, colors.cape, { at: [0, 0.075, 0], turn: [Math.PI / 2 - 0.1, 0, 0] });
-  });
+  part(chest, 0, 0.41, 0, (b) => wearCape(b, colors));
 
   const limb = (parent, side, spec) => {
     const upper = part(parent, side * spec.out, spec.up, 0, (b) => b.tube(spec.r, spec.r * 0.82, spec.length, 7, spec.color, { at: [0, -spec.length / 2, 0] }));

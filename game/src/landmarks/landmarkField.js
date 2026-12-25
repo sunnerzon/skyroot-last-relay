@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { landmarkModels } from './landmarkModels.js';
-import { createBeamMaterial, createCascadeMaterial, createGlowMaterial, createStoneMaterial } from './stoneMaterials.js';
+import { createBeamMaterial, createCascadeMaterial, createGlowMaterial, createHaloMaterial, createStoneMaterial } from './stoneMaterials.js';
 
-/** Landmarks that wait for the player start dark; everything else is lit. */
+/** Landmarks that wait for the player start dark; everything else is lit, or `follows` one of them. */
 const ASLEEP = new Set(['heartRing', 'glasswaterRelay', 'copperwindRelay', 'whisperwoodRelay']);
 const IDLE_SPIN = 0.12;
 
@@ -48,7 +48,7 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
   function raise(landmark) {
     const build = landmarkModels[landmark.model];
     if (!build) throw new Error(`Unknown landmark model: ${landmark.model}`);
-    const power = { value: ASLEEP.has(landmark.model) ? 0 : 1 };
+    const power = raised.get(landmark.follows)?.power || { value: ASLEEP.has(landmark.model) ? 0 : 1 };
     const stoneMaterial = stoneFor(landmark.colors.moss), glowMaterial = createGlowMaterial(power, brightness);
     const ground = landmark.floor ?? heightField.groundHeight(landmark.x, landmark.z);
     const place = new THREE.Group(), local = [], anchors = {}, moving = [];
@@ -83,6 +83,11 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
         const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.7, radius, height, 16, 1, true), createBeamMaterial(color, power));
         shaft.position.set(at[0], at[1] + height / 2, at[2]);
         place.add(shaft);
+      },
+      addHalo({ at, radius }, color) {
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), createHaloMaterial(color, power));
+        ball.position.fromArray(at);
+        place.add(ball);
       },
     };
     buildInto(place, (stone, glow) => build({ stone, glow, colors: landmark.colors, solids: local, anchors, ...tools }), landmark.id.length * 31);

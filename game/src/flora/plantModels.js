@@ -23,12 +23,12 @@ function needleSkirt(b, x, y, radius, height, sweep, points) {
     shell.push(top, next, point);
     belly.push(under, point, next);
   });
-  b.faces(shell, '#2f8577', { leaf: 1, foot: '#1b5b57' });
-  b.faces(belly, '#174a4a', { leaf: 1 });
+  b.faces(shell, '#46a58c', { leaf: 1, foot: '#2b776a' });
+  b.faces(belly, '#286660', { leaf: 1 });
 }
 
 function windPine(far) {
-  if (far) return createCardGeometry('windPine', 10.6, [-0.5, 0.5], { footShade: 0.8 });
+  if (far) return createCardGeometry('windPine', 10.6, [-0.5, 0.5], { footShade: 0.85, lift: 1.5 });
   const b = createMeshBuilder(13);
   for (let i = 0; i + 1 < PINE_TRUNK.length; i++) {
     const [x0, y0] = PINE_TRUNK[i], [x1, y1] = PINE_TRUNK[i + 1], thick = 0.46 - i * 0.095;
@@ -100,6 +100,17 @@ function reed() {
   return b.build();
 }
 
+/** A loose handful of meadow flowers: cream, coral and a rare cyan. */
+function meadowFlower(far) {
+  const b = createMeshBuilder(29), heads = ['#fff0d0', '#ff8a5c', '#fff0d0', '#ffc457', '#ff8a5c', '#7fe6dc'];
+  for (let i = 0; i < (far ? 5 : 9); i++) {
+    const a = b.random() * TAU, r = 0.15 + b.random() * 0.85, h = 0.45 + b.random() * 0.45, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (!far) b.tube(0.008, 0.02, h, 3, '#8fa35c', { leaf: 1, at: [x, h / 2, z] });
+    b.tube(far ? 0.13 : 0.1, 0.03, 0.09, 5, heads[i % heads.length], { leaf: 1, at: [x, h, z], turn: [0.35, a, 0] });
+  }
+  return b.build();
+}
+
 /**
  * tint: which region colour multiplies the leaves; tree: follows the canopy field;
  * patch: metres across the drifts the plant gathers in; bent: leans with the prevailing wind;
@@ -109,6 +120,7 @@ export const plantKinds = {
   windPine: { build: windPine, tint: 'foliage', tree: true, bent: true, near: 120, far: 1300, size: [0.7, 1.55], trunk: 0.45, top: 6, maxSlope: 0.85, shore: 1.8 },
   copperShrub: { build: copperShrub, tint: 'foliage', patch: 38, near: 70, far: 420, size: [0.7, 1.7], trunk: 0, maxSlope: 0.95, shore: 1.3 },
   goldGrass: { build: goldGrass, tint: 'foliage', patch: 30, flat: true, near: 45, far: 190, size: [0.65, 1.35], trunk: 0, maxSlope: 0.8, shore: 1.2 },
+  meadowFlower: { build: meadowFlower, tint: 'foliage', patch: 24, flat: true, near: 40, far: 110, size: [0.8, 1.5], trunk: 0, maxSlope: 0.7, shore: 1.2 },
   crystal: { build: crystal, tint: 'foliage', patch: 46, near: 130, far: 600, size: [0.6, 1.9], trunk: 0.7, top: 2.6, maxSlope: 0.7, shore: 1 },
   boulder: { build: boulder, tint: 'rock', near: 110, far: 520, size: [0.6, 3], trunk: 1.05, top: 1.15, maxSlope: 1.3, shore: -0.8 },
   column: { build: column, tint: 'rock', near: 220, far: 1100, size: [0.8, 2.3], trunk: 1.7, top: 6.7, maxSlope: 0.5, shore: 2 },
