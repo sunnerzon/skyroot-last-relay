@@ -31,22 +31,36 @@ export function createMapPlaces({ regions, regionField, heightField, landmarks, 
       }
     }
 
-    /** A region's name stands on its own land, clear of symbols and roads, as near as can be to its usual spot. When it is tight it may lie across a road, but never far from home. */
-    function nameRegion({ id, name }) {
-      const home = place(...regionLooks[id].name), pixels = clamp(31 * detail, 17, 40), lines = name.toUpperCase().split(' ');
-      context.font = `800 ${pixels}px ${font}`;
-      const wide = Math.max(...lines.map((line) => context.measureText(line).width)) + 10, tall = lines.length * pixels * 0.98 + 4, spots = [home];
-      for (let ring = 1; ring <= RINGS; ring++) {
-        for (let step = 0; step < BEARINGS; step++) {
-          const angle = (step / BEARINGS) * TAU, away = ring * RING_STEP * unit;
-          spots.push({ x: home.x + Math.cos(angle) * away, y: home.y + Math.sin(angle) * away });
+    /**
+     * A region's name stands on its own land, clear of symbols and roads, as near as can be to its usual spot, and
+     * shrinks a little before it gives up. From afar it may then step just off its land; close up it rather crosses a road.
+     */
+    function nameRegion({ id, name, centre }) {
+      const home = place(...regionLooks[id].name), middle = place(...centre), lines = name.toUpperCase().split(' ');
+      const near = ({ x, y }, rings) => {
+        const spots = [{ x, y }];
+        for (let index = 0; index < rings * BEARINGS; index++) {
+          const angle = (index / BEARINGS) * TAU, away = (1 + Math.floor(index / BEARINGS)) * RING_STEP * unit;
+          spots.push({ x: x + Math.cos(angle) * away, y: y + Math.sin(angle) * away });
         }
+        return spots;
+      };
+      const isHome = (x, y) => { const { x: east, z } = toWorld(x, y); return regionField.regionAt(east, z).id === id; };
+      const third = (Math.max(...lines.map((words) => words.length)) * clamp(31 * detail, 17, 40)) / 5; // most of the name lies on the land
+      const own = [...near(home, RINGS), ...near(middle, RINGS)].filter(({ x, y }) => isHome(x, y) && isHome(x - third, y) && isHome(x + third, y)), tries = [[own, 1], [own, 0.82]];
+      if (!isClose) tries.push([near(home, 4), 1]);
+      tries.push([own, 1, true], [own, 0.82, true]);
+      for (const [spots, scale, mayCross] of tries) {
+        const pixels = clamp(31 * detail, 17, 40) * scale, line = pixels * 0.98;
+        context.font = `800 ${pixels}px ${font}`;
+        const wide = Math.max(...lines.map((words) => context.measureText(words).width)) + 10, at = room.settle(spots, wide, lines.length * line + 4, mayCross);
+        if (!at) continue;
+        lines.forEach((words, index) => drawLabel(context, words, at.x, at.y + (index - (lines.length - 1) / 2) * line, context.font, NAME_FILL, NAME_INK, pixels * 0.24));
+        return;
       }
-      const isHome = ({ x, y }) => { const { x: east, z } = toWorld(x, y); return regionField.regionAt(east, z).id === id; };
-      const own = spots.filter(isHome), at = room.settle(own, wide, tall) ?? room.settle(spots.slice(0, 4 * BEARINGS), wide, tall) ?? room.settle(own, wide, tall, true) ?? room.settle(spots, wide, tall, true);
-      if (at) lines.forEach((line, index) => drawLabel(context, line, at.x, at.y + (index - (lines.length - 1) / 2) * pixels * 0.98, context.font, NAME_FILL, NAME_INK, pixels * 0.24));
     }
 
+    const aim = scene && questLayer.goal();
     if (scene) questLayer.drawWay(context, place, scene.player, 5 * unit);
     questLayer.drawFinds(context, place, size('find'), isClose);
     for (const mark of landmarks) {
@@ -61,7 +75,7 @@ export function createMapPlaces({ regions, regionField, heightField, landmarks, 
     for (const { name, x: east, z } of questLayer.cores()) {
       const { x, y } = place(east, z);
       room.take(x, y, size('core') * 2);
-      if (isClose) named.push([name, x, y, size('core')]);
+      if (isClose && name !== aim?.name) named.push([name, x, y, size('core')]);
     }
     for (const mark of landmarks) {
       const { x, y } = place(mark.x, mark.z);

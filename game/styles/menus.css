@@ -58,7 +58,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
 .map-goal { padding: 10px 12px 13px; border-radius: 10px; background: var(--amber); color: #12262e; }
 .map-goal span { display: block; font-size: 17px; font-weight: 750; }
 .map-goal b { display: block; font-size: 23px; font-weight: 800; line-height: 1.1; }
-.tally { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; padding: 15px 14px; border-radius: 10px; background: #203942; --tone: var(--amber); }
+.tally { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; padding: 18px 14px; border-radius: 10px; background: #203942; --tone: var(--amber); }
 .tally-relays { --tone: var(--cyan); }
 .tally-explored { --tone: #9fd07c; }
 .tally-name { font-size: 21px; font-weight: 700; line-height: 1.2; }
@@ -76,6 +76,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
 .map-key { position: absolute; left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 5px 12px; width: min(460px, 100% - 24px); max-height: calc(100% - 24px); overflow: auto; padding: 14px 16px; border-radius: 10px; background: rgba(20, 48, 58, 0.94); color: var(--cream); font-size: 14px; font-weight: 600; }
 .map-key div { display: flex; align-items: center; gap: 8px; }
 .map-key :is(p, .map-steps) { grid-column: 1 / -1; }
+.map-key:not([hidden]) ~ .map-hint { display: none; } /* the legend tells it too */
 .map-key .map-steps { flex-wrap: wrap; gap: 4px 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .map-close { position: absolute; top: var(--edge-y); right: var(--edge-x); width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 26px; line-height: 1; }
 
