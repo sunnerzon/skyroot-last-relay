@@ -6,7 +6,6 @@ export { landmarks } from './landmarks.js';
 export { scenery } from './scenery.js';
 export { wonders } from './wonders.js';
 export { plantings } from './plantings.js';
-export { wonders } from './wonders.js';
 export { quest } from './quest.js';
 export { routes } from './routes.js';
 export { dayKeys, waterColors, roadColors, travellerColors, vehicleColors, mapColors } from './palette.js';
