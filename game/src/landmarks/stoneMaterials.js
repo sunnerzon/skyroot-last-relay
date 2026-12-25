@@ -34,9 +34,11 @@ export function createGlowMaterial(power, brightness) {
     fragmentHead: 'uniform float uPower;\nuniform float uBrightness;\nvarying float vEmber;\nvarying float vFacet;',
     colorCode: /* glsl */ `
       diffuseColor.rgb *= vFacet;
-      vec3 asleep = diffuseColor.rgb * mix(0.2, 1.0, vEmber);
+      vec3 slate = vec3(0.1, 0.13, 0.17) * vFacet;
+      vec3 asleep = mix(slate + diffuseColor.rgb * 0.06, diffuseColor.rgb, vEmber);
+      vec3 awake = mix(diffuseColor.rgb, vec3(0.75, 1.0, 1.0), 0.05 * (1.0 - vEmber));
       float pulse = 0.94 + 0.06 * sin(uTime * 2.1 + vAirPosition.y * 0.25);
-      diffuseColor.rgb = mix(asleep, diffuseColor.rgb * uBrightness * pulse, uPower);`,
+      diffuseColor.rgb = mix(asleep, awake * uBrightness * pulse, uPower);`,
   });
 }
 
@@ -72,10 +74,10 @@ export function createCascadeMaterial() {
   });
 }
 
-/** A soft ball of light around a lamp: faint asleep, twice as strong awake. */
-export function createHaloMaterial(color, power) {
+/** A soft ball of light around a lamp; `ember` is what is left of it asleep. */
+export function createHaloMaterial(color, power, ember) {
   return new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(color) }, uPower: power },
+    uniforms: { uColor: { value: new THREE.Color(color) }, uPower: power, uEmber: { value: ember } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
       varying vec3 vFacing;
@@ -89,11 +91,12 @@ export function createHaloMaterial(color, power) {
     fragmentShader: /* glsl */ `
       uniform vec3 uColor;
       uniform float uPower;
+      uniform float uEmber;
       varying vec3 vFacing;
       varying vec3 vToEye;
       void main() {
         float core = max(0.0, dot(normalize(vFacing), normalize(vToEye)));
-        gl_FragColor = vec4(uColor, pow(core, 4.0) * (0.3 + 0.4 * uPower));
+        gl_FragColor = vec4(uColor, pow(core, 4.0) * mix(uEmber, 0.7, uPower));
       }`,
   });
 }

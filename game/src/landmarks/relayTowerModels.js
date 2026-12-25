@@ -20,10 +20,14 @@ function crescentBlades(addMoving, { y, radius, tilt, facing = 0 }, color, trim,
   });
 }
 
-function lamp(stone, glow, y, colors) {
+/** The lamp dark, or awake with a halo and a shaft of light seen across the land. */
+function lamp({ stone, glow, colors, anchors, addHalo, addBeam }, y) {
   stone.tube(1.5, 0.7, 0.9, 8, colors.trim, { at: [0, y - 1.7, 0] });
-  glow.blob(1.35, 1, colors.glow, { at: [0, y, 0], leaf: 0.4 });
+  glow.blob(1.35, 1, colors.glow, { at: [0, y, 0], leaf: 0.08 });
   stone.tube(0, 0.9, 1.6, 8, colors.trim, { at: [0, y + 1.9, 0] });
+  addHalo({ at: [0, y, 0], radius: 11 }, colors.glow);
+  addBeam({ at: [0, y + 2, 0], radius: 1, height: 130 }, colors.glow);
+  anchors.lamp = [0, y, 0];
 }
 
 /** Base platform, stairs to it from local +z, and the socket in front. */
@@ -47,7 +51,7 @@ function bands(stone, glow, heights, radiusAt, colors) {
 
 /** Glasswater: a pale slender spire with water-carrying ribs. */
 export function buildGlasswaterRelay(parts) {
-  const { stone, glow, colors, solids, anchors, addMoving } = parts;
+  const { stone, glow, colors, solids, addMoving } = parts;
   plinth(parts, 8.5);
   taperedShaft(stone, { bottom: PLINTH - 0.5, top: 24, wide: 3.4, narrow: 1.35, courses: 7 }, colors.stone, { foot: '#cdb491' });
   for (let i = 0; i < 4; i++) {
@@ -56,15 +60,14 @@ export function buildGlasswaterRelay(parts) {
     glow.box(0.2, 8.5, 0.12, colors.glow, { at: [Math.sin(a) * 5, 6.6, Math.cos(a) * 5], turn: [-0.19, a, 0, 'YXZ'] });
   }
   bands(stone, glow, [9, 16, 23], (y) => 3.4 - y * 0.085, colors);
-  lamp(stone, glow, 27.4, colors);
+  lamp(parts, 27.4);
   crescentBlades(addMoving, { y: 27.4, radius: 5.6, tilt: 0.28 }, '#f1e2c6', colors.trim, colors.glow);
   solids.push({ shape: 'cylinder', x: 0, z: 0, radius: 3.6, bottom: 0, top: 25 });
-  anchors.lamp = [0, 27.4, 0];
 }
 
 /** Copperwind: stacked terraces and a big wheel that never quite stops. */
 export function buildCopperwindRelay(parts) {
-  const { stone, glow, colors, solids, anchors, addMoving } = parts;
+  const { stone, glow, colors, solids, addMoving } = parts;
   plinth(parts, 9.5);
   [[5.6, 7], [4.4, 13], [3.2, 19]].forEach(([radius, top], i) => {
     tier(stone, { bottom: PLINTH - 0.4 + (i ? [0, 4.4, 10.4][i] : 0), top, radius, sides: 6, turn: i * 0.52, chamfer: 0.6, flare: 0.8 }, ['#b8623f', '#c9774f', '#d98d60'][i]);
@@ -72,15 +75,14 @@ export function buildCopperwindRelay(parts) {
   });
   taperedShaft(stone, { bottom: 18.5, top: 26.5, wide: 2, narrow: 1.2, courses: 3, sides: 6 }, '#d98d60');
   bands(stone, glow, [21.5, 25.5], (y) => 4.2 - y * 0.11, colors);
-  lamp(stone, glow, 30, colors);
+  lamp(parts, 30);
   crescentBlades(addMoving, { y: 30, radius: 6.8, tilt: -0.22, facing: 1.2 }, '#e8a878', colors.trim, colors.glow);
   solids.push({ shape: 'cylinder', x: 0, z: 0, radius: 5.8, bottom: 0, top: 7 }, { shape: 'cylinder', x: 0, z: 0, radius: 4.4, bottom: 6, top: 13 }, { shape: 'cylinder', x: 0, z: 0, radius: 3.2, bottom: 12, top: 26 });
-  anchors.lamp = [0, 30, 0];
 }
 
 /** Whisperwood: a bundle of slate columns grown through with crystal. */
 export function buildWhisperwoodRelay(parts) {
-  const { stone, glow, colors, solids, anchors, addMoving } = parts;
+  const { stone, glow, colors, solids, addMoving } = parts;
   plinth(parts, 8.5);
   taperedShaft(stone, { bottom: PLINTH - 0.5, top: 26, wide: 2.3, narrow: 1.2, courses: 5, sides: 6, twist: 0.2 }, colors.stone);
   for (let i = 0; i < 6; i++) {
@@ -90,9 +92,8 @@ export function buildWhisperwoodRelay(parts) {
     glow.tube(0, 0.6, 3.4, 6, colors.glow, { at: [Math.sin(a) * 4.4, PLINTH + 1.4, Math.cos(a) * 4.4], turn: [Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35], leaf: 0.5 });
   }
   bands(stone, glow, [18, 24], (y) => 2.6 - y * 0.05, colors);
-  lamp(stone, glow, 29.4, colors);
+  lamp(parts, 29.4);
   crescentBlades(addMoving, { y: 29.4, radius: 5.8, tilt: 0.4 }, '#aab2cc', colors.trim, colors.glow);
   solids.push({ shape: 'cylinder', x: 0, z: 0, radius: 3.7, bottom: 0, top: 26 });
   for (const [x, z, height, broken] of [[-13, -5, 7, false], [13, -4, 4, true], [-8, -13, 5, true]]) pillar(stone, solids, { x, z, height, radius: 0.9, broken }, colors.stone, colors.trim);
-  anchors.lamp = [0, 29.4, 0];
 }

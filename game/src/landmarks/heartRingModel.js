@@ -106,7 +106,7 @@ function bipyramid(b, radius, up, down, color, options) {
 }
 
 function seed(addMoving, addBeam, addHalo, colors) {
-  addHalo({ at: [0, SEED_HEIGHT, 0], radius: 36 }, AMBER);
+  addHalo({ at: [0, SEED_HEIGHT, 0], radius: 36, ember: 0.3 }, AMBER);
   addMoving({
     at: [0, SEED_HEIGHT, 0], spin: [0, 0.22, 0], bob: [1.3, 0.5, 0],
     build(_, glow) {

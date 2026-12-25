@@ -53,7 +53,7 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
     const power = leader?.power || { value: ASLEEP.has(landmark.model) ? 0 : 1 };
     const stoneMaterial = stoneFor(landmark.colors.moss), glowMaterial = leader?.glowMaterial || createGlowMaterial(power, brightness);
     const ground = landmark.floor ?? heightField.groundHeight(landmark.x, landmark.z);
-    const place = new THREE.Group(), local = [], anchors = {}, moving = [];
+    const place = new THREE.Group(), local = [], anchors = {}, moving = [], lights = [];
     place.position.set(landmark.x, ground, landmark.z);
     place.rotation.y = landmark.yaw;
     place.scale.setScalar(landmark.scale);
@@ -80,24 +80,31 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
         place.add(holder);
         moving.push({ holder, turn, spin, bob, powered, height: at[1], angle: 0 });
       },
-      addWater(profile) { place.add(new THREE.Mesh(sheetGeometry(profile), cascade)); },
+      addWater(profile) {
+        const sheet = new THREE.Mesh(sheetGeometry(profile), cascade);
+        sheet.renderOrder = 8; // over the lake that feeds it
+        place.add(sheet);
+      },
       addBeam({ at, radius, height }, color) {
         const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.7, radius, height, 16, 1, true), createBeamMaterial(color, power));
         shaft.position.set(at[0], at[1] + height / 2, at[2]);
         place.add(shaft);
+        lights.push(shaft);
       },
-      addHalo({ at, radius }, color) {
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), createHaloMaterial(color, power));
+      addHalo({ at, radius, ember = 0 }, color) {
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), createHaloMaterial(color, power, ember));
         ball.position.fromArray(at);
         place.add(ball);
+        if (!ember) lights.push(ball);
       },
     };
     buildInto(place, (stone, glow) => build({ stone, glow, colors: landmark.colors, solids: local, anchors, ...tools }), landmark.id.length * 31);
     for (const solid of local) solids.add(toWorldSolid(solid, landmark, ground));
+    for (const light of lights) light.visible = power.value > 0;
     group.add(place);
     if (leader) chains.take(place);
     else place.updateMatrixWorld(true);
-    raised.set(landmark.id, { place, power, glowMaterial, moving, anchors: { socket: [0, 0, 4], lamp: [0, 10, 0], ...anchors } });
+    raised.set(landmark.id, { place, power, glowMaterial, moving, lights, anchors: { socket: [0, 0, 4], lamp: [0, 10, 0], ...anchors } });
   }
 
   for (const landmark of [...landmarks, ...scenery]) raise(landmark);
@@ -105,7 +112,10 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
 
   /** 0 leaves a landmark dark, 1 lights its inlay, lamp or Seed fully. */
   function setPower(id, amount) {
-    if (raised.has(id)) raised.get(id).power.value = THREE.MathUtils.clamp(amount, 0, 1);
+    if (!raised.has(id)) return;
+    const { power, lights } = raised.get(id);
+    power.value = THREE.MathUtils.clamp(amount, 0, 1);
+    for (const light of lights) light.visible = power.value > 0;
   }
 
   /** World position of a landmark's 'socket', 'lamp' or (Heart Ring) 'seed'. */
