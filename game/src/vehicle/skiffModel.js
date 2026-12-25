@@ -38,7 +38,7 @@ function fitOut(b, colors) {
   for (const side of [-1, 1]) {
     b.box(0.78, 0.09, 0.42, colors.copper, { at: [side * 1.06, 0.14, 0.75], turn: [0, 0, side * -0.16] });
     b.ring(0.46, 0.09, 16, colors.copper, { at: [side * 1.62, 0.04, 0.75], turn: [Math.PI / 2, 0, 0] });
-    b.box(0.07, 0.62, 0.7, colors.hull, { at: [side * 0.42, 0.86, 2.15], turn: [0.35, 0, side * -0.3] });
+    b.box(0.05, 0.3, 0.62, colors.copper, { at: [side * 0.4, 0.68, 2.2], turn: [-0.25, side * -0.5, side * -0.25] });
   }
 }
 
@@ -47,13 +47,13 @@ function rigSail(b, colors) {
   b.tube(0.04, 0.07, 3.9, 6, colors.dark, { at: [0, 2.15, 1.12], turn: [0.12, 0, 0] });
   b.tube(0.035, 0.045, 2.9, 5, colors.dark, { at: [0, 1.32, 2.35], turn: [Math.PI / 2 - 0.2, 0, 0] });
   const at = (up, back) => {
-    const luff = 1.06 + up * 0.36, foot = 1.02 + back * 0.28;
-    return [0.42 * Math.sin(up * Math.PI) * Math.sin(back * Math.PI) + 0.22 * back * (1 - up), foot + up * (3.95 - foot), luff + back * (1 - up) * 2.65];
+    const luff = 1.06 + up * 0.36, foot = 1.06 + back * 0.56;
+    return [0.3 * Math.sin(up * Math.PI) * Math.sin(back * Math.PI), foot + up * (3.95 - foot), luff + back * (1 - up) * 2.65];
   };
-  const rows = 5, columns = 4;
+  const rows = 8, columns = 5;
   for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
     const p = at(r / rows, c / columns), q = at(r / rows, (c + 1) / columns), s = at((r + 1) / rows, (c + 1) / columns), t = at((r + 1) / rows, c / columns);
-    b.faces([p, q, s, p, s, t], r === 1 ? colors.copper : colors.sail, {});
+    b.faces([p, q, s, p, s, t], r === 2 || r === 5 ? colors.copper : colors.sail, {});
   }
 }
 

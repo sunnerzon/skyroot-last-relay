@@ -28,8 +28,8 @@ export const regions = [
   {
     id: 'copperwindTerraces', name: 'Copperwind Terraces', centre: [690, 40], radius: 560,
     terrain: { base: 42, relief: 58, hillSize: 380, ridge: 0, ridgeSize: 400, terrace: 0.95, stepHeight: 19, roughness: 0.7, cliff: 0.85 },
-    ground: { low: '#d98a48', high: '#efb858', rock: '#b9603f', sand: '#eec08c', forest: '#a9603a', snowLine: null },
-    flora: { copperShrub: 26, goldGrass: 90, windPine: 1.6, column: 1.2, boulder: 5, grass: 0.65 },
+    ground: { low: '#c9935a', high: '#efc169', rock: '#c67d5c', sand: '#eec08c', forest: '#a9603a', snowLine: null },
+    flora: { copperShrub: 30, goldGrass: 120, meadowFlower: 26, windPine: 4, column: 0.3, boulder: 3.5, grass: 0.8 },
     foliage: ['#ffd9c0', '#ffc4a4', '#ffe6c8'],
   },
   {

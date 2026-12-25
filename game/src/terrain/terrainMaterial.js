@@ -71,6 +71,10 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       float strataFine = valueNoise(vec2(vAirPosition.y * 1.7 + medium, 8.0));
       vec3 cliff = rockPaint.rgb * (0.82 + 0.3 * strata + nearby * 0.16 * (strataFine - 0.5));
       cliff *= 1.0 + nearby * (fine - 0.5) * 0.14;
+      float seam = valueNoise(vec2(vAirPosition.y * 0.21 + coarse * 0.7, 21.0));
+      cliff = mix(cliff, cliff * vec3(0.86, 0.6, 0.5), smoothstep(0.52, 0.66, seam) * midway * 0.75);
+      float gully = valueNoise(vAirPosition.xz * 0.21 + 40.0) * 0.65 + valueNoise(vAirPosition.xz * 0.6) * 0.35;
+      cliff *= mix(1.0, 0.68 + 0.5 * smoothstep(0.25, 0.6, gully), midway);
       cliff *= mix(vec3(1.0), rockGrainAt(vAirPosition / 13.0, vGroundNormal), smoothstep(620.0, 60.0, viewDistance) * 0.85);
       float steep = rockPaint.a + (coarse - 0.5) * 0.24 * midway + (medium - 0.5) * 0.2 * nearby;
       vec3 land = mix(soil, cliff, smoothstep(0.4, mix(0.72, 0.52, midway), steep));

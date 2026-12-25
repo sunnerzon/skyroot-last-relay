@@ -54,7 +54,7 @@ export function arcInlay(b, { centre, radius, width, depth, from, to, steps = 4 
       const a = from + ((to - from) * i) / steps, c = from + ((to - from) * (i + 1)) / steps;
       const at = (angle, r) => [centre[0] + Math.sin(angle) * r, centre[1] + Math.cos(angle) * r, centre[2] + z];
       const p = at(a, radius - width / 2), q = at(a, radius + width / 2), r = at(c, radius + width / 2), s = at(c, radius - width / 2);
-      b.faces(side > 0 ? [p, q, r, p, r, s] : [p, r, q, p, s, r], color, options);
+      b.faces(side > 0 ? [p, r, q, p, s, r] : [p, q, r, p, r, s], color, options);
     }
   }
 }
