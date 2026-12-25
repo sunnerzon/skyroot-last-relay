@@ -9,15 +9,15 @@
 .touch-button.held { background: rgba(246, 232, 206, 0.85); color: var(--ink); }
 .touch-jump { right: var(--edge-x); bottom: var(--edge-y); width: 88px; height: 88px; }
 .touch-run { right: calc(var(--edge-x) + 98px); bottom: var(--edge-y); width: 66px; height: 66px; }
-.touch-use { right: calc(var(--edge-x) + 82px); bottom: calc(var(--edge-y) + 76px); width: 70px; height: 70px; }
+.touch-use { right: calc(var(--edge-x) + 82px); bottom: calc(var(--edge-y) + 102px); width: 70px; height: 70px; }
 .touch-use.ready { border-color: var(--amber); background: var(--amber); color: var(--ink); }
 .touch .hud.finale ~ .touch-layer .touch-button:not(.touch-jump) { visibility: hidden; }
 
 .touch-map, .touch-pause { top: var(--edge-y); width: 44px; height: 44px; font-size: 12px; }
 .touch-pause { right: calc(var(--edge-x) + var(--mini) + 8px); }
-.touch-map { right: calc(var(--edge-x) + var(--mini) + 58px); }
+.touch-map { right: calc(var(--edge-x) + var(--mini) + 60px); }
 .touch .hints { display: none; }
-.touch .gauge { bottom: auto; top: calc(var(--edge-y) + var(--mini) + 12px); width: 110px; padding: 3px 7px 6px; }
+.touch .gauge { bottom: auto; top: calc(var(--edge-y) + var(--mini) + 12px); width: 172px; padding: 3px 8px 6px; }
 .touch .gauge-head { gap: 4px; margin-bottom: 3px; font-size: 12px; }
 .touch .gauge-head .icon { display: none; }
 .touch .prompt { bottom: 21%; padding: 8px 14px; font-size: 15px; }
@@ -41,9 +41,9 @@
 
 @media (max-width: 700px) and (orientation: portrait) {
   .touch .touch-map { right: var(--edge-x); }
-  .touch .touch-pause { right: calc(var(--edge-x) + 50px); }
+  .touch .touch-pause { right: calc(var(--edge-x) + 52px); }
   .touch :is(.touch-map, .touch-pause) { top: calc(var(--edge-y) + var(--mini) + 4px); }
-  .touch .gauge { top: calc(var(--edge-y) + var(--mini) + 54px); width: 105px; }
+  .touch .gauge { top: calc(var(--edge-y) + var(--mini) + 54px); }
   .touch .prompt { bottom: 25%; }
   .touch .note { bottom: 21%; }
 }

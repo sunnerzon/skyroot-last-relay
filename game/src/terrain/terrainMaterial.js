@@ -100,8 +100,8 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       if (bare > 0.0 && viewDistance < 1600.0) {
         float clear = smoothstep(1600.0, 700.0, viewDistance);
         vec4 block = blocksAt(vAirPosition / vec3(15.0, 19.0, 15.0));
-        vec4 chip = blocksAt(vAirPosition / vec3(5.3, 4.2, 5.3));
         float close = smoothstep(420.0, 120.0, viewDistance);
+        vec4 chip = close > 0.0 ? blocksAt(vAirPosition / vec3(5.3, 4.2, 5.3)) : vec4(0.0);
         lean = (block.xyz * 1.25 + chip.xyz * 0.6 * close) * clear * bare;
         // Each face takes its own share of warm light or cool shade.
         float face = clamp(0.5 + block.x * 0.9 + chip.x * 0.4 * close, 0.0, 1.0);

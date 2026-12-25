@@ -50,20 +50,23 @@ export async function world({ openGame, check, expect, metres }) {
       screen.worldMap.hide();
       screen.worldMap.show(session.where(), 1, { x: 0, z: 0 });
       const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height), ratio = canvas.width / box.width;
-      let wrong = 0, seen = 0;
+      const kinds = { water: { seen: 0, wrong: 0 }, land: { seen: 0, wrong: 0 } };
       for (let i = 0; i < 600; i++) {
         const x = (((i * 0.618034) % 1) - 0.5) * 3600, z = (((i * 0.414214) % 1) - 0.5) * 3600;
         const depth = world.heightField.waterLevel(x, z) - world.heightField.groundHeight(x, z);
         if (Math.abs(depth) < 6 || theme.landmarks.some((mark) => Math.hypot(mark.x - x, mark.z - z) < 260)) continue;
         const at = screen.worldMap.toScreen(x, z), pixel = (Math.round(at.v * ratio) * canvas.width + Math.round(at.u * ratio)) * 4;
         const [red, green, blue] = data.subarray(pixel, pixel + 3); // only water is mostly blue
-        seen += 1;
-        if ((blue > red + 12 && blue > green) !== depth > 0) wrong += 1;
+        const kind = kinds[depth > 0 ? 'water' : 'land'];
+        kind.seen += 1;
+        if ((blue > red + 12 && blue > green) !== depth > 0) kind.wrong += 1;
       }
-      return { drift, wrong, seen, left: box.left, top: box.top };
+      return { drift, kinds, left: box.left, top: box.top };
     });
-    expect(map.drift < 0.01 && map.seen > 150, JSON.stringify(map));
-    expect(map.wrong / map.seen < 0.03, `${map.wrong} of ${map.seen} points show the wrong kind of ground`);
+    expect(map.drift < 0.01, JSON.stringify(map));
+    // Counted apart, so that plenty of good land cannot hide missing water.
+    const { water, land } = map.kinds;
+    for (const [kind, { seen, wrong }] of Object.entries(map.kinds)) expect(seen >= 60 && wrong / seen < 0.02, `${wrong} of ${seen} points of ${kind} show the wrong kind of ground`);
     await game.waitUntil(page, () => !document.pointerLockElement);
     // A real click must put the marker at the place under the pointer.
     const target = await page.evaluate(() => window.__game.screen.worldMap.toScreen(500, 600));
@@ -73,7 +76,7 @@ export async function world({ openGame, check, expect, metres }) {
       return journey.waypoint ? Math.hypot(journey.waypoint.x - 500, journey.waypoint.z - 600) : Infinity;
     });
     expect(miss < 12, `marker landed ${miss} m away`);
-    return `${map.seen} ground samples, ${map.wrong} differ; marker ${metres(miss)} off`;
+    return `${water.seen} points of water, ${water.wrong} wrong; ${land.seen} of land, ${land.wrong} wrong; marker ${metres(miss)} off`;
   });
 
   await check('landmarks are discovered on arrival', async () => {

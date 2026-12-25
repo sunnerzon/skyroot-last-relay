@@ -103,7 +103,7 @@ const litThroughAir = /* glsl */ `#include <lights_fragment_end>
   vec3 fromLamp = vAirPosition - uFocus;
   float lamp = exp(-dot(fromLamp, fromLamp) / 240.0) * max(shelter, dark);
   reflectedLight.indirectDiffuse *= 1.0 + lamp * vec3(4.4, 3.4, 1.7);
-  reflectedLight.directDiffuse += diffuseColor.rgb * uGlow * uDaylight * sunFleck(vAirPosition) * shelter * 3.4;`;
+  if (shelter > 0.01) reflectedLight.directDiffuse += diffuseColor.rgb * uGlow * uDaylight * sunFleck(vAirPosition) * shelter * 3.4;`;
 
 export const valueNoiseGlsl = /* glsl */ `
   float hash21(vec2 p) {

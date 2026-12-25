@@ -103,6 +103,7 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
 .gauge { position: absolute; right: var(--edge-x); bottom: var(--edge-y); width: 244px; padding: 6px 12px 10px; border-radius: 10px; background: rgba(18, 38, 46, 0.66); text-shadow: none; }
 .gauge-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 16px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .gauge-mode { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.gauge-level { flex: none; }
 .gauge-mode span { overflow: hidden; text-overflow: ellipsis; }
 .gauge-bar { height: 8px; border-radius: 5px; background: rgba(23, 42, 50, 0.6); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
 .gauge-bar i { display: block; height: 100%; border-radius: 5px; background: var(--cream); transform-origin: left; }

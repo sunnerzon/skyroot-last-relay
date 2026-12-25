@@ -20,9 +20,9 @@ export const waterColors = { shallow: '#5fd0bf', deep: '#1a6a90', foam: '#fbf3e6
 export const roadColors = { surface: '#ffe9bf', edge: '#c89c68', bridge: '#dcc3a0', bridgeRail: '#cbab84' };
 
 export const travellerColors = {
-  helmet: '#f1e6d2', visor: '#16333f', signal: '#49e4d6', cape: '#cc5430', capeDark: '#a23f26', capeMark: '#f1dcb8',
+  helmet: '#f1e6d2', visor: '#16333f', signal: '#49e4d6', cape: '#d9481f', capeDark: '#a23f26', capeMark: '#f1dcb8',
   coat: '#e2cfae', trousers: '#96795e', boots: '#85532f', leather: '#8a5a3a', bedroll: '#4e8a8c',
-  glider: '#f3e4c4', gliderTrim: '#b96649',
+  glider: '#fff3d8', gliderTrim: '#e2502a', gliderEdge: '#1b3350',
 };
 
 export const vehicleColors = { hull: '#2f9aa0', deck: '#c79a6a', trim: '#e9d7b4', dark: '#1d3e64', copper: '#b96649', glow: '#49e4d6', sail: '#f3e6cb' };

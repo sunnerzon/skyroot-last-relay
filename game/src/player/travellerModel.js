@@ -121,9 +121,17 @@ export function createTravellerModel(colors) {
   const wing = part(root, 0, 2.12, 0.1, (b) => {
     for (const side of [-1, 1]) {
       const rib = (out, back, up) => [side * out, up, back];
-      const nose = rib(0, -0.62, 0.16), mid = rib(1.25, -0.24, 0.3), tip = rib(2.5, 0.5, 0.02), keel = rib(0, 0.72, 0.2), notch = rib(1.2, 0.5, 0.2);
+      const nose = rib(0, -0.62, 0.16), mid = rib(1.25, -0.24, 0.34), tip = rib(2.5, 0.5, 0.04), keel = rib(0, 0.74, 0.02), notch = rib(1.2, 0.56, 0.06);
       b.faces([nose, mid, notch, nose, notch, keel], colors.glider, {});
       b.faces([mid, tip, notch], colors.gliderTrim, {});
+      // A dark hem all round and a red stripe, so the cloth reads against sky, stone and water alike.
+      const between = (a, z, t) => a.map((v, k) => v + (z[k] - v) * t), lift = ([x, y, z]) => [x, y + 0.012, z];
+      const band = (a, z, inA, inZ, color) => b.faces([a, z, inZ, a, inZ, inA].map(lift), color, {});
+      band(nose, mid, between(nose, keel, 0.09), between(mid, notch, 0.15), colors.gliderEdge);
+      band(mid, tip, between(mid, notch, 0.15), between(tip, notch, 0.09), colors.gliderEdge);
+      band(keel, notch, between(keel, nose, 0.09), between(notch, mid, 0.15), colors.gliderEdge);
+      band(notch, tip, between(notch, mid, 0.15), between(tip, mid, 0.09), colors.gliderEdge);
+      band(between(nose, mid, 0.42), between(keel, notch, 0.42), between(nose, mid, 0.6), between(keel, notch, 0.6), colors.gliderTrim);
       b.tube(0.022, 0.022, 1.32, 4, colors.leather, { at: [side * 0.62, 0.23, -0.43], turn: [0, -side * 0.3, Math.PI / 2 + side * 0.11] });
       b.tube(0.018, 0.018, 0.62, 4, colors.leather, { at: [side * 0.27, -0.12, -0.05], turn: [0, 0, side * 0.12] });
     }
