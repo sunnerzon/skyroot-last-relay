@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { createGlowMaterial, createStoneMaterial } from './stoneMaterials.js';
 
-const SPACING = 25, APART = 11, CLUSTER = 320;
+const SPACING = 25, APART = 11, CLUSTER = 1024;
 
 function buildPost() {
   const stone = createMeshBuilder(3), glow = createMeshBuilder(4);

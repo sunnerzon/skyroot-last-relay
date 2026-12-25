@@ -38,6 +38,7 @@ function paintLand(context, { heightField, surfaceMap, colors }) {
           if (isLine) c = lerp(c, ink[k], 0.2);
           return shore ? lerp(c, ink[k], 0.62) : c;
         });
+        rgb[2] = Math.min(rgb[2], rgb[0] + 6); // violet peaks must not read as lakes
       }
       for (let k = 0; k < 3; k++) data[p + k] = clamp(rgb[k], 0, 255);
       data[p + 3] = 255;

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { FINE_CELL } from './heightField.js';
 
 const SEGMENTS = 32;
-const SPLIT_DISTANCE = 1.7; // split a tile nearer than this many tile widths
+const SPLIT_DISTANCE = 1.5; // split a tile nearer than this many tile widths
 const CACHE_LIMIT = 420;
 
 function buildSharedIndex() {

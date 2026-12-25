@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { landmarkModels } from './landmarkModels.js';
+import { createStillBatch } from './stillBatch.js';
 import { createBeamMaterial, createCascadeMaterial, createGlowMaterial, createHaloMaterial, createStoneMaterial } from './stoneMaterials.js';
 
 /** Landmarks that wait for the player start dark; everything else is lit, or `follows` one of them. */
@@ -38,7 +39,7 @@ function sheetGeometry(profile) {
 export function createLandmarkField({ landmarks, scenery, heightField, solids, rockArt }) {
   const group = new THREE.Group(), brightness = { value: 1 };
   const cascade = createCascadeMaterial();
-  const raised = new Map(), stoneByMoss = new Map();
+  const raised = new Map(), stoneByMoss = new Map(), chains = createStillBatch();
 
   function stoneFor(moss) {
     if (!stoneByMoss.has(moss)) stoneByMoss.set(moss, createStoneMaterial(rockArt, moss));
@@ -48,8 +49,9 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
   function raise(landmark) {
     const build = landmarkModels[landmark.model];
     if (!build) throw new Error(`Unknown landmark model: ${landmark.model}`);
-    const power = raised.get(landmark.follows)?.power || { value: ASLEEP.has(landmark.model) ? 0 : 1 };
-    const stoneMaterial = stoneFor(landmark.colors.moss), glowMaterial = createGlowMaterial(power, brightness);
+    const leader = raised.get(landmark.follows);
+    const power = leader?.power || { value: ASLEEP.has(landmark.model) ? 0 : 1 };
+    const stoneMaterial = stoneFor(landmark.colors.moss), glowMaterial = leader?.glowMaterial || createGlowMaterial(power, brightness);
     const ground = landmark.floor ?? heightField.groundHeight(landmark.x, landmark.z);
     const place = new THREE.Group(), local = [], anchors = {}, moving = [];
     place.position.set(landmark.x, ground, landmark.z);
@@ -93,11 +95,13 @@ export function createLandmarkField({ landmarks, scenery, heightField, solids, r
     buildInto(place, (stone, glow) => build({ stone, glow, colors: landmark.colors, solids: local, anchors, ...tools }), landmark.id.length * 31);
     for (const solid of local) solids.add(toWorldSolid(solid, landmark, ground));
     group.add(place);
-    place.updateMatrixWorld(true);
-    raised.set(landmark.id, { place, power, moving, anchors: { socket: [0, 0, 4], lamp: [0, 10, 0], ...anchors } });
+    if (leader) chains.take(place);
+    else place.updateMatrixWorld(true);
+    raised.set(landmark.id, { place, power, glowMaterial, moving, anchors: { socket: [0, 0, 4], lamp: [0, 10, 0], ...anchors } });
   }
 
   for (const landmark of [...landmarks, ...scenery]) raise(landmark);
+  chains.finish(group);
 
   /** 0 leaves a landmark dark, 1 lights its inlay, lamp or Seed fully. */
   function setPower(id, amount) {
