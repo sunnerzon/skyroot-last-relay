@@ -3,7 +3,7 @@
 import { quest } from '../theme/quest.js';
 
 const TAU = Math.PI * 2, INK = '#172a32', PAPER = '#efe3c6';
-const GOLD = quest.colors.amber, PALE = '#dffaf4';
+const GOLD = quest.colors.amber, PALE = '#dffaf4', DONE = '#9fe0a0', BLOOM = '#ff9ec4';
 
 function outline(context, points) {
   context.beginPath();
@@ -57,16 +57,58 @@ export function drawRelay(context, x, y, radius, lit) {
   paint(context, lit ? INK : PAPER, INK, 1.4 * s);
 }
 
-export function drawCore(context, x, y, radius) {
-  context.strokeStyle = INK;
-  context.lineWidth = radius * 0.34;
-  rays(context, x, y, radius * 0.7, radius * 1.1, 6);
+/** A Sun Core: a small sun, or a tick in a plain disc once it is won. */
+export function drawCore(context, x, y, radius, won = false) {
+  if (!won) {
+    context.strokeStyle = INK;
+    context.lineWidth = radius * 0.42;
+    rays(context, x, y, radius * 0.7, radius * 1.16, 8);
+    context.strokeStyle = GOLD;
+    context.lineWidth = radius * 0.18;
+    rays(context, x, y, radius * 0.7, radius * 1.16, 8);
+  }
   context.beginPath();
-  context.arc(x, y, radius * 0.6, 0, TAU);
-  paint(context, GOLD, INK, Math.max(2, radius * 0.3));
+  context.arc(x, y, radius * 0.68, 0, TAU);
+  paint(context, won ? DONE : GOLD, INK, Math.max(2, radius * 0.24));
+  if (won) drawTick(context, x, y, radius * 0.4);
+}
+
+export function drawTick(context, x, y, radius, color = INK) {
+  context.beginPath();
+  context.moveTo(x - radius, y);
+  context.lineTo(x - radius * 0.25, y + radius * 0.75);
+  context.lineTo(x + radius, y - radius * 0.7);
+  context.lineCap = context.lineJoin = 'round';
+  context.lineWidth = radius * 0.5;
+  context.strokeStyle = color;
+  context.stroke();
 }
 
 export function drawShard(context, x, y, radius) {
   outline(context, diamond(x, y, radius * 0.45, radius));
   paint(context, PALE, INK, Math.max(1.6, radius * 0.24));
+}
+
+/** A wayside wonder: a question while it sleeps, a flower of light once awake. */
+export function drawWonder(context, x, y, radius, found) {
+  context.beginPath();
+  if (found) {
+    for (let step = 0; step <= 40; step++) {
+      const angle = (step / 40) * TAU, reach = radius * (0.78 + 0.3 * Math.cos(angle * 5));
+      context.lineTo(x + Math.sin(angle) * reach, y - Math.cos(angle) * reach);
+    }
+  } else context.arc(x, y, radius * 0.86, 0, TAU);
+  context.closePath();
+  paint(context, found ? BLOOM : PAPER, INK, Math.max(1.6, radius * 0.24));
+  context.fillStyle = INK;
+  if (found) {
+    context.beginPath();
+    context.arc(x, y, radius * 0.24, 0, TAU);
+    context.fill();
+    return;
+  }
+  context.font = `800 ${radius * 1.3}px sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText('?', x, y + radius * 0.08);
 }

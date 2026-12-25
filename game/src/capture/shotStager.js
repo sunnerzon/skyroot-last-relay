@@ -97,7 +97,7 @@ export async function stageShot(name, seed, { theme, world, session, view, scree
   if (scene.map) {
     session.journey.waypoint = { x: scene.landmarks.at(-2).x, z: scene.landmarks.at(-2).z };
     screen.setVisible(false);
-    screen.worldMap.show(session.where(), 1.3, scene.middle);
+    screen.worldMap.show(session.where(), undefined, scene.middle);
   } else screen.setVisible(true);
   screen.notes.refreshGoal();
   let settled = false;

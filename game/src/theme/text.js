@@ -106,7 +106,11 @@ export const text = {
   mapTitle: 'Skyroot',
   mapHint: 'Drag to move, scroll to zoom, click to set a marker',
   mapHintTouch: 'Drag to move, pinch to zoom, tap to set a marker',
-  mapKey: { lit: 'Relay lit', dark: 'Relay dark', core: 'Sun Core', shard: 'Wind Shard', skiff: 'Skiff' },
+  mapKey: { you: 'You', goal: 'Goal', core: 'Sun Core', won: 'Core won', dark: 'Relay dark', lit: 'Relay lit', wonder: 'Wonder', skiff: 'Skiff' },
+  progress: {
+    now: 'Now', learn: 'Learn the wind', cores: 'Sun Cores', relays: 'Relays lit', seed: 'Wake the Seed',
+    wonders: 'Wonders', shards: 'Shards', explored: 'Explored',
+  },
   touchJump: 'Jump',
   touchRun: 'Run',
   touchUse: { wonder: 'Wake', relay: 'Light', seed: 'Wake', ride: 'Ride', leave: 'Step off', call: 'Call Skiff' },

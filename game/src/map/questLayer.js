@@ -1,6 +1,6 @@
 // The quest as both maps show it: relays, the light between them, open wind,
 // what is still to be found, and where to go next.
-import { drawCore, drawRelay, drawShard, drawTarget } from './questSymbols.js';
+import { drawCore, drawRelay, drawTarget, drawShard, drawWonder } from './questSymbols.js';
 
 export function createQuestLayer({ theme, session }) {
   const { quest, explored } = session, { relays, seed, colors } = theme.quest;
@@ -39,42 +39,64 @@ export function createQuestLayer({ theme, session }) {
     return true;
   }
 
-  /** Cores not yet won, and shards seen but not yet taken. */
+  /** Shards and wonders whose ground has been seen. */
   function drawFinds(context, place, radius) {
-    for (const shard of quest.sites.shards) {
-      if (quest.state.shards.has(shard.id) || !explored.isSeen(shard.x, shard.z)) continue;
+    const { state, sites } = quest;
+    for (const shard of sites.shards) {
+      if (state.shards.has(shard.id) || !explored.isSeen(shard.x, shard.z)) continue;
       const at = place(shard.x, shard.z);
-      drawShard(context, at.x, at.y, radius);
+      drawShard(context, at.x, at.y, radius * 0.7);
     }
-    for (const core of quest.sites.cores) {
-      if (quest.state.cores.has(core.id)) continue;
-      const at = place(core.home.x, core.home.z);
-      drawCore(context, at.x, at.y, radius);
+    for (const wonder of theme.wonders ?? []) {
+      const found = Boolean(state.waysides?.found.has(wonder.id));
+      if (!found && !explored.isSeen(wonder.x, wonder.z)) continue;
+      const at = place(wonder.x, wonder.z);
+      drawWonder(context, at.x, at.y, radius * 0.72, found);
     }
   }
 
-  /** Would a core still out there sit on a name written just below (x, y)? */
-  function crowdsBelow(place, x, y, reach) {
-    return quest.sites.cores.some((core) => {
-      const at = place(core.home.x, core.home.z);
-      return !quest.state.cores.has(core.id) && Math.abs(at.x - x) < 60 && at.y > y && at.y < y + reach;
-    });
+  function drawCores(context, place, radius) {
+    for (const { x, z, won } of cores()) {
+      const at = place(x, z);
+      drawCore(context, at.x, at.y, won ? radius * 0.8 : radius, won);
+    }
   }
 
-  function drawGoal(context, place, radius) {
-    const { target } = quest.objective(session.actor());
+  const cores = () => quest.sites.cores.map(({ id, home }) => ({
+    x: home.x, z: home.z, name: theme.quest.cores.find((core) => core.id === id).name, won: quest.state.cores.has(id),
+  }));
+  const goal = () => quest.objective(session.actor()).target;
+
+  /** `lift` holds the diamond above the goal, with its tip on it. Returns where it was drawn. */
+  function drawGoal(context, place, radius, lift = 0) {
+    const target = goal();
+    if (!target) return null;
+    const at = place(target.x, target.z), y = at.y - radius * lift;
+    drawTarget(context, at.x, y, radius);
+    return { x: at.x, y };
+  }
+
+  /** A dashed line from the player at `from` to the goal. */
+  function drawWay(context, place, from, width) {
+    const target = goal();
     if (!target) return;
-    const at = place(target.x, target.z);
-    drawTarget(context, at.x, at.y, radius);
+    const points = [place(from.x, from.z), place(target.x, target.z)];
+    context.save();
+    line(context, points, width * 2, theme.mapColors.ink);
+    context.setLineDash([width * 2.6, width * 2.2]);
+    line(context, points, width, colors.amber);
+    context.restore();
   }
 
-  return { drawLinks, drawMark, drawFinds, crowdsBelow, drawGoal };
+  return { drawLinks, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, hasWonders: Boolean(theme.wonders?.length) };
 }
 
-/** One drawing for each line of the map key. */
+/** One drawing for each quest line of the map key. */
 export const keyDrawings = {
+  goal: (context, x, y) => drawTarget(context, x, y, 9),
   lit: (context, x, y) => drawRelay(context, x, y, 7, true),
   dark: (context, x, y) => drawRelay(context, x, y, 8, false),
-  core: (context, x, y) => drawCore(context, x, y, 8),
-  shard: (context, x, y) => drawShard(context, x, y, 8),
+  core: (context, x, y) => drawCore(context, x, y, 9),
+  won: (context, x, y) => drawCore(context, x, y, 10, true),
+  wonder: (context, x, y) => drawWonder(context, x, y, 9, false),
 };
