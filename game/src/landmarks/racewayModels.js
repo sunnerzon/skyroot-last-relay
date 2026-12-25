@@ -62,3 +62,34 @@ export function buildGrandstand({ stone, colors, solids }) {
   cloth(stone, [[-6, 7, -5.2], [-6, 5.4, 0.8], [0, 5.1, 0.9], [0, 6.8, -5.2]], '#c8432c', '#93301f');
   cloth(stone, [[0, 6.8, -5.2], [0, 5.1, 0.9], [3.4, 5.6, -1.4], [6, 7, -5.2]], '#f5e6c8', '#e3cda8');
 }
+
+/** Twenty metres of rail with bunting along the edge of the track, following the slope. */
+export function buildRaceFence({ stone, colors, solids, ground }) {
+  for (let i = 0; i < 6; i++) {
+    const x = -10 + i * 4, foot = ground(x, 0), next = ground(x + 4, 0);
+    stone.tube(0.16, 0.2, 2.6, 5, i % 2 ? '#f5e6c8' : '#b8402a', { at: [x, foot + 0.9, 0], leaf: 0.6 });
+    solids.push({ shape: 'cylinder', x, z: 0, radius: 0.3, bottom: foot - 1, top: foot + 2 });
+    if (i === 5) break;
+    for (const up of [0.8, 1.6]) stone.box(Math.hypot(4, next - foot), 0.2, 0.14, colors.trim, { at: [x + 2, (foot + next) / 2 + up, 0], turn: [0, 0, Math.atan2(next - foot, 4)] });
+    cloth(stone, [[x + 1, foot + 2.1, 0], [x + 2, (foot + next) / 2 + 0.7, 0.1], [x + 3, next + 2.1, 0]], i % 2 ? '#f5e6c8' : '#ff8b45', '#93301f');
+    solids.push({ shape: 'box', x: x + 2, z: 0, halfX: 2, halfZ: 0.14, yaw: 0, bottom: Math.min(foot, next) - 1, top: Math.min(foot, next) + 1.7, rise: 0 });
+  }
+}
+
+/** A wide board of chevrons on the outside of a bend; they point along +x. */
+export function buildTurnBoard({ stone, colors, solids, ground }) {
+  const foot = Math.min(ground(-5, 0), ground(5, 0)), low = foot + 1.4;
+  for (const x of [-5, 0, 5]) {
+    stone.tube(0.2, 0.26, 6.4, 5, '#7d4f38', { at: [x, foot + 2.4, -0.3] });
+    solids.push({ shape: 'cylinder', x, z: -0.3, radius: 0.35, bottom: foot - 1, top: foot + 5 });
+  }
+  stone.box(12, 3.5, 0.24, '#7a2f20', { at: [0, low + 1.75, 0], leaf: 0.6 });
+  for (let i = 0; i < 4; i++) {
+    const x = -5.3 + i * 2.8, y = low + 0.3, high = low + 3.2, middle = low + 1.75;
+    for (const z of [0.16, -0.16]) {
+      cloth(stone, [[x, y, z], [x + 1.2, y, z], [x + 2.5, middle, z], [x + 1.3, middle, z]], '#ffd9a0', '#ffd9a0');
+      cloth(stone, [[x, high, z], [x + 1.3, middle, z], [x + 2.5, middle, z], [x + 1.2, high, z]], '#ffd9a0', '#ffd9a0');
+    }
+  }
+  solids.push({ shape: 'box', x: 0, z: 0, halfX: 6, halfZ: 0.3, yaw: 0, bottom: low, top: low + 3.5, rise: 0 });
+}

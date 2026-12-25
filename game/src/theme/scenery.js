@@ -20,6 +20,9 @@ const meadow = { stone: '#dcc8a0', trim: '#b08a5c', glow: '#ffc45e', moss: '#b9a
 const redrock = { stone: '#c4643f', trim: '#a04a30', glow: '#ffb14a', moss: '#c9803f' };
 const solemn = { stone: '#c9c8c0', trim: '#8f93a0', glow: '#49e4d6', moss: '#9fae7d' };
 
+/** Finger-posts at the forks where the footpaths to the wonders begin. */
+const posts = (batch, colors, places) => many('wayPost', batch, colors, 0, places);
+
 export const scenery = [
   ...chain('relayEast', copper, [[112, 22], [204, -64], [300, -26], [420, -6], [530, -34]]),
   ...chain('relayWest', river, [[-122, 14], [-236, -24], [-356, 4], [-480, 40]]),
@@ -41,19 +44,32 @@ export const scenery = [
   ...many('drownedArch', 'glasswater', river, 0, [[-420, 238, 0.15], [-326, 212, 0.7, 0.9], [-505, 205, -0.6]]),
   ...many('ruinCorner', 'glasswater', river, 6, [[-372, 272, 2.6], [-204, 250, 0.4]]),
   ...many('lowWall', 'glasswater', river, 0, [[-160, 283, 0.1], [-430, 310, 0.5]]),
+  { id: 'jetty', batch: 'glasswater', x: -516, z: 159, model: 'jetty', scale: 1, yaw: 1.87, pad: 0, floor: 0, colors: river },
+  ...many('skerry', 'glasswater', river, 5, [[-424, 100, 0.4, 0.9], [-432, 52, 2, 1.1], [-352, 128, 1.2, 1.2], [-428, 200, 2.8, 0.8], [-300, 196, 0.8]]),
+  ...many('buoy', 'glasswater', river, 0, [[-447, 118], [-437, 146], [-418, 128], [-410, 78], [-388, 112], [-366, 196], [-340, 178], [-322, 190]]).map((buoy) => ({ ...buoy, floor: 0 })),
 
   // Copperwind Terraces: the old raceway between arches of red rock.
   ...many('rockArch', 'copperwind', redrock, 0, [[330, 100, 1.99], [452, -60, 2.93], [500, 112, 0.5, 1.35], [700, 90, 2.4, 1.5], [410, -120, 1.1, 1.2]]),
   ...many('raceGate', 'copperwind', redrock, 0, [[530, 24, 1.72], [220, 128, 1.75]]),
   ...many('flagRow', 'copperwind', redrock, 0, [[277, 122, 0.25], [384, 74, 0.58], [481, 38, 0.1], [571, 7, 0.2]]),
   ...many('grandstand', 'copperwind', redrock, 8, [[536, 54, 3.14], [640, -226, 0]]),
+  ...many('raceFence', 'copperwind', redrock, 0, [[581, -98, 1.22], [560, -106, 1.22], [615, -145, 0.58], [603, -163, 0.58], [625, -177, 0.58], [637, -159, 0.58], [675, -160, -0.53], [686, -179, -0.53], [707, -167, -0.53], [696, -148, -0.53], [741, -115, -0.71], [755, -132, -0.71], [775, -115, -0.71], [761, -98, -0.71], [772, -60, -1.82], [793, -55, -1.82], [787, -29, -1.82], [766, -35, -1.82]]),
+  ...many('turnBoard', 'copperwind', redrock, 0, [[593, -163, 0.58], [680, -199, -0.53], [753, -142, -0.71], [812, -70, -1.82]]),
+  { id: 'aqueduct', batch: 'copperwind', x: 905, z: 10, model: 'aqueduct', scale: 1, yaw: 2.1, pad: 0, colors: redrock },
 
   // Whisperwood: gates over the road, elder pines above the canopy.
   ...many('stoneGate', 'whisperwood', wood, 0, [[0, -250, 0], [30, -350, -0.16], [6.2, -495, 0.31]]),
   ...many('elderPine', 'whisperwood', wood, 0, [[70, -300, 0], [-62, -338, 1], [-75, -520, 2], [92, -478, 3], [132, -640, 4], [-92, -665, 5], [-30, -250, 2.4]]),
   ...many('fallenLog', 'whisperwood', wood, 0, [[14, -395, 0.4], [-14, -494, 1.2], [46, -560, 0.9], [54, -410, 2.1], [-58, -536, 0.2]]),
 
+  // Finger-posts at the forks; the arm points along the path to a wonder.
+  ...posts('sunrise', meadow, [[25, 736, 2.8], [43, 570, -0.4]]),
+  ...posts('glasswater', river, [[-474, 279, -0.9], [-241, 314, -1.4], [-392, 292, 1.6]]),
+  ...posts('copperwind', redrock, [[351, 95, 1.3], [443, 35, -1.2]]),
+  ...posts('whisperwood', wood, [[26, -378, 2.9], [28, -604, 0.1]]),
+  ...posts('sunrise', { ...solemn, moss: meadow.moss }, [[-22, 110, -2.4], [56, -123, -0.6]]).map((post) => ({ ...post, id: `ring-${post.id}` })),
+
   // Heart Ring: standing stones that wake together with it.
-  ...[[7, 213, 0.27], [-7, 217, 0.27], [2, 168, 0], [-14, 168, 0], [11, 101, 0], [-5, 99, 0], [105, 52, -0.3], [91, 48, -0.3], [77, -93, 0.46], [63, -87, 0.46], [37, -163, 0.41], [23, -157, 0.41]]
+  ...[[7, 213, 0.27], [-7, 217, 0.27], [2, 168, 0], [-14, 168, 0], [-24, 86, -0.55], [-44, 97, -0.55], [105, 52, -0.3], [91, 48, -0.3], [77, -93, 0.46], [63, -87, 0.46], [37, -163, 0.41], [23, -157, 0.41]]
     .map(([x, z, yaw], i) => ({ id: `ringStone${i}`, follows: 'heartRing', x, z, model: 'standingStone', scale: 1, yaw, pad: 0, colors: solemn })),
 ];

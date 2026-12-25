@@ -8,8 +8,9 @@ import { buildSteppedFalls } from './fallsModel.js';
 import { buildWindmill } from './windmillModel.js';
 import { buildWindpostCamp } from './campModel.js';
 import { buildElderPine, buildFallenLog, buildStoneGate } from './groveModels.js';
-import { buildDrownedArch, buildLowWall, buildRuinCorner, buildStandingStone } from './ruinModels.js';
-import { buildFlagRow, buildGrandstand, buildRaceGate, buildRockArch } from './racewayModels.js';
+import { buildAqueduct, buildDrownedArch, buildLowWall, buildRuinCorner, buildStandingStone, buildWayPost } from './ruinModels.js';
+import { buildFlagRow, buildGrandstand, buildRaceFence, buildRaceGate, buildRockArch, buildTurnBoard } from './racewayModels.js';
+import { buildBuoy, buildJetty, buildSkerry, buildTideLight } from './shoreModels.js';
 import { buildPennantMast, buildRustedSail, buildSporeLantern, buildSunDial, buildTideOrgan, buildWindChime } from './wonderModels.js';
 
 export const landmarkModels = {
@@ -35,6 +36,14 @@ export const landmarkModels = {
   rockArch: buildRockArch,
   raceGate: buildRaceGate,
   grandstand: buildGrandstand,
+  raceFence: buildRaceFence,
+  turnBoard: buildTurnBoard,
+  aqueduct: buildAqueduct,
+  wayPost: buildWayPost,
+  tideLight: buildTideLight,
+  jetty: buildJetty,
+  buoy: buildBuoy,
+  skerry: buildSkerry,
   windChime: buildWindChime,
   sporeLantern: buildSporeLantern,
   rustedSail: buildRustedSail,
