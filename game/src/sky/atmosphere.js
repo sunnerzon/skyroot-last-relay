@@ -50,7 +50,7 @@ export const airGlsl = /* glsl */ `
   float cloudGap(vec3 at) {
     vec2 p = at.xz * 0.0125 + uTime * vec2(0.012, 0.005);
     float cloud = sin(p.x + 1.7 * sin(p.y * 0.8)) + sin(p.y * 1.3 + 1.3 * sin(p.x * 0.7 + 2.0)) + 0.45 * sin(p.x * 2.9 - p.y * 2.3);
-    return max(smoothstep(-0.75, 0.1, cloud), smoothstep(110.0, 35.0, distance(at.xz, uFocus.xz)));
+    return max(smoothstep(-1.1, -0.3, cloud), smoothstep(110.0, 35.0, distance(at.xz, uFocus.xz)));
   }
 
   /** Sun that slips between the crowns and lands on the forest floor. */
@@ -69,7 +69,7 @@ export const airGlsl = /* glsl */ `
     float rays = sin(turn * 13.0 + walk) + sin(turn * 23.0 - walk * 1.7 + 2.0) * 0.8 + sin(turn * 41.0 + walk * 2.3) * 0.4;
     float toSun = 0.5 + 0.5 * dot(dir, uSunDirection);
     float depth = smoothstep(6.0, 60.0, far) * smoothstep(-0.25, 0.12, dir.y);
-    return uGlow * uDaylight * (smoothstep(0.3, 1.9, rays) * 0.5 + 0.12) * depth * grove * toSun * toSun;
+    return mix(uGlow, vec3(1.0, 0.95, 0.7), 0.5) * uDaylight * smoothstep(0.4, 2.0, rays) * 0.5 * depth * grove * toSun * toSun;
   }
 
   vec3 skyGradient(vec3 dir) {
@@ -91,19 +91,19 @@ export const airGlsl = /* glsl */ `
     vec3 air = skyGradient(normalize(vec3(dir.x, max(dir.y, 0.0) * 0.5 + 0.015, dir.z)));
     // Far land leans to the blue overhead, so its outline parts from the pale sky.
     vec3 distant = mix(air, uZenith * 1.15, 0.36 * (1.0 - beyond));
-    float mist = insideGrove(worldPosition) * (0.02 + 0.5 * (1.0 - exp(-max(far - 7.0, 0.0) * 0.008)));
+    float mist = insideGrove(worldPosition) * (0.02 + 0.56 * (1.0 - exp(-max(far - 9.0, 0.0) * 0.011)));
     return mix(mix(color, groveLight(), mist), distant, max(amount, beyond)) + sunShafts(dir, far);
   }
 `;
 
 /** Clouds dim the sun, flecks fall through the crowns, a lamp glows on the traveller. */
 const litThroughAir = /* glsl */ `#include <lights_fragment_end>
-  reflectedLight.directDiffuse *= mix(0.3, 1.0, cloudGap(vAirPosition));
+  reflectedLight.directDiffuse *= mix(0.36, 1.0, cloudGap(vAirPosition));
   float shelter = insideGrove(vAirPosition), dark = clamp(1.0 - uDaylight.g * 1.1, 0.0, 1.0);
   vec3 fromLamp = vAirPosition - uFocus;
-  float lamp = exp(-dot(fromLamp, fromLamp) / 130.0) * max(shelter, dark);
-  reflectedLight.indirectDiffuse *= 1.0 + lamp * vec3(1.9, 1.6, 1.1);
-  reflectedLight.directDiffuse += diffuseColor.rgb * uGlow * uDaylight * sunFleck(vAirPosition) * shelter * 0.9;`;
+  float lamp = exp(-dot(fromLamp, fromLamp) / 240.0) * max(shelter, dark);
+  reflectedLight.indirectDiffuse *= 1.0 + lamp * vec3(4.4, 3.4, 1.7);
+  reflectedLight.directDiffuse += diffuseColor.rgb * uGlow * uDaylight * sunFleck(vAirPosition) * shelter * 3.4;`;
 
 export const valueNoiseGlsl = /* glsl */ `
   float hash21(vec2 p) {

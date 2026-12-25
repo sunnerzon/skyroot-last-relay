@@ -9,7 +9,7 @@ const SCARF_LINKS = 6;
 /** Light along the outline and in the folds, so the traveller stands out anywhere. */
 const outline = /* glsl */ `
   float rim = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.5);
-  totalEmissiveRadiance += (diffuseColor.rgb * 0.22 + uGlow * rim * 0.3) * (0.3 + 0.7 * uDaylight);`;
+  totalEmissiveRadiance += (diffuseColor.rgb * 0.22 + uGlow * rim * (0.25 + 0.75 * max(dot(normal, (viewMatrix * vec4(uSunDirection, 0.0)).xyz), 0.0))) * (0.3 + 0.7 * uDaylight);`;
 
 /** Open cone of cloth centred on the back (+z); `half` is half its angle. */
 const sheet = (top, bottom, height, half) => new THREE.CylinderGeometry(top, bottom, height, 14, 1, true, -half, half * 2);

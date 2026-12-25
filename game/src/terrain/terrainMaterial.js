@@ -99,12 +99,13 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       vec3 lean = vec3(0.0);
       if (bare > 0.0 && viewDistance < 1600.0) {
         float clear = smoothstep(1600.0, 700.0, viewDistance);
-        vec3 bent = vAirPosition + (coarse - 0.5) * 5.0;
-        vec4 block = blocksAt(bent / vec3(13.0, 17.0, 13.0));
-        vec4 chip = blocksAt(bent / vec3(4.3, 5.2, 4.3));
+        vec4 block = blocksAt(vAirPosition / vec3(15.0, 19.0, 15.0));
+        vec4 chip = blocksAt(vAirPosition / vec3(5.3, 4.2, 5.3));
         float close = smoothstep(420.0, 120.0, viewDistance);
         lean = (block.xyz * 1.25 + chip.xyz * 0.6 * close) * clear * bare;
-        cliff *= mix(1.0, (0.92 + block.x * 0.34) * mix(0.62, 1.0, block.w) * mix(1.0, mix(0.78, 1.0, chip.w), close), clear);
+        // Each face takes its own share of warm light or cool shade.
+        float face = clamp(0.5 + block.x * 0.9 + chip.x * 0.4 * close, 0.0, 1.0);
+        cliff *= mix(vec3(1.0), mix(vec3(0.55, 0.6, 0.82), vec3(1.26, 1.17, 1.04), face) * mix(0.78, 1.0, block.w) * mix(1.0, mix(0.88, 1.0, chip.w), close), clear);
       }
       // Turf hangs bright over the edge and the stone right under it lies in shade.
       soil *= 1.0 + 0.16 * smoothstep(0.12, 0.34, steep);

@@ -48,7 +48,7 @@ function windPine(far) {
 
 const copperShrub = (far) => createCardGeometry('copperShrub', 1.75, far ? [0.2, 1.8] : [0.1, 1.15, 2.2], { tilt: far ? 0 : 0.22, footShade: 0.6 });
 
-const goldGrass = (far) => createCardGeometry('goldGrass', 1.25, far ? [0.3] : [0, 1.05, 2.1], { tilt: far ? 0 : 0.16, footShade: 0.7 });
+const goldGrass = (far) => createCardGeometry('goldGrass', 1.25, far ? [0.3] : [0, 1.05, 2.1], { tilt: far ? 0 : 0.16, footShade: 0.8, lift: far ? 1.7 : 1.35 });
 
 /** A pointed six-sided crystal leaning away from the middle of its cluster. */
 export function crystalShard(b, x, z, height, radius, lean, heading) {
@@ -119,9 +119,9 @@ function meadowFlower(far) {
  */
 export const plantKinds = {
   windPine: { build: windPine, tint: 'foliage', tree: true, bent: true, near: 120, far: 1300, size: [0.7, 1.55], trunk: 0.45, top: 6, maxSlope: 0.85, shore: 1.8 },
-  copperShrub: { build: copperShrub, tint: 'foliage', patch: 38, near: 70, far: 420, size: [0.7, 1.7], trunk: 0, maxSlope: 0.95, shore: 1.3 },
-  goldGrass: { build: goldGrass, tint: 'foliage', patch: 30, flat: true, near: 45, far: 190, size: [0.65, 1.35], trunk: 0, maxSlope: 0.8, shore: 1.2 },
-  meadowFlower: { build: meadowFlower, tint: 'foliage', patch: 24, flat: true, near: 40, far: 110, size: [0.8, 1.5], trunk: 0, maxSlope: 0.7, shore: 1.2 },
+  copperShrub: { build: copperShrub, tint: 'foliage', patch: 38, near: 70, far: 560, size: [0.7, 1.7], trunk: 0, maxSlope: 0.95, shore: 1.3 },
+  goldGrass: { build: goldGrass, tint: 'foliage', patch: 21, flat: true, near: 45, far: 340, size: [0.65, 1.35], trunk: 0, maxSlope: 0.8, shore: 1.2 },
+  meadowFlower: { build: meadowFlower, tint: 'foliage', patch: 24, flat: true, near: 36, far: 150, size: [0.8, 1.5], trunk: 0, maxSlope: 0.7, shore: 1.2 },
   crystal: { build: crystal, tint: 'foliage', patch: 46, near: 130, far: 600, size: [0.6, 1.9], trunk: 0.7, top: 2.6, maxSlope: 0.7, shore: 1 },
   boulder: { build: boulder, tint: 'rock', near: 110, far: 520, size: [0.6, 3], trunk: 1.05, top: 1.15, maxSlope: 1.3, shore: -0.8 },
   column: { build: column, tint: 'rock', near: 220, far: 1100, size: [0.8, 2.3], trunk: 1.7, top: 6.7, maxSlope: 0.5, shore: 2 },
