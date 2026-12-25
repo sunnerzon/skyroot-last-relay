@@ -6,9 +6,9 @@ import { arcBlock, arcInlay, lampPost, pillar, socketPedestal, stairs, taperedSh
 const PLINTH = 2.4;
 
 /** Two facing crescents that turn around the lamp once the tower has power. */
-function crescentBlades(addMoving, { y, radius, tilt }, color, trim, glowColor) {
+function crescentBlades(addMoving, { y, radius, tilt, facing = 0 }, color, trim, glowColor) {
   addMoving({
-    at: [0, y, 0], spin: [0, 0.7, 0], turn: [tilt, 0, 0], powered: true,
+    at: [0, y, 0], spin: [0, 0.7, 0], turn: [tilt, facing, 0], powered: true,
     build(stone, glow) {
       for (const side of [0, Math.PI]) {
         const arc = { centre: [0, 0, 0], from: side + 0.35, to: side + Math.PI - 0.35 };
@@ -73,7 +73,7 @@ export function buildCopperwindRelay(parts) {
   taperedShaft(stone, { bottom: 18.5, top: 26.5, wide: 2, narrow: 1.2, courses: 3, sides: 6 }, '#d98d60');
   bands(stone, glow, [21.5, 25.5], (y) => 4.2 - y * 0.11, colors);
   lamp(stone, glow, 30, colors);
-  crescentBlades(addMoving, { y: 30, radius: 6.8, tilt: -0.22 }, '#e8a878', colors.trim, colors.glow);
+  crescentBlades(addMoving, { y: 30, radius: 6.8, tilt: -0.22, facing: 1.2 }, '#e8a878', colors.trim, colors.glow);
   solids.push({ shape: 'cylinder', x: 0, z: 0, radius: 5.8, bottom: 0, top: 7 }, { shape: 'cylinder', x: 0, z: 0, radius: 4.4, bottom: 6, top: 13 }, { shape: 'cylinder', x: 0, z: 0, radius: 3.2, bottom: 12, top: 26 });
   anchors.lamp = [0, 30, 0];
 }

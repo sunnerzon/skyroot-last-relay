@@ -12,7 +12,7 @@ const chain = (follows, colors, places) => places.map(([x, z], i) => (
 ));
 
 export const scenery = [
-  ...chain('relayEast', copper, [[122, 22], [204, -64], [300, -26], [420, -6], [530, -34]]),
+  ...chain('relayEast', copper, [[112, 22], [204, -64], [300, -26], [420, -6], [530, -34]]),
   ...chain('relayWest', river, [[-122, 14], [-236, -24], [-356, 4], [-480, 40]]),
   ...chain('relayNorth', wood, [[-60, -190], [90, -330], [-40, -560]]),
   { id: 'millMesa', x: 240, z: -22, model: 'windmill', scale: 1.15, yaw: 2.6, pad: 14, colors: copper },

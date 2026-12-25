@@ -5,6 +5,7 @@ import { lerp, smoothstep, clamp } from '../core/math.js';
 const SAMPLE_SPACING = 6;
 const BRIDGE_CLEARANCE = 9;
 const REACH = 30;
+const JUNCTION = 8;
 
 function sampleCurve(points) {
   const samples = [];
@@ -41,6 +42,14 @@ function visitNearby(samples, stride, cellSize, origin, visit) {
   }
 }
 
+/** A road that branches off an earlier one starts at that road's height. */
+function joinHeights(start, earlier) {
+  for (const { samples } of earlier) {
+    for (const s of samples) if (Math.hypot(s.x - start.x, s.z - start.z) < JUNCTION) return s.height;
+  }
+  return start.height;
+}
+
 function findBridges(road) {
   const bridges = [];
   let run = null;
@@ -58,20 +67,22 @@ function findBridges(road) {
 /** Levels `heights` along the routes and returns roads, bridges and reach. */
 export function buildRoads(routes, heights, stride, cellSize, heightAt) {
   const origin = -((stride - 1) * cellSize) / 2;
-  const roads = routes.map((route) => {
+  const roads = [];
+  for (const route of routes) {
     const samples = sampleCurve(route.points);
     for (const s of samples) {
       const ground = heightAt(s.x, s.z);
       s.overWater = ground < 0.6;
       s.height = Math.max(ground, BRIDGE_CLEARANCE);
     }
+    samples[0].height = joinHeights(samples[0], roads);
     for (let pass = 0; pass < 60; pass++) {
       for (let i = 1; i < samples.length - 1; i++) {
         samples[i].height = lerp(samples[i].height, (samples[i - 1].height + samples[i + 1].height) / 2, 0.85);
       }
     }
-    return { id: route.id, width: route.width, samples };
-  });
+    roads.push({ id: route.id, width: route.width, samples });
+  }
 
   const nearest = new Float32Array(stride * stride).fill(REACH);
   const target = new Float32Array(stride * stride);
