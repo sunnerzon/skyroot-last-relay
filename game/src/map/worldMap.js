@@ -134,7 +134,7 @@ export function createWorldMap(panel, { size, image, explored, regions, landmark
     context.globalAlpha = 0.72;
     context.letterSpacing = '3px';
     for (const region of regions) {
-      const [x, z] = region.centre, at = toScreen(x, z - region.radius * 0.42); // clear of any landmark at the centre
+      const [x, z] = region.centre, at = toScreen(x + (region.nameShift ?? 0), z - region.radius * 0.42); // clear of any landmark at the centre
       if (explored.isSeen(x, z)) drawLabel(context, region.name.toUpperCase(), at.u, at.v, `600 ${clamp(11 + view.zoom * 2.4, 12, 20)}px ${font}`, colors.ink, colors.paper);
     }
     context.restore();

@@ -30,6 +30,7 @@ body {
 
 /* Quest line and the three towers */
 .quest { position: absolute; top: var(--edge-y); left: var(--edge-x); max-width: min(380px, 40vw); }
+.quest::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -70px -90px; background: radial-gradient(closest-side, rgba(16, 30, 38, 0.55), rgba(16, 30, 38, 0.35) 55%, transparent); }
 .quest-line { font-size: 19px; font-weight: 700; line-height: 1.25; }
 .quest-more { display: flex; align-items: center; gap: 12px; min-height: 22px; margin-top: 4px; color: var(--amber); font-weight: 650; font-variant-numeric: tabular-nums; }
 .quest-more:empty { display: none; }
@@ -49,11 +50,11 @@ body {
 .minimap { position: absolute; top: var(--edge-y); right: var(--edge-x); width: 176px; height: 176px; }
 
 /* Broadcasts, prompts and short notes */
-.place { position: absolute; top: 17%; left: 50%; width: min(620px, 80vw); text-align: center; opacity: 0; transform: translate(-50%, -8px); transition: opacity 0.5s, transform 0.5s; }
+.place { position: absolute; top: calc(var(--edge-y) + 62px); left: 50%; width: min(620px, 80vw); text-align: center; opacity: 0; transform: translate(-50%, -8px); transition: opacity 0.5s, transform 0.5s; }
 .place.shown { opacity: 1; transform: translate(-50%, 0); }
 .place-kicker { font-size: 14px; font-weight: 650; }
 .place-name { font-size: 27px; font-weight: 700; line-height: 1.2; }
-.place.discovery .place-name { font-size: clamp(30px, 3.2vw, 46px); }
+.place.discovery .place-name { font-size: clamp(28px, 2.6vw, 38px); }
 .place.discovery .place-kicker { color: var(--amber); }
 .place-words { font-size: 15px; }
 .prompt, .note { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity 0.18s; }

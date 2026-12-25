@@ -9,10 +9,11 @@
 //          cliff     0..1 gentle beach .. sheer coast
 // ground:  low/high  two ground tones mixed by noise and height
 //          rock, sand, forest (tint under dense trees), snowLine (m or null)
+// nameShift  metres the name moves east on the map, clear of the wind river
 // flora:   plants per hectare, by plant model name (see flora/plantModels.js)
 export const regions = [
   {
-    id: 'sunriseRidge', name: 'Sunrise Ridge', centre: [140, 660], radius: 640,
+    id: 'sunriseRidge', name: 'Sunrise Ridge', centre: [140, 660], radius: 640, nameShift: 210,
     terrain: { base: 34, relief: 17, hillSize: 360, ridge: 0, ridgeSize: 500, terrace: 0, stepHeight: 10, roughness: 0.6, cliff: 0.5 },
     ground: { low: '#cf9a3e', high: '#f2c25c', rock: '#c9a27c', sand: '#ecd3a0', forest: '#a8713a', snowLine: null },
     flora: { windPine: 3, copperShrub: 22, goldGrass: 130, meadowFlower: 90, boulder: 2.4, grass: 1 },

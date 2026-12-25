@@ -3,6 +3,7 @@
 import { Vector2 } from 'three';
 import { emptyIntent } from '../input/playerInput.js';
 import { createRandom } from '../core/random.js';
+import { LESSONS } from '../quest/questDirector.js';
 
 const STEP = 1 / 60;
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -14,12 +15,23 @@ const actions = {
   ride: () => ({ moveY: 1 }),
 };
 
+/** The quest as it stands in the scene, in the form a saved journey has. */
+function progressOf({ lit, holds = [], shards, seedLit = false }, { sites, state }) {
+  const won = sites.cores.filter(({ id, relay }) => lit.includes(relay) || holds.includes(id));
+  return {
+    cores: won.map(({ id }) => id), relays: lit, shards: sites.shards.slice(0, shards).map(({ id }) => id),
+    seedLit, camp: state.camp, lesson: LESSONS.done, elapsed: 0, falls: 0,
+  };
+}
+
 function prepare(scene, { session, world, screen }) {
-  const { traveller, skiff, journey, explored } = session, { at, yaw, act } = scene;
+  const { traveller, skiff, journey, explored, quest, energy } = session, { at, yaw, act } = scene;
   session.begin();
   world.dayCycle.hour = scene.hour;
   scene.found.forEach((id) => journey.discovered.add(id));
-  for (const [id, amount] of Object.entries(scene.power || {})) world.landmarkField.setPower(id, amount);
+  quest.restore(progressOf(scene, quest));
+  energy.widen(scene.shards);
+  energy.fill();
   traveller.placeAt(at.x, at.z, yaw);
   journey.region = world.regionField.regionAt(at.x, at.z); // no title across the view
   screen.notes.hush();
