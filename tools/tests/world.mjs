@@ -1,0 +1,112 @@
+// World: what is drawn, what is solid and what the maps show are the same
+// place, and every landmark stays affordable to draw.
+import { openTest } from './testPage.mjs';
+
+export async function world({ openGame, check, expect, metres }) {
+  const game = await openGame({ width: 960, height: 540 });
+  const page = await openTest(game);
+
+  await check('drawn terrain matches collision height', async () => {
+    const match = await page.evaluate(async () => {
+      const THREE = await import('three');
+      const { theme, session, world, stage, view, draw } = window.__game, { traveller } = session;
+      const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0);
+      let worst = 0, hits = 0, missed = 0;
+      for (const mark of theme.landmarks) {
+        traveller.placeAt(mark.x + 60, mark.z + 60, 0);
+        view.settle();
+        draw();
+        const ground = [];
+        stage.scene.traverse((node) => { if (node.name === 'terrain' && node.visible) ground.push(node); });
+        for (let i = 0; i < 24; i++) {
+          const x = traveller.position.x + Math.cos(i * 2.4) * i * 1.3, z = traveller.position.z + Math.sin(i * 2.4) * i * 1.3;
+          ray.set(new THREE.Vector3(x, 900, z), down);
+          const hit = ray.intersectObjects(ground, false)[0];
+          if (!hit) { missed += 1; continue; }
+          hits += 1;
+          worst = Math.max(worst, Math.abs(hit.point.y - world.heightField.groundHeight(x, z)));
+        }
+      }
+      return { worst, hits, missed };
+    });
+    expect(match.missed === 0 && match.worst < 0.05, JSON.stringify(match));
+    return `${match.hits} points, worst ${(match.worst * 100).toFixed(1)} cm`;
+  });
+
+  await check('map positions match the world', async () => {
+    const map = await page.evaluate(() => {
+      const { theme, session, screen, loop, world } = window.__game;
+      session.begin();
+      loop.play();
+      loop.openMap();
+      const canvas = document.querySelector('.world-map canvas'), box = canvas.getBoundingClientRect();
+      let drift = 0;
+      for (const mark of theme.landmarks) {
+        const at = screen.worldMap.toScreen(mark.x, mark.z), back = screen.worldMap.toWorld(at.u, at.v);
+        drift = Math.max(drift, Math.hypot(back.x - mark.x, back.z - mark.z));
+      }
+      // Colours on the uncovered map: water must be drawn exactly where the world has water.
+      session.explored.fromText('f'.repeat(session.explored.toText().length));
+      screen.worldMap.hide();
+      screen.worldMap.show(session.where(), 1, { x: 0, z: 0 });
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height), ratio = canvas.width / box.width;
+      let wrong = 0, seen = 0;
+      for (let i = 0; i < 600; i++) {
+        const x = (((i * 0.618034) % 1) - 0.5) * 3600, z = (((i * 0.414214) % 1) - 0.5) * 3600;
+        const depth = world.heightField.waterLevel(x, z) - world.heightField.groundHeight(x, z);
+        if (Math.abs(depth) < 6 || theme.landmarks.some((mark) => Math.hypot(mark.x - x, mark.z - z) < 260)) continue;
+        const at = screen.worldMap.toScreen(x, z), pixel = (Math.round(at.v * ratio) * canvas.width + Math.round(at.u * ratio)) * 4;
+        const red = data[pixel], blue = data[pixel + 2];
+        seen += 1;
+        if ((blue > red + 12) !== depth > 0) wrong += 1;
+      }
+      return { drift, wrong, seen, left: box.left, top: box.top };
+    });
+    expect(map.drift < 0.01 && map.seen > 150, JSON.stringify(map));
+    expect(map.wrong / map.seen < 0.03, `${map.wrong} of ${map.seen} points show the wrong kind of ground`);
+    await game.waitUntil(page, () => !document.pointerLockElement);
+    // A real click must put the marker at the place under the pointer.
+    const target = await page.evaluate(() => window.__game.screen.worldMap.toScreen(500, 600));
+    await page.mouse.click(map.left + Math.round(target.u), map.top + Math.round(target.v));
+    const miss = await page.evaluate(() => {
+      const { journey } = window.__game.session;
+      return journey.waypoint ? Math.hypot(journey.waypoint.x - 500, journey.waypoint.z - 600) : Infinity;
+    });
+    expect(miss < 12, `marker landed ${miss} m away`);
+    return `${map.seen} ground samples, ${map.wrong} differ; marker ${metres(miss)} off`;
+  });
+
+  await check('landmarks are discovered on arrival', async () => {
+    const found = await page.evaluate(() => {
+      const { theme, session, play, loop } = window.__game;
+      loop.closeMap();
+      session.begin();
+      const before = session.journey.discovered.size;
+      for (const mark of theme.landmarks) {
+        session.traveller.placeAt(mark.x + mark.discoverRadius * 0.7, mark.z, 0);
+        play(0.1);
+      }
+      return { before, after: session.journey.discovered.size, all: theme.landmarks.length };
+    });
+    expect(found.before === 0 && found.after === found.all, JSON.stringify(found));
+    return `${found.after} of ${found.all}`;
+  });
+
+  await check('cost at each landmark', async () => {
+    const costs = await page.evaluate(() => {
+      const { theme, session, view, draw, world } = window.__game;
+      world.dayCycle.hour = 10;
+      return theme.landmarks.map((mark) => {
+        const away = Math.hypot(mark.x, mark.z) || 1, yaw = Math.atan2(mark.x, mark.z);
+        session.traveller.placeAt(mark.x + (mark.x / away) * 90, mark.z + (mark.z / away) * 90, yaw);
+        view.settle(yaw);
+        return draw();
+      });
+    });
+    const most = (name) => Math.max(...costs.map((cost) => cost[name]));
+    expect(most('calls') < 600 && most('triangles') < 3_000_000, JSON.stringify(costs));
+    return `at most ${most('triangles')} triangles, ${most('calls')} draw calls`;
+  });
+
+  await game.close();
+}
