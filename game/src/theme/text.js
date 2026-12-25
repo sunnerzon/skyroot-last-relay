@@ -69,7 +69,6 @@ export const text = {
     trialLost: {
       gateRun: 'Too slow. The gates have reset.',
       wispChase: 'The wisp went back. Find it again.',
-      glideCatch: 'The core drifted back.',
     },
     returned: { water: 'The river carried you back', fall: 'The wind caught you', border: 'The mist turned you around' },
     returnedTo: (name) => `Back at ${name}. Nothing lost.`,

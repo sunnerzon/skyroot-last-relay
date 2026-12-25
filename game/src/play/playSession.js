@@ -72,8 +72,10 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
     return false;
   }
   function callSkiff() {
-    if (canCallSkiff()) skiff.call(traveller.position);
-    onQuest?.({ type: skiff.coming ? 'skiffComing' : 'skiffTooFar' });
+    if (skiffInReach()) return;
+    const heard = canCallSkiff();
+    if (heard) skiff.call(traveller.position);
+    onQuest?.({ type: heard ? 'skiffComing' : 'skiffTooFar' });
   }
 
   function skiffInReach() {
