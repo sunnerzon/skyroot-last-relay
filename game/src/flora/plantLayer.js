@@ -10,8 +10,8 @@ const VIEW_MARGIN = 0.32; // radians kept outside the view, so turning is safe
 const MOVE_STEP = 5, TURN_STEP = 0.16;
 const FAR_LIMIT = Math.max(...Object.values(plantKinds).map((kind) => kind.far));
 
-export const swayHead = 'attribute float leaf;';
-export const swayMove = /* glsl */ `
+const swayHead = 'attribute float leaf;';
+const swayMove = /* glsl */ `
   #ifdef USE_INSTANCING_COLOR
     vColor.rgb = mix(color.rgb, vColor.rgb, leaf);
   #endif

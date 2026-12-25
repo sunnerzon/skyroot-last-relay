@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { giveAir } from '../sky/atmosphere.js';
 
-export const SCARF_LINKS = 6;
+const SCARF_LINKS = 6;
 
 /** Open cone of cloth centred on the back (+z); `half` is half its angle. */
 const sheet = (top, bottom, height, half) => new THREE.CylinderGeometry(top, bottom, height, 14, 1, true, -half, half * 2);
