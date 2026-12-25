@@ -53,7 +53,8 @@ export const scenery = [
   ...many('raceGate', 'copperwind', redrock, 0, [[530, 24, 1.72], [220, 128, 1.75]]),
   ...many('flagRow', 'copperwind', redrock, 0, [[277, 122, 0.25], [384, 74, 0.58], [481, 38, 0.1], [571, 7, 0.2]]),
   ...many('grandstand', 'copperwind', redrock, 8, [[536, 54, 3.14], [640, -226, 0]]),
-  ...many('raceFence', 'copperwind', redrock, 0, [[581, -98, 1.22], [560, -106, 1.22], [615, -145, 0.58], [603, -163, 0.58], [625, -177, 0.58], [637, -159, 0.58], [675, -160, -0.53], [686, -179, -0.53], [707, -167, -0.53], [696, -148, -0.53], [741, -115, -0.71], [755, -132, -0.71], [775, -115, -0.71], [761, -98, -0.71], [772, -60, -1.82], [793, -55, -1.82], [787, -29, -1.82], [766, -35, -1.82]]),
+  // Rails stand on the inside of the track only: a skiff that drifts wide finds nothing in its way.
+  ...many('raceFence', 'copperwind', redrock, 0, [[581, -98, 1.22], [615, -145, 0.58], [637, -159, 0.58], [675, -160, -0.53], [696, -148, -0.53], [741, -115, -0.71], [761, -98, -0.71], [772, -60, -1.82], [766, -35, -1.82]]),
   ...many('turnBoard', 'copperwind', redrock, 0, [[593, -163, 0.58], [680, -199, -0.53], [753, -142, -0.71], [812, -70, -1.82]]),
   { id: 'aqueduct', batch: 'copperwind', x: 905, z: 10, model: 'aqueduct', scale: 1, yaw: 2.1, pad: 0, colors: redrock },
 
