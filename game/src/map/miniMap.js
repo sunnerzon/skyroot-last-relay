@@ -43,7 +43,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       return { x: middle + dx * kept, y: middle + dy * kept, outside: length > rim };
     };
     for (const mark of landmarks) {
-      const at = place(mark.x, mark.z), radius = at.outside ? 7 : 10;
+      const at = place(mark.x, mark.z), radius = at.outside ? 9 : 13;
       if (questLayer.drawMark(context, at.x, at.y, radius, mark)) continue;
       if (!at.outside) drawLandmark(context, at.x, at.y, radius, mark, journey.discovered.has(mark.id), colors);
     }
@@ -55,9 +55,9 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       const at = place(journey.waypoint.x, journey.waypoint.z);
       drawWaypoint(context, at.x, at.y + 5, 9, colors.waypoint, colors.paper);
     }
-    questLayer.drawGoal(context, place, 8);
+    questLayer.drawGoal(context, place, 11);
     drawLabel(context, north, middle, 11, '700 12px sans-serif', colors.ink, colors.paper);
-    drawArrow(context, middle, middle, 9, player.yaw, colors.player, colors.paper);
+    drawArrow(context, middle, middle, 13, player.yaw, colors.player, colors.paper);
   }
 
   return { update };

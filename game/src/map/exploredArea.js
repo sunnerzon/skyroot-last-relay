@@ -3,7 +3,7 @@
 import { smoothstep } from '../core/math.js';
 
 const CELLS = 64;
-export const COVER_OPACITY = 0.4, COVER_COLOR = '#e4ece6'; // mist, thin enough to see land and roads through
+export const COVER_OPACITY = 0.3, COVER_COLOR = '#e4ece6'; // mist, thin enough to see land and roads through
 
 export function createExploredArea(size) {
   const seen = new Uint8Array(CELLS * CELLS);

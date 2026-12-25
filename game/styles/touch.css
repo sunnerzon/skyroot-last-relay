@@ -11,39 +11,22 @@
 .touch-run { right: calc(var(--edge-x) + 98px); bottom: var(--edge-y); width: 66px; height: 66px; }
 .touch-use { right: calc(var(--edge-x) + 82px); bottom: calc(var(--edge-y) + 76px); width: 70px; height: 70px; }
 .touch-use.ready { border-color: var(--amber); background: var(--amber); color: var(--ink); }
-.touch-map, .touch-pause { top: var(--edge-y); width: 48px; height: 48px; font-size: 12px; }
-.touch-pause { right: calc(var(--edge-x) + 116px); }
-.touch-map { right: calc(var(--edge-x) + 170px); }
 .touch .hud.finale ~ .touch-layer .touch-button:not(.touch-jump) { visibility: hidden; }
 
-.touch { --edge-y: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom)); }
+.touch-map, .touch-pause { top: var(--edge-y); width: 44px; height: 44px; font-size: 12px; }
+.touch-pause { right: calc(var(--edge-x) + var(--mini) + 8px); }
+.touch-map { right: calc(var(--edge-x) + var(--mini) + 58px); }
 .touch .hints { display: none; }
-.touch .quest { max-width: 290px; }
-.touch .quest-line { font-size: 16px; }
-.touch .towers { gap: 13px; margin-top: 7px; }
-.touch .tower .icon { width: 22px; height: 22px; }
-.touch .tower-core .icon { width: 17px; height: 17px; }
-.touch .tower-name { font-size: 11px; }
-.touch .minimap { width: 106px; height: 106px; }
-.touch .compass { width: min(210px, 24vw); }
-.touch .gauge { bottom: auto; top: calc(var(--edge-y) + 114px); width: 150px; }
-.touch .gauge-head { margin-bottom: 4px; font-size: 12px; }
-.touch .gauge-bar { height: 7px; }
-.touch .trial { gap: 0 10px; padding: 6px 14px 6px 10px; }
-.touch .trial-sign .icon { width: 36px; height: 36px; }
-.touch .trial-name { font-size: 12px; }
-.touch .trial-count { font-size: 25px; }
-.touch .trial-clock { font-size: 36px; }
-.touch .trial-warn { font-size: 14px; }
-.touch .on-trial .place { top: 42%; }
-.touch .place { top: 23%; width: 44vw; }
-.touch .place-name { font-size: 21px; }
-.touch .place.discovery .place-name { font-size: 25px; }
-.touch .place-words { font-size: 13px; }
+.touch .gauge { bottom: auto; top: calc(var(--edge-y) + var(--mini) + 12px); width: 110px; padding: 3px 7px 6px; }
+.touch .gauge-head { gap: 4px; margin-bottom: 3px; font-size: 12px; }
+.touch .gauge-head .icon { display: none; }
 .touch .prompt { bottom: 21%; padding: 8px 14px; font-size: 15px; }
+.touch .note { bottom: 9%; }
 .touch .prompt kbd { display: none; }
-.touch .note { bottom: 9%; font-size: 13px; }
 .touch .skip { right: auto; left: 50%; transform: translateX(-50%); }
+
+.touch .map-more { min-height: 44px; }
+.touch .map-more kbd { display: none; }
 
 .touch .title-panel { top: 4vh; }
 .touch .title h1 { font-size: clamp(38px, 6vw, 80px); }
@@ -55,12 +38,12 @@
 .touch .title[data-mode="loading"] .touch-words { visibility: hidden; }
 .touch .title.paused .title-panel { transform: translate(-50%, -52%); }
 .touch .results dl { margin: 14px 0; padding: 10px 0; }
-.touch .map-hint { font-size: 12px; }
 
 @media (max-width: 700px) and (orientation: portrait) {
-  .touch .compass { display: none; }
-  .touch .quest { max-width: 48vw; }
-  .touch .touch-map { right: var(--edge-x); top: calc(var(--edge-y) + 160px); }
-  .touch .touch-pause { right: calc(var(--edge-x) + 58px); top: calc(var(--edge-y) + 160px); }
-  .touch .place { top: 34%; width: 84vw; }
+  .touch .touch-map { right: var(--edge-x); }
+  .touch .touch-pause { right: calc(var(--edge-x) + 50px); }
+  .touch :is(.touch-map, .touch-pause) { top: calc(var(--edge-y) + var(--mini) + 4px); }
+  .touch .gauge { top: calc(var(--edge-y) + var(--mini) + 54px); width: 105px; }
+  .touch .prompt { bottom: 25%; }
+  .touch .note { bottom: 21%; }
 }

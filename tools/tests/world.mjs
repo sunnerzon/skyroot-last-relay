@@ -56,9 +56,9 @@ export async function world({ openGame, check, expect, metres }) {
         const depth = world.heightField.waterLevel(x, z) - world.heightField.groundHeight(x, z);
         if (Math.abs(depth) < 6 || theme.landmarks.some((mark) => Math.hypot(mark.x - x, mark.z - z) < 260)) continue;
         const at = screen.worldMap.toScreen(x, z), pixel = (Math.round(at.v * ratio) * canvas.width + Math.round(at.u * ratio)) * 4;
-        const red = data[pixel], blue = data[pixel + 2];
+        const [red, green, blue] = data.subarray(pixel, pixel + 3); // only water is mostly blue
         seen += 1;
-        if ((blue > red + 12) !== depth > 0) wrong += 1;
+        if ((blue > red + 12 && blue > green) !== depth > 0) wrong += 1;
       }
       return { drift, wrong, seen, left: box.left, top: box.top };
     });

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { element, onChange } from './element.js';
 import { icon } from './icons.js';
+import { readable } from './distance.js';
 
 const SIGNS = { glideCatch: 'tide', gateRun: 'gate', wispChase: 'wisp', wonder: 'wonder' };
 const LIFT = { glideCatch: 0, gateRun: 4.5, wispChase: 0 };
@@ -18,13 +19,13 @@ export function createGoalMarker(root, { theme }) {
   });
   const away = onChange((metres) => { far.textContent = theme.text.metres(metres); });
 
-  /** `goal` is { kind, target } or null. */
+  /** `goal` is { kind, target, metres } or null; without `metres` the distance over ground is told. */
   function update(goal, position, camera) {
     const distance = goal ? Math.hypot(goal.target.x - position.x, goal.target.z - position.z) : 0;
     root.hidden = !goal || distance < NEAR;
     if (root.hidden) return;
     choose(goal.kind);
-    away(distance > 100 ? Math.round(distance / 10) * 10 : Math.round(distance));
+    away(readable(goal.metres ?? distance));
     spot.set(goal.target.x, goal.target.y + (LIFT[goal.kind] ?? 3), goal.target.z).applyMatrix4(camera.matrixWorldInverse);
     const behind = spot.z > -0.1, side = { x: spot.x, y: spot.y };
     spot.applyMatrix4(camera.projectionMatrix);

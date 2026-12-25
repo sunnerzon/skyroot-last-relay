@@ -32,40 +32,53 @@ export function createQuestLayer({ theme, session }) {
     }
   }
 
+  const isRelay = ({ id }) => relays.includes(id);
+
   /** Draws `mark` when it is a relay; says whether it did. */
   function drawMark(context, x, y, radius, mark) {
-    if (!relays.includes(mark.id)) return false;
+    if (!isRelay(mark)) return false;
     drawRelay(context, x, y, radius, quest.isLit(mark.id));
     return true;
   }
 
-  /** Shards and wonders whose ground has been seen. */
-  function drawFinds(context, place, radius) {
-    const { state, sites } = quest;
+  /** Shards and wonders whose ground has been seen; from afar those still to be found are small and faint. */
+  function drawFinds(context, place, radius, isClose) {
+    const { state, sites } = quest, faint = isClose ? 1 : 0.6;
+    context.save();
     for (const shard of sites.shards) {
       if (state.shards.has(shard.id) || !explored.isSeen(shard.x, shard.z)) continue;
       const at = place(shard.x, shard.z);
-      drawShard(context, at.x, at.y, radius * 0.7);
+      context.globalAlpha = faint;
+      drawShard(context, at.x, at.y, radius * 0.95 * faint);
     }
     for (const wonder of theme.wonders ?? []) {
       const found = Boolean(state.waysides?.found.has(wonder.id));
       if (!found && !explored.isSeen(wonder.x, wonder.z)) continue;
       const at = place(wonder.x, wonder.z);
-      drawWonder(context, at.x, at.y, radius * 0.72, found);
+      context.globalAlpha = found ? 1 : faint;
+      drawWonder(context, at.x, at.y, radius * (found ? 1 : faint), found);
     }
+    context.restore();
   }
 
   function drawCores(context, place, radius) {
     for (const { x, z, won } of cores()) {
       const at = place(x, z);
-      drawCore(context, at.x, at.y, won ? radius * 0.8 : radius, won);
+      drawCore(context, at.x, at.y, won ? radius * 1.25 : radius, won);
     }
   }
 
   const cores = () => quest.sites.cores.map(({ id, home }) => ({
     x: home.x, z: home.z, name: theme.quest.cores.find((core) => core.id === id).name, won: quest.state.cores.has(id),
   }));
-  const goal = () => quest.objective(session.actor()).target;
+
+  /** Where the quest points: { x, z, name }, or null. */
+  function goal() {
+    const { key, id, target, wonder } = quest.objective(session.actor()), at = target ?? wonder;
+    if (!at) return null;
+    const core = key !== 'deliver' && theme.quest.cores.find((one) => one.relay === id);
+    return { x: at.x, z: at.z, name: core ? core.name : wonder?.name ?? (id ? landmark(id).name : '') };
+  }
 
   /** `lift` holds the diamond above the goal, with its tip on it. Returns where it was drawn. */
   function drawGoal(context, place, radius, lift = 0) {
@@ -73,22 +86,23 @@ export function createQuestLayer({ theme, session }) {
     if (!target) return null;
     const at = place(target.x, target.z), y = at.y - radius * lift;
     drawTarget(context, at.x, y, radius);
-    return { x: at.x, y };
+    return { x: at.x, y, name: target.name };
   }
 
-  /** A dashed line from the player at `from` to the goal. */
+  /** The bearing from the player at `from` to the goal: a row of dots, so nobody takes it for a road. */
   function drawWay(context, place, from, width) {
     const target = goal();
     if (!target) return;
     const points = [place(from.x, from.z), place(target.x, target.z)];
     context.save();
-    line(context, points, width * 2, theme.mapColors.ink);
-    context.setLineDash([width * 2.6, width * 2.2]);
-    line(context, points, width, colors.amber);
+    context.setLineDash([0.1, width * 2.5]);
+    line(context, points, width * 1.9, theme.mapColors.plate);
+    line(context, points, width * 1.3, '#fff');
+    line(context, points, width * 0.8, colors.amber);
     context.restore();
   }
 
-  return { drawLinks, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, hasWonders: Boolean(theme.wonders?.length) };
+  return { isRelay, drawLinks, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
 }
 
 /** One drawing for each quest line of the map key. */
@@ -99,4 +113,6 @@ export const keyDrawings = {
   core: (context, x, y) => drawCore(context, x, y, 9),
   won: (context, x, y) => drawCore(context, x, y, 10, true),
   wonder: (context, x, y) => drawWonder(context, x, y, 9, false),
+  woken: (context, x, y) => drawWonder(context, x, y, 9, true),
+  shard: (context, x, y) => drawShard(context, x, y, 9),
 };

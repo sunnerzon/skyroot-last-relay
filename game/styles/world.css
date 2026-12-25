@@ -7,8 +7,13 @@
   --copper: #b96649;
   --shade: rgba(23, 42, 50, 0.62);
   --line: rgba(246, 232, 206, 0.28);
-  --edge-x: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
-  --edge-y: max(18px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --plate: rgba(18, 38, 46, 0.84);
+  --rim: 1px solid rgba(246, 232, 206, 0.25);
+  --safe-x: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --safe-y: max(env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --edge-x: max(24px, var(--safe-x));
+  --edge-y: max(20px, var(--safe-y));
+  --mini: 160px;
   --font: "Avenir Next", "Segoe UI", system-ui, sans-serif;
 }
 
@@ -28,28 +33,30 @@ body {
 
 .hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgba(16, 30, 38, 0.9), 0 0 12px rgba(16, 30, 38, 0.55); }
 
-/* Quest line and the three towers */
-.quest { position: absolute; top: var(--edge-y); left: var(--edge-x); max-width: min(380px, 40vw); }
-.quest::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -70px -90px; background: radial-gradient(closest-side, rgba(16, 30, 38, 0.55), rgba(16, 30, 38, 0.35) 55%, transparent); }
-.quest-line { font-size: 19px; font-weight: 700; line-height: 1.25; }
-.quest-more { display: flex; align-items: center; gap: 12px; min-height: 22px; margin-top: 4px; color: var(--amber); font-weight: 650; font-variant-numeric: tabular-nums; }
-.quest-more:empty { display: none; }
-.towers { display: flex; gap: 18px; margin-top: 10px; }
-.tower { display: grid; grid-template-columns: auto auto; column-gap: 3px; align-items: center; justify-content: start; font-size: 12px; font-weight: 600; }
-.tower .icon { width: 26px; height: 26px; }
-.tower-core { opacity: 0.55; }
-.tower-core .icon { width: 20px; height: 20px; }
-.tower-core.found { opacity: 1; color: var(--amber); }
-.tower-name { grid-column: 1 / -1; opacity: 0.85; }
-.tower.lit .tower-mark { color: var(--cyan); }
-.tower.lit .tower-name { color: var(--cyan); opacity: 1; }
-.shards { display: flex; align-items: center; gap: 5px; margin-top: 9px; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+/* Top left: the goal card, the trial card under it, and one row of counts */
+.quest { position: absolute; top: var(--edge-y); left: var(--edge-x); }
+.quest-card { width: fit-content; min-width: 200px; max-width: 272px; max-height: 64px; padding: 6px 14px 7px; border: var(--rim); border-radius: 12px; background: var(--plate); text-shadow: none; }
+.quest-line { font-size: 21px; font-weight: 750; line-height: 1.12; }
+.quest-more { color: var(--amber); font-size: 18px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.quest-more:empty, .on-trial .quest-more { display: none; }
+.counts { position: absolute; top: 72px; left: 4px; display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.on-trial .counts { top: 178px; }
+.count { display: flex; align-items: center; gap: 4px; }
+.towers { display: flex; gap: 6px; }
+.on-trial .towers { display: none; }
+.tower { position: relative; opacity: 0.75; }
+.tower .icon { width: 32px; height: 32px; }
+.tower-core { position: absolute; right: -4px; bottom: -3px; display: none; color: var(--amber); }
+.tower-core .icon { width: 17px; height: 17px; }
+.tower.held, .tower.lit { opacity: 1; }
+.tower.held:not(.lit) .tower-core { display: block; }
+.tower.lit { color: var(--cyan); }
 
-.compass { position: absolute; top: var(--edge-y); left: 50%; width: min(380px, 30vw); height: 46px; transform: translateX(-50%); }
-.minimap { position: absolute; top: var(--edge-y); right: var(--edge-x); width: 176px; height: 176px; }
+.compass { position: absolute; top: var(--edge-y); left: 50%; width: 280px; height: 24px; transform: translateX(-50%); border-radius: 12px; background: rgba(18, 38, 46, 0.6); }
+.minimap { position: absolute; top: var(--edge-y); right: var(--edge-x); width: var(--mini); height: var(--mini); }
 
 /* Broadcasts, prompts and short notes */
-.place { position: absolute; top: calc(var(--edge-y) + 62px); left: 50%; width: min(620px, 80vw); text-align: center; opacity: 0; transform: translate(-50%, -8px); transition: opacity 0.5s, transform 0.5s; }
+.place { position: absolute; top: calc(var(--edge-y) + 42px); left: 50%; width: clamp(280px, 100vw - 680px, 620px); text-align: center; opacity: 0; transform: translate(-50%, -8px); transition: opacity 0.5s, transform 0.5s; }
 .place.shown { opacity: 1; transform: translate(-50%, 0); }
 .place-kicker { font-size: 14px; font-weight: 650; }
 .place-name { font-size: 27px; font-weight: 700; line-height: 1.2; }
@@ -65,22 +72,19 @@ body {
 kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5px; background: var(--cream); color: var(--ink); font: 700 13px/1.3 var(--font); text-align: center; text-shadow: none; }
 
 /* The running trial, and the marker over its goal */
-.trial { position: absolute; top: calc(var(--edge-y) + 58px); left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0 18px; padding: 10px 24px 10px 16px; border-radius: 14px; border-bottom: 5px solid var(--trial); background: rgba(16, 30, 38, 0.72); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.trial-sign { color: var(--trial); }
-.trial-sign .icon { width: 62px; height: 62px; }
-.trial-name { font-size: 15px; font-weight: 700; color: var(--trial); }
-.trial-count { font-size: 44px; font-weight: 800; line-height: 1; }
+.trial { position: absolute; top: calc(var(--edge-y) + 74px); left: var(--edge-x); display: grid; grid-template: auto 1fr auto / auto 1fr auto; align-items: center; gap: 0 12px; min-width: 240px; max-width: 300px; height: 96px; padding: 8px 16px 10px 14px; border: var(--rim); border-left: 5px solid var(--trial); border-radius: 12px; background: var(--plate); text-shadow: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.trial-sign { grid-row: 1 / 3; color: var(--trial); }
+.trial-sign .icon { width: 36px; height: 36px; }
+.trial-name { grid-column: 2 / 4; color: var(--trial); font-size: 16px; font-weight: 750; line-height: 1.1; }
+.trial-count, .trial-clock { font-size: 46px; font-weight: 800; line-height: 0.98; }
+.trial-count { justify-self: start; }
 .trial-count.beat { animation: beat 0.5s; }
 @keyframes beat { 30% { color: var(--trial); transform: scale(1.12); } }
-.trial-pips { display: flex; gap: 5px; margin-top: 7px; }
-.trial-pips i { flex: 1; min-width: 12px; height: 7px; border-radius: 4px; background: rgba(246, 232, 206, 0.28); }
+.trial-clock { font-size: 40px; color: var(--amber); }
+.trial-pips { grid-column: 1 / -1; display: flex; gap: 4px; }
+.trial-pips i { flex: 1; height: 6px; border-radius: 3px; background: rgba(246, 232, 206, 0.26); }
 .trial-pips .done { background: var(--trial); }
-.trial-pips .now { box-shadow: inset 0 0 0 2px var(--trial); }
-.trial-clock { min-width: 2.1em; font-size: 62px; font-weight: 800; line-height: 1; text-align: right; }
-.trial-clock:empty, .trial-warn:empty { display: none; }
-.trial-warn { grid-column: 1 / -1; margin-top: 6px; font-size: 18px; font-weight: 700; text-align: center; }
-.trial.hurry .trial-clock, .trial.hurry .trial-warn { color: #ff8a70; }
-.hud.on-trial .place { top: calc(var(--edge-y) + 190px); }
+.trial.hurry :is(.trial-clock, .trial-name) { color: #ff8a70; }
 .goal { position: absolute; display: grid; justify-items: center; transform: translate(-50%, -50%); color: var(--trial); }
 .goal-sign { display: grid; place-content: center; width: 44px; height: 44px; border: 3px solid; border-radius: 50%; background: rgba(16, 30, 38, 0.6); }
 .goal-sign .icon { width: 26px; height: 26px; }
@@ -94,12 +98,13 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
 .goal.off .goal-arrow { display: block; }
 
 /* What the keys do right now, and the wind left */
-.hints { position: absolute; left: var(--edge-x); bottom: var(--edge-y); display: flex; flex-wrap: wrap; gap: 8px 16px; max-width: 46vw; font-size: 13px; font-weight: 600; }
+.hints { position: absolute; left: var(--edge-x); bottom: var(--edge-y); display: flex; gap: 14px; padding: 6px 12px 6px 7px; border-radius: 10px; background: rgba(18, 38, 46, 0.66); font-size: 14px; font-weight: 650; text-shadow: none; white-space: nowrap; }
 .hint { display: flex; align-items: center; gap: 6px; }
-.gauge { position: absolute; right: var(--edge-x); bottom: var(--edge-y); width: 230px; }
-.gauge-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.gauge-mode { display: flex; align-items: center; gap: 6px; }
-.gauge-bar { height: 9px; border-radius: 5px; background: rgba(23, 42, 50, 0.6); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+.gauge { position: absolute; right: var(--edge-x); bottom: var(--edge-y); width: 244px; padding: 6px 12px 10px; border-radius: 10px; background: rgba(18, 38, 46, 0.66); text-shadow: none; }
+.gauge-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 16px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.gauge-mode { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.gauge-mode span { overflow: hidden; text-overflow: ellipsis; }
+.gauge-bar { height: 8px; border-radius: 5px; background: rgba(23, 42, 50, 0.6); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
 .gauge-bar i { display: block; height: 100%; border-radius: 5px; background: var(--cream); transform-origin: left; }
 .gauge.flowing .gauge-bar i { background: var(--cyan); }
 .gauge.flowing .gauge-mode { color: var(--cyan); }
@@ -114,4 +119,40 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
 @media (prefers-reduced-motion: reduce) {
   .place, .prompt, .note { transition: none; }
   .trial-count.beat { animation: none; }
+}
+
+/* Small windows, by touch or not: the same cards, closer and smaller. */
+@media (max-height: 480px), (max-width: 700px) and (orientation: portrait) {
+  :root { --edge-x: max(12px, var(--safe-x)); --edge-y: max(12px, var(--safe-y)); --mini: 108px; }
+  .quest-card { min-width: 150px; max-width: 220px; max-height: 52px; padding: 5px 10px; }
+  .quest-line { font-size: 16px; }
+  .quest-more { font-size: 14px; }
+  .counts { top: 56px; gap: 10px; font-size: 14px; }
+  .on-trial .counts { top: 122px; }
+  .tower .icon { width: 24px; height: 24px; }
+  .tower-core .icon { width: 13px; height: 13px; }
+  .trial { top: calc(var(--edge-y) + 58px); gap: 0 9px; min-width: 176px; max-width: 220px; height: 60px; padding: 4px 10px 6px 9px; border-radius: 10px; }
+  .trial-sign .icon { width: 24px; height: 24px; }
+  .trial-name { font-size: 12px; }
+  .trial-count { font-size: 30px; }
+  .trial-clock { font-size: 26px; }
+  .trial-pips i { height: 4px; }
+  .compass { width: 160px; height: 20px; }
+  .place { top: 136px; width: 44vw; }
+  .place-name, .place.discovery .place-name { font-size: 20px; }
+  .place-kicker, .place-words, .note { font-size: 13px; }
+  .hints { gap: 9px; padding: 4px 8px 4px 5px; font-size: 12px; }
+  .hints kbd { padding: 2px 5px; font-size: 12px; }
+  .gauge { width: 170px; padding: 4px 9px 8px; }
+  .gauge-head { font-size: 13px; }
+  .goal[data-kind="glideCatch"]:not(.off) .goal-sign { width: 60px; height: 60px; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  :root { --mini: 94px; }
+  .compass { display: none; }
+  .quest-card { max-width: 230px; max-height: 58px; }
+  .trial { top: calc(var(--edge-y) + 68px); max-width: 230px; }
+  .counts { top: 66px; }
+  .on-trial .counts { top: 134px; }
+  .place { top: 196px; width: 84vw; }
 }
