@@ -37,11 +37,11 @@ export const worldShape = {
   // Broad dry valleys: ground is pulled down towards `floor`.
   valleys: [
     { points: [[0, -120], [30, -440], [40, -680]], width: 170, floor: 34 },
-    { points: [[-42, 286], [-215, 326]], width: 98, floor: 12 }, // opens the overlook to the river and the falls
+    { points: [[-58, 322], [-170, 268]], width: 92, floor: 12 }, // opens the overlook to the river and the falls
   ],
   // Flat-topped hills with steep stepped sides; `height` is the top above the sea.
   plateaus: [
-    { x: -12, z: 362, radius: 40, height: 40, steps: 2 }, // the overlook above the bridge
+    { x: 8, z: 372, radius: 34, height: 40, steps: 2 }, // the overlook above the bridge
     { x: -270, z: 50, radius: 92, height: 42, steps: 1 }, // the shelf Glasswater Falls drops from
     { x: 236, z: -24, radius: 78, height: 74, steps: 3 }, // the mill mesa, first of the Copperwind terraces
   ],

@@ -17,7 +17,7 @@ export const dayKeys = [
 
 export const waterColors = { shallow: '#4fb3ac', deep: '#1f5f7c', foam: '#fbf3e6' };
 
-export const roadColors = { surface: '#e8d6b4', edge: '#a88a66', bridge: '#dcc3a0', bridgeRail: '#cbab84' };
+export const roadColors = { surface: '#ffe9bf', edge: '#c89c68', bridge: '#dcc3a0', bridgeRail: '#cbab84' };
 
 export const travellerColors = {
   helmet: '#f1e6d2', visor: '#16333f', signal: '#49e4d6', cape: '#cc5430', capeDark: '#a23f26', capeMark: '#f1dcb8',

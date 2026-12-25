@@ -64,7 +64,7 @@ export async function loadWorld({ theme, scene, quality, report }) {
   const bridges = createBridges(heightField.bridges, theme.roadColors, solids, art.rock);
   const clearings = [...built.map(({ x, z, pad }) => ({ x, z, radius: pad })), { x: shape.spawn.x, z: shape.spawn.z, radius: 9 }];
   const lamps = createRoadLamps({ heightField, solids, avoid: clearings, rockArt: art.rock });
-  const scatter = createPlantScatter({ seed, regions, regionField, canopy, noise, heightField, clearings });
+  const scatter = createPlantScatter({ seed, regions, regionField, canopy, noise, heightField, clearings, plantings: theme.plantings });
   solids.addSource(scatter.solidsNear);
   report(0.92);
   await breathe();

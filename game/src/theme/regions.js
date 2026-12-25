@@ -43,7 +43,7 @@ export const regions = [
     id: 'heartRing', name: 'Heart Ring', centre: [70, 40], radius: 330,
     terrain: { base: 15, relief: 6, hillSize: 240, ridge: 0, ridgeSize: 400, terrace: 0, stepHeight: 10, roughness: 0.4, cliff: 0.3 },
     ground: { low: '#8fa650', high: '#dcbf5c', rock: '#d9bc96', sand: '#e9d4a8', forest: '#6f8a4c', snowLine: null },
-    flora: { windPine: 5, copperShrub: 24, goldGrass: 85, meadowFlower: 110, boulder: 3, column: 0.5, grass: 1 },
+    flora: { windPine: 9, copperShrub: 26, goldGrass: 85, meadowFlower: 110, boulder: 3, column: 0.5, grass: 1 },
     foliage: ['#ffeed4', '#f8f4d6', '#ffe0c0'],
   },
 ];

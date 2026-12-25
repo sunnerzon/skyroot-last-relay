@@ -80,7 +80,7 @@ export function createTerrainMaterial(textures, groundArt, size, roadColors) {
       if (road < 1.0 && viewDistance < 260.0) {
         vec3 stones = pavingAt(vAirPosition.xz);
         float laid = smoothstep(260.0, 60.0, viewDistance);
-        track *= mix(1.0, (0.9 + 0.26 * stones.y) * mix(0.68, 1.0, stones.x), laid);
+        track *= mix(1.0, (0.98 + 0.26 * stones.y) * mix(0.66, 1.0, stones.x), laid);
       }
       land = mix(land, track, smoothstep(0.55, -0.15, road) * step(groundPaint.a, 0.6));
       diffuseColor.rgb = land;

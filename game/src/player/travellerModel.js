@@ -17,7 +17,7 @@ function wearBelt(b, colors) {
   for (const side of [-1, 1]) b.box(0.05, 0.42, 0.03, colors.leather, { at: [side * 0.14, 0.25, -0.185] });
 }
 
-const CAPE = { collar: 0.17, hem: 0.41, up: 0.06, down: -0.45, half: 1.3 };
+const CAPE = { collar: 0.21, hem: 0.45, up: 0.06, down: -0.45, half: 1.3 };
 
 /** Short cape, open at the front, with a pale band of diamonds above its hem. */
 function wearCape(b, colors) {
@@ -99,8 +99,8 @@ export function createTravellerModel(colors) {
   };
   const arm = { out: 0.245, up: 0.4, length: 0.27, r: 0.068, color: colors.coat, lowerColor: colors.coat, end: (b) => { b.blob(0.062, 1, colors.leather, { at: [0, -0.3, 0] }); b.tube(0.066, 0.07, 0.1, 7, colors.leather, { at: [0, -0.22, 0] }); } };
   const leg = {
-    out: 0.1, up: -0.03, length: 0.42, r: 0.095, color: colors.trousers, lowerColor: colors.boots,
-    end: (b) => b.box(0.13, 0.09, 0.27, colors.boots, { at: [0, -0.41, -0.055] }),
+    out: 0.105, up: -0.03, length: 0.42, r: 0.112, color: colors.trousers, lowerColor: colors.boots,
+    end: (b) => b.box(0.155, 0.1, 0.3, colors.boots, { at: [0, -0.41, -0.055] }),
   };
   const arms = [limb(chest, -1, arm), limb(chest, 1, arm)];
   const legs = [limb(hips, -1, leg), limb(hips, 1, leg)];
