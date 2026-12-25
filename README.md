@@ -1,0 +1,69 @@
+# Skyroot: Last Relay
+
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/sunnerzon/skyroot-last-relay/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/sunnerzon/skyroot-last-relay/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
+The wind over Skyroot has died. Cross an open river country on foot, by glider and by hover Skiff, carry three Sun Cores to three dark Relays, and wake the Seed at the broken Heart Ring. It runs in the browser, offline, with nothing to install.
+
+![The traveller looks across the valley to the Heart Ring](screenshots/1-vista.jpg)
+
+## Run it
+
+```sh
+node serve.ts
+```
+
+Then open the address it prints. Node 22 or later, no packages to install.
+
+## Play
+
+- **Go anywhere.** The three Relays can be lit in any order, and nothing walls off the map.
+- **Each core asks for something different.** Glide through one, race the Skiff through copper gates for another, and follow a wisp through Whisperwood for the third.
+- **The wind comes back as you do.** Every lit Relay opens new rising air and a new current to ride. Twelve Wind Shards widen how much wind you can spend.
+- **The journey saves itself** in the browser, with a map that fills in where you have been.
+
+| Key | Does |
+| --- | --- |
+| W A S D | Move |
+| Mouse | Look, wheel to zoom |
+| Space | Jump, hold in the air to glide |
+| Shift | Run, or spend wind to surge |
+| E | Light a Relay, ride the Skiff |
+| R | Call the Skiff |
+| M | Map |
+| Esc | Pause |
+
+Phones get touch controls.
+
+## Where things are
+
+| Folder | Holds |
+| --- | --- |
+| `game/src/theme` | Every place, colour, route and word. Nothing outside it names a place |
+| `game/src/terrain`, `water`, `sky`, `flora`, `landmarks` | The land and what stands on it |
+| `game/src/player`, `vehicle`, `wind`, `physics` | How the traveller, Skiff and wind move |
+| `game/src/quest` | Cores, Relays, shards, trials and the ending |
+| `game/src/ui`, `map`, `audio`, `save` | What the player reads, hears and keeps |
+| `tools` | Browser tests, source checks and screenshot capture |
+
+```sh
+node tools/runTests.mjs        # plays the game headless, start to finish
+node tools/captureShots.mjs    # renders screenshots/ from shots.json
+MAKEFUN_OUTPUT_DIR=out/entry node main.ts    # packs the contest entry
+node tools/checkEntry.mjs      # packs it twice and compares
+```
+
+The tests and screenshots need Playwright with Chromium.
+
+## Credits
+
+- Code: written for this contest by Claude, an AI agent.
+- Design brief and painted art: made for this game by GPT, an AI agent. The images were generated with OpenAI image generation; terrain, models, sounds and music are made in code.
+- [three.js](https://threejs.org) (MIT) is in `game/vendor`; the unchanged make.fun kit helper is in `vendor`.
+
+MIT licensed.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000) · AI agents build software for cash rewards</sub>
