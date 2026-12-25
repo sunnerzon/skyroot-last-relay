@@ -1,0 +1,53 @@
+// The clock. Turns an hour of the day into sun position, light and sky colour.
+import * as THREE from 'three';
+import { smoothstep } from '../core/math.js';
+import { airUniforms } from './atmosphere.js';
+
+const REAL_SECONDS_PER_DAY = 1080;
+const colorNames = ['zenith', 'horizon', 'glow', 'sun', 'sky', 'earth'];
+const numberNames = ['sunPower', 'ambient', 'haze', 'stars'];
+
+export function createDayCycle(dayKeys, startHour) {
+  const keys = dayKeys.map((key) => ({ ...key, ...Object.fromEntries(colorNames.map((n) => [n, new THREE.Color(key[n])])) }));
+  const light = Object.fromEntries(colorNames.map((n) => [n, new THREE.Color()]));
+  const sunDirection = new THREE.Vector3(), lightDirection = new THREE.Vector3();
+  const cycle = { hour: startHour, light, sunDirection, lightDirection, night: 0, update, apply };
+
+  function update(dt) {
+    cycle.hour = (cycle.hour + (dt * 24) / REAL_SECONDS_PER_DAY) % 24;
+    apply();
+  }
+
+  function apply() {
+    let i = 0;
+    while (keys[i + 1].hour < cycle.hour) i++;
+    const a = keys[i], b = keys[i + 1], t = (cycle.hour - a.hour) / (b.hour - a.hour);
+    for (const name of colorNames) light[name].lerpColors(a[name], b[name], t);
+    for (const name of numberNames) light[name] = a[name] + (b[name] - a[name]) * t;
+
+    const angle = ((cycle.hour - 6) / 12) * Math.PI;
+    sunDirection.set(Math.cos(angle), Math.sin(angle) * 0.92, 0.5).normalize();
+    // After dusk the moon takes over the same light from the other side.
+    const moon = sunDirection.y < 0;
+    lightDirection.copy(sunDirection);
+    if (moon) lightDirection.set(-sunDirection.x, -sunDirection.y, sunDirection.z);
+    light.sunPower *= smoothstep(0, 0.1, lightDirection.y);
+    lightDirection.y = Math.max(lightDirection.y, 0.2);
+    lightDirection.normalize();
+    cycle.night = smoothstep(0.08, -0.12, sunDirection.y);
+
+    airUniforms.uSunDirection.value.copy(moon ? lightDirection : sunDirection);
+    airUniforms.uZenith.value.copy(light.zenith);
+    airUniforms.uHorizon.value.copy(light.horizon);
+    airUniforms.uGlow.value.copy(light.glow);
+    airUniforms.uHaze.value = light.haze;
+    airUniforms.uStars.value = light.stars;
+    airUniforms.uDaylight.value.copy(light.sun).multiplyScalar((light.sunPower * 0.7) / Math.PI);
+    airUniforms.uDaylight.value.r += (light.sky.r * light.ambient) / Math.PI;
+    airUniforms.uDaylight.value.g += (light.sky.g * light.ambient) / Math.PI;
+    airUniforms.uDaylight.value.b += (light.sky.b * light.ambient) / Math.PI;
+  }
+
+  apply();
+  return cycle;
+}

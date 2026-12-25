@@ -1,0 +1,68 @@
+// Stages one still scene for `?shot=NAME&seed=N`, then raises
+// `window.__shotReady` once the finished picture is on the canvas.
+import { emptyIntent } from '../input/playerInput.js';
+import { createRandom } from '../core/random.js';
+
+const STEP = 1 / 60;
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+const actions = {
+  stand: () => ({}),
+  run: () => ({ moveY: 1, run: true }),
+  glide: () => ({ moveY: 0.6, jumpHeld: true }),
+  ride: () => ({ moveY: 1 }),
+};
+
+function prepare(scene, { session, world, screen }) {
+  const { traveller, skiff, journey, explored } = session, { at, yaw, act } = scene;
+  session.begin();
+  world.dayCycle.hour = scene.hour;
+  scene.found.forEach((id) => journey.discovered.add(id));
+  traveller.placeAt(at.x, at.z, yaw);
+  journey.region = world.regionField.regionAt(at.x, at.z); // no title across the view
+  screen.notes.hush();
+  if (act === 'glide') {
+    traveller.position.y += scene.lift;
+    traveller.mode = 'glide';
+    traveller.velocity.set(-Math.sin(yaw) * 15, -1, -Math.cos(yaw) * 15);
+  }
+  if (act === 'ride') {
+    skiff.placeAt(at.x, at.z, yaw);
+    session.setRiding(true);
+  }
+  if (scene.map) {
+    for (const mark of scene.landmarks) if (journey.discovered.has(mark.id)) explored.reveal(mark.x, mark.z, 620);
+  }
+}
+
+export async function stageShot(name, seed, { theme, world, session, view, screen, stage }) {
+  const scene = { ...(theme.stagedShots[name] || Object.values(theme.stagedShots)[0]), landmarks: theme.landmarks };
+  Math.random = createRandom(seed); // dust is the only thing left to chance
+  document.body.dataset.state = scene.map ? 'map' : 'playing';
+  prepare(scene, { session, world, screen });
+
+  const cameraYaw = scene.yaw + scene.look, still = { lookX: 0, lookY: 0, zoom: 0 };
+  view.settle(cameraYaw, scene.pitch);
+  view.camera.zoom = scene.zoom;
+  for (let time = 0; time < scene.seconds; time += STEP) {
+    session.advance({ ...emptyIntent(), ...actions[scene.act]() }, scene.yaw, STEP);
+    view.camera.yaw = cameraYaw;
+    view.camera.pitch = scene.pitch;
+    view.update(still, STEP);
+    screen.notes.update(STEP);
+  }
+  while (!view.update(still, 0, true)) await nextFrame();
+
+  if (scene.map) {
+    session.journey.waypoint = { x: scene.landmarks.at(-2).x, z: scene.landmarks.at(-2).z };
+    screen.setVisible(false);
+    screen.worldMap.show(session.where(), 1.3, scene.middle);
+  } else screen.setVisible(true);
+  screen.notes.refreshGoal();
+  for (let i = 0; i < 3; i++) {
+    screen.update(view.camera.yaw, 0);
+    stage.render();
+    await nextFrame();
+  }
+  window.__shotReady = true;
+}

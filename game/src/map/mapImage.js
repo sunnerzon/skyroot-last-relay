@@ -1,0 +1,75 @@
+// Draws the map picture from the same heights and ground colours the terrain
+// shader uses, so the map can never disagree with the land.
+import { clamp, lerp, smoothstep } from '../core/math.js';
+import { worldToMap } from './mapProjection.js';
+
+export const MAP_PIXELS = 1024;
+const CONTOUR = 40; // metres between height lines
+
+const bytes = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+function paintLand(context, { heightField, surfaceMap, colors }) {
+  const image = context.createImageData(MAP_PIXELS, MAP_PIXELS), data = image.data;
+  const { surfaceStride: stride, surfaceHeights: heights } = heightField;
+  const { ground, rock, slope } = surfaceMap;
+  const shallow = bytes(colors.shallow), deep = bytes(colors.deep), ink = bytes(colors.ink), paper = bytes(colors.paper);
+  const lakeAt = (ix, iz) => {
+    const x = (ix / (stride - 1) - 0.5) * heightField.size, z = (iz / (stride - 1) - 0.5) * heightField.size;
+    return heightField.waterLevel(x, z);
+  };
+  for (let v = 0; v < MAP_PIXELS; v++) {
+    for (let u = 0; u < MAP_PIXELS; u++) {
+      const ix = Math.min(stride - 2, u), iz = Math.min(stride - 2, v), i = iz * stride + ix, o = i * 4, p = (v * MAP_PIXELS + u) * 4;
+      const h = heights[i], level = lakeAt(ix, iz), depth = level - h;
+      let rgb;
+      if (depth > 0) {
+        const t = smoothstep(0, 34, depth), wave = depth < 9 && depth % 4.5 < 0.7 ? 14 : 0;
+        rgb = shallow.map((c, k) => lerp(c, deep[k], t) + wave);
+      } else {
+        const steep = smoothstep(0.3, 0.7, rock[o + 3] / 255), snow = slope[o + 2] / 255, forest = slope[o + 3] / 255;
+        const east = (slope[o] / 255) * 2 - 1, south = (slope[o + 1] / 255) * 2 - 1;
+        const shade = clamp(1 + (-east - south) * 0.62, 0.5, 1.42); // lit from the north-west
+        const isLine = Math.floor(h / CONTOUR) !== Math.floor(heights[i + 1] / CONTOUR) || Math.floor(h / CONTOUR) !== Math.floor(heights[i + stride] / CONTOUR);
+        const shore = heights[i + 1] < level || heights[i + stride] < level || (ix && heights[i - 1] < level) || (iz && heights[i - stride] < level);
+        rgb = [0, 1, 2].map((k) => {
+          let c = lerp(ground[o + k], rock[o + k], steep);
+          c = lerp(c, 248, snow * 0.9) * (1 - forest * 0.12);
+          c = lerp(c, paper[k], 0.3) * shade;
+          if (isLine) c = lerp(c, ink[k], 0.2);
+          return shore ? lerp(c, ink[k], 0.62) : c;
+        });
+      }
+      for (let k = 0; k < 3; k++) data[p + k] = clamp(rgb[k], 0, 255);
+      data[p + 3] = 255;
+    }
+  }
+  context.putImageData(image, 0, 0);
+}
+
+function drawRoads(context, { heightField, colors }) {
+  context.lineCap = context.lineJoin = 'round';
+  const trace = (points) => {
+    context.beginPath();
+    for (const { x, z } of points) {
+      const { u, v } = worldToMap(x, z, heightField.size, MAP_PIXELS);
+      context.lineTo(u, v);
+    }
+    context.stroke();
+  };
+  for (const [width, color] of [[4.2, colors.roadEdge], [2.4, colors.road]]) {
+    context.lineWidth = width;
+    context.strokeStyle = color;
+    for (const road of heightField.roads) trace(road.samples);
+    for (const bridge of heightField.bridges) trace(bridge.path);
+  }
+}
+
+/** Returns a canvas showing the whole world, MAP_PIXELS wide. */
+export function drawMapImage(world) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = MAP_PIXELS;
+  const context = canvas.getContext('2d');
+  paintLand(context, world);
+  drawRoads(context, world);
+  return canvas;
+}

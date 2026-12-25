@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Open world</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/world.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body data-state="loading">
+  <canvas class="world" aria-label="The game world"></canvas>
+
+  <div class="hud" hidden>
+    <canvas class="compass"></canvas>
+    <div class="quest">
+      <div class="goal"></div>
+      <div class="goal-line"><span class="goal-pips"></span><span class="goal-count"></span></div>
+    </div>
+    <div class="place" aria-live="polite">
+      <div class="place-kicker"></div>
+      <div class="place-name"></div>
+    </div>
+    <div class="prompt"><kbd class="prompt-key"></kbd><span class="prompt-words"></span></div>
+    <div class="note"></div>
+    <canvas class="minimap"></canvas>
+  </div>
+  <div class="touch-layer"></div>
+
+  <section class="world-map" hidden>
+    <canvas></canvas>
+    <h2 class="map-title"></h2>
+    <p class="map-hint"></p>
+    <button class="map-close" type="button" aria-label="Close map">&times;</button>
+  </section>
+
+  <section class="title">
+    <div class="title-panel">
+      <h1></h1>
+      <p class="subtitle"></p>
+      <div class="loading">
+        <span class="loading-words"></span>
+        <span class="loading-bar"><i></i></span>
+      </div>
+      <div class="menu" hidden>
+        <button class="start" type="button"></button>
+        <button class="restart" type="button"></button>
+        <h2 class="controls-title"></h2>
+        <dl class="controls"></dl>
+        <p class="touch-words"></p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
