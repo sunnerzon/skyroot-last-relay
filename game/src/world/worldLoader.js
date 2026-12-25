@@ -13,6 +13,7 @@ import { createWaterSurface } from '../water/waterSurface.js';
 import { createSolidObstacles } from '../physics/solidObstacles.js';
 import { createLandmarkField } from '../landmarks/landmarkField.js';
 import { createBridges } from '../landmarks/bridges.js';
+import { createRoadLamps } from '../landmarks/roadLamps.js';
 import { createPlantScatter } from '../flora/plantScatter.js';
 import { createPlantLayer } from '../flora/plantLayer.js';
 import { createGrassField } from '../flora/grassField.js';
@@ -20,6 +21,7 @@ import { createDayCycle } from '../sky/dayCycle.js';
 import { createSkyDome } from '../sky/skyDome.js';
 import { createSunLight } from '../sky/sunLight.js';
 import { airUniforms } from '../sky/atmosphere.js';
+import { loadArtTextures } from './artTextures.js';
 
 const SLICE_MS = 24;
 const breathe = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -37,41 +39,43 @@ async function inSlices(count, work, report) {
 }
 
 export async function loadWorld({ theme, scene, quality, report }) {
-  const { worldShape: shape, regions, landmarks, routes } = theme;
-  const { size, seed } = shape;
+  const { worldShape: shape, regions, highland, landmarks, scenery, routes } = theme;
+  const { size, seed } = shape, built = [...landmarks, ...scenery];
+  const artReady = loadArtTextures();
   const noise = createNoise(seed), regionField = createRegionField(regions, size, noise);
   report(0.03);
   await breathe();
-  const macro = generateTerrain({ shape, regions, landmarks, routes, regionField, noise });
+  const macro = generateTerrain({ shape, regions, landmarks: built, routes, regionField, noise });
   report(0.3);
   await breathe();
 
   const heightField = createHeightField({ size, noise, macro });
   const canopy = createCanopyField(regions, regionField, noise);
-  const surfaceMap = createSurfaceMap({ regions, regionField, canopy, noise, heightField });
+  const surfaceMap = createSurfaceMap({ regions, highland, regionField, canopy, noise, heightField });
   const rows = heightField.surfaceStride;
   await inSlices(rows, heightField.prepareRow, (done) => report(0.3 + done * 0.15));
   await inSlices(rows, surfaceMap.paintRow, (done) => report(0.45 + done * 0.4));
-  const textures = surfaceMap.createTextures();
+  const textures = surfaceMap.createTextures(), art = await artReady;
   report(0.87);
   await breathe();
 
   const solids = createSolidObstacles(heightField);
-  const monuments = createLandmarkField({ landmarks, heightField, solids });
-  const bridges = createBridges(heightField.bridges, theme.roadColors, solids);
-  const clearings = [...landmarks.map(({ x, z, pad }) => ({ x, z, radius: pad })), { x: shape.spawn.x, z: shape.spawn.z, radius: 9 }];
+  const monuments = createLandmarkField({ landmarks, scenery, heightField, solids, rockArt: art.rock });
+  const bridges = createBridges(heightField.bridges, theme.roadColors, solids, art.rock);
+  const clearings = [...built.map(({ x, z, pad }) => ({ x, z, radius: pad })), { x: shape.spawn.x, z: shape.spawn.z, radius: 9 }];
+  const lamps = createRoadLamps({ heightField, solids, avoid: clearings, rockArt: art.rock });
   const scatter = createPlantScatter({ seed, regions, regionField, canopy, noise, heightField, clearings });
   solids.addSource(scatter.solidsNear);
   report(0.92);
   await breathe();
 
-  const terrain = createTerrainChunks(heightField, createTerrainMaterial(textures, size, theme.roadColors));
+  const terrain = createTerrainChunks(heightField, createTerrainMaterial(textures, art, size, theme.roadColors));
   const water = createWaterSurface(heightField, textures, theme.waterColors);
-  const plants = createPlantLayer(scatter, quality.richness);
+  const plants = createPlantLayer(scatter, art.foliage, quality.richness);
   const grass = createGrassField({ seed, regions, regionField, heightField, surfaceMap, clearings });
   const dayCycle = createDayCycle(theme.dayKeys, shape.startHour);
   const sunLight = createSunLight(scene, dayCycle, quality.shadowSize);
-  scene.add(createSkyDome(dayCycle.sunDirection), terrain.group, water.group, monuments.group, bridges, plants.group, grass.mesh);
+  scene.add(createSkyDome(dayCycle.sunDirection), terrain.group, water.group, monuments.group, bridges, lamps.group, plants.group, grass.mesh);
 
   const lookAngle = new THREE.Vector3();
   /** Streams detail in around the camera; true once nothing is left to build. */
@@ -85,14 +89,15 @@ export async function loadWorld({ theme, scene, quality, report }) {
     const grown = plants.update(camera.position, yaw, halfView, limit);
     grass.update(focus);
     sunLight.update(focus);
-    monuments.update(dayCycle.night);
     return settled && grown;
   }
   function passTime(dt) {
     airUniforms.uTime.value += dt;
     dayCycle.update(dt);
+    monuments.update(dayCycle.night, airUniforms.uTime.value, dt);
+    lamps.update(dayCycle.night);
   }
 
   report(1);
-  return { size, heightField, surfaceMap, regionField, solids, dayCycle, follow, passTime };
+  return { size, heightField, surfaceMap, regionField, solids, dayCycle, landmarkField: monuments, follow, passTime };
 }

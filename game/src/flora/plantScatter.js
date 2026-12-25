@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { TAU, lerp } from '../core/math.js';
 import { cellSeed, createRandom } from '../core/random.js';
-import { plantKinds, bloomTints } from './plantModels.js';
+import { plantKinds } from './plantModels.js';
 
 export const CELL = 64;
 const HECTARES = (CELL * CELL) / 10000;
+const DOWNWIND_YAW = -0.35; // bent trees lean this way, give or take
 const kindNames = Object.keys(plantKinds);
 
 export function createPlantScatter({ seed, regions, regionField, canopy, noise, heightField, clearings }) {
@@ -17,7 +18,6 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
   for (const kind of kindNames) peak[kind] = Math.max(...regions.map((region) => region.flora[kind] || 0));
   const foliage = regions.map((region) => region.foliage.map((hex) => new THREE.Color(hex)));
   const rocks = regions.map((region) => new THREE.Color(region.ground.rock));
-  const blooms = bloomTints.map((hex) => new THREE.Color(hex));
 
   const isCleared = (x, z) => clearings.some((c) => Math.hypot(x - c.x, z - c.z) < c.radius);
 
@@ -29,7 +29,6 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
 
   /** Picks the tint from the region that owns most of this spot. */
   function chooseTint(tint, x, z, random) {
-    if (tint === 'bloom') return blooms[Math.floor((noise.noise(x / 40, z / 40) * 0.5 + 0.5 + random() * 0.35) * blooms.length) % blooms.length];
     let pick = random(), owner = 0;
     while (owner < weights.length - 1 && (pick -= weights[owner]) > 0) owner++;
     return tint === 'rock' ? rocks[owner] : foliage[owner][Math.floor(random() * foliage[owner].length)];
@@ -41,7 +40,7 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
     let density = 0;
     for (let i = 0; i < weights.length; i++) density += weights[i] * (regions[i].flora[kind] || 0);
     if (rules.tree) density *= canopy.clumpAt(x, z);
-    if (kind === 'flower') density *= noise.noise(x / 26 + 5, z / 26) > 0.05 ? 2 : 0.1;
+    if (rules.patch) density *= noise.noise(x / rules.patch + rules.patch, z / rules.patch) > 0.08 ? 2 : 0.12;
     if (random() * peak[kind] * 2 > density) return null;
     const ground = heightField.surfaceHeight(x, z), above = ground - heightField.waterLevel(x, z);
     if (above < rules.shore || above > (rules.highest ?? Infinity)) return null;
@@ -51,7 +50,8 @@ export function createPlantScatter({ seed, regions, regionField, canopy, noise, 
     const size = lerp(rules.size[0], rules.size[1], random() ** (rules.tint === 'rock' ? 2.4 : 1.2));
     const y = heightField.groundHeight(x, z) - 0.12 * size;
     const color = chooseTint(rules.tint, x, z, random);
-    return { x, y, z, size, yaw: random() * TAU, lean: rules.tint === 'rock' ? (random() - 0.5) * 0.5 : (random() - 0.5) * 0.09, light: 0.86 + random() * 0.24, color };
+    const yaw = rules.bent ? DOWNWIND_YAW + (random() - 0.5) * 0.9 : random() * TAU;
+    return { x, y, z, size, yaw, lean: rules.tint === 'rock' ? (random() - 0.5) * 0.5 : (random() - 0.5) * 0.09, light: 0.86 + random() * 0.24, color };
   }
 
   function growCell(ix, iz) {

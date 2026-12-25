@@ -18,6 +18,7 @@ function prepare(scene, { session, world, screen }) {
   session.begin();
   world.dayCycle.hour = scene.hour;
   scene.found.forEach((id) => journey.discovered.add(id));
+  for (const [id, amount] of Object.entries(scene.power || {})) world.landmarkField.setPower(id, amount);
   traveller.placeAt(at.x, at.z, yaw);
   journey.region = world.regionField.regionAt(at.x, at.z); // no title across the view
   screen.notes.hush();

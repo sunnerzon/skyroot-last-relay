@@ -1,10 +1,13 @@
-// Raises the landmarks from the theme data and registers what blocks the way.
+// Raises everything built: landmarks and scenery from the theme data. Keeps
+// their moving parts turning, their inlay lit, and registers what blocks the way.
 import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
-import { airUniforms, giveAir } from '../sky/atmosphere.js';
 import { landmarkModels } from './landmarkModels.js';
+import { createBeamMaterial, createCascadeMaterial, createGlowMaterial, createStoneMaterial } from './stoneMaterials.js';
 
-const BEAM_LENGTH = 520;
+/** Landmarks that wait for the player start dark; everything else is lit. */
+const ASLEEP = new Set(['heartRing', 'glasswaterRelay', 'copperwindRelay', 'whisperwoodRelay']);
+const IDLE_SPIN = 0.12;
 
 function toWorldSolid(solid, landmark, ground) {
   const { scale, yaw } = landmark, cos = Math.cos(yaw), sin = Math.sin(yaw);
@@ -15,56 +18,104 @@ function toWorldSolid(solid, landmark, ground) {
   return { ...world, halfX: solid.halfX * scale, halfZ: solid.halfZ * scale, yaw: solid.yaw + yaw };
 }
 
-function createBeam(color) {
-  const geometry = new THREE.ConeGeometry(26, BEAM_LENGTH, 20, 1, true).translate(0, -BEAM_LENGTH / 2, 0).rotateX(Math.PI / 2);
-  return new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(color) }, uStrength: { value: 0 } },
-    vertexShader: `varying float vAlong; void main() { vAlong = abs(position.z) / ${BEAM_LENGTH.toFixed(1)}; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: 'uniform vec3 uColor; uniform float uStrength; varying float vAlong; void main() { gl_FragColor = vec4(uColor, uStrength * pow(1.0 - vAlong, 1.6)); }',
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-  }));
+/** Ribbon through profile points [half width, y, z]; uv.y is metres along it. */
+function sheetGeometry(profile) {
+  const positions = [], uvs = [], index = [];
+  let along = 0;
+  profile.forEach(([half, y, z], i) => {
+    if (i) along += Math.hypot(y - profile[i - 1][1], z - profile[i - 1][2]);
+    positions.push(-half, y, z, half, y, z);
+    uvs.push(0, along, 1, along);
+    if (i) index.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(index);
+  return geometry;
 }
 
-export function createLandmarkField({ landmarks, heightField, solids }) {
-  const group = new THREE.Group();
-  const stoneMaterial = giveAir(new THREE.MeshLambertMaterial({ vertexColors: true }), { key: 'stone' });
-  const glowStrength = { value: 1 };
-  const glowMaterial = giveAir(new THREE.MeshBasicMaterial({ vertexColors: true }), {
-    key: 'glow', uniforms: { uGlowStrength: glowStrength }, fragmentHead: 'uniform float uGlowStrength;', colorCode: 'diffuseColor.rgb *= uGlowStrength;',
-  });
-  const beams = [];
+export function createLandmarkField({ landmarks, scenery, heightField, solids, rockArt }) {
+  const group = new THREE.Group(), brightness = { value: 1 };
+  const cascade = createCascadeMaterial();
+  const raised = new Map(), stoneByMoss = new Map();
 
-  for (const landmark of landmarks) {
+  function stoneFor(moss) {
+    if (!stoneByMoss.has(moss)) stoneByMoss.set(moss, createStoneMaterial(rockArt, moss));
+    return stoneByMoss.get(moss);
+  }
+
+  function raise(landmark) {
     const build = landmarkModels[landmark.model];
     if (!build) throw new Error(`Unknown landmark model: ${landmark.model}`);
-    const stone = createMeshBuilder(landmark.id.length * 31), glow = createMeshBuilder(7), local = [];
-    build({ stone, glow, colors: landmark.colors, solids: local });
-    const ground = heightField.groundHeight(landmark.x, landmark.z);
-    const place = new THREE.Group();
+    const power = { value: ASLEEP.has(landmark.model) ? 0 : 1 };
+    const stoneMaterial = stoneFor(landmark.colors.moss), glowMaterial = createGlowMaterial(power, brightness);
+    const ground = landmark.floor ?? heightField.groundHeight(landmark.x, landmark.z);
+    const place = new THREE.Group(), local = [], anchors = {}, moving = [];
     place.position.set(landmark.x, ground, landmark.z);
     place.rotation.y = landmark.yaw;
     place.scale.setScalar(landmark.scale);
-    const body = new THREE.Mesh(stone.build(), stoneMaterial);
-    body.castShadow = body.receiveShadow = true;
-    place.add(body, new THREE.Mesh(glow.build(), glowMaterial));
-    if (landmark.model === 'beacon') {
-      const beam = createBeam(landmark.colors.glow);
-      beam.position.y = 59;
-      place.add(beam);
-      beams.push(beam);
+
+    /** Fills a holder with the stone and glowing halves of one rigid part. */
+    function buildInto(holder, fill, seed) {
+      const stone = createMeshBuilder(seed), glow = createMeshBuilder(seed + 1);
+      fill(stone, glow);
+      for (const [builder, material] of [[stone, stoneMaterial], [glow, glowMaterial]]) {
+        const geometry = builder.build();
+        if (!geometry.attributes.position.count) continue;
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.castShadow = mesh.receiveShadow = material === stoneMaterial;
+        holder.add(mesh);
+      }
     }
-    group.add(place);
+
+    const tools = {
+      addMoving({ at, turn = [0, 0, 0], spin = [0, 0, 0], bob = [0, 0, 0], powered = false, build: fill }) {
+        const holder = new THREE.Group();
+        holder.position.fromArray(at);
+        holder.rotation.set(...turn);
+        buildInto(holder, fill, 11 + moving.length * 2);
+        place.add(holder);
+        moving.push({ holder, turn, spin, bob, powered, height: at[1], angle: 0 });
+      },
+      addWater(profile) { place.add(new THREE.Mesh(sheetGeometry(profile), cascade)); },
+      addBeam({ at, radius, height }, color) {
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.7, radius, height, 16, 1, true), createBeamMaterial(color, power));
+        shaft.position.set(at[0], at[1] + height / 2, at[2]);
+        place.add(shaft);
+      },
+    };
+    buildInto(place, (stone, glow) => build({ stone, glow, colors: landmark.colors, solids: local, anchors, ...tools }), landmark.id.length * 31);
     for (const solid of local) solids.add(toWorldSolid(solid, landmark, ground));
+    group.add(place);
+    place.updateMatrixWorld(true);
+    raised.set(landmark.id, { place, power, moving, anchors: { socket: [0, 0, 4], lamp: [0, 10, 0], ...anchors } });
   }
 
-  function update(night) {
-    glowStrength.value = 1 + night * 1.1;
-    for (const beam of beams) {
-      beam.rotation.y = airUniforms.uTime.value * 0.45;
-      beam.material.uniforms.uStrength.value = night * 0.42;
-      beam.visible = night > 0.02;
+  for (const landmark of [...landmarks, ...scenery]) raise(landmark);
+
+  /** 0 leaves a landmark dark, 1 lights its inlay, lamp or Seed fully. */
+  function setPower(id, amount) {
+    if (raised.has(id)) raised.get(id).power.value = THREE.MathUtils.clamp(amount, 0, 1);
+  }
+
+  /** World position of a landmark's 'socket', 'lamp' or (Heart Ring) 'seed'. */
+  function anchor(id, name) {
+    const { place, anchors } = raised.get(id);
+    return place.localToWorld(new THREE.Vector3().fromArray(anchors[name] || anchors.lamp));
+  }
+
+  function update(night, seconds, dt) {
+    brightness.value = 1.05 + night * 0.75;
+    for (const { moving, power } of raised.values()) {
+      for (const part of moving) {
+        part.angle += dt * (part.powered ? Math.max(IDLE_SPIN, power.value) : 1);
+        const { holder, turn, spin, bob } = part;
+        holder.rotation.set(turn[0] + spin[0] * part.angle, turn[1] + spin[1] * part.angle, turn[2] + spin[2] * part.angle);
+        holder.position.y = part.height + bob[0] * Math.sin(seconds * bob[1] + bob[2]);
+      }
     }
   }
 
-  return { group, update };
+  return { group, update, setPower, anchor };
 }

@@ -7,7 +7,7 @@ import { SURFACE_CELL } from './heightField.js';
 const hexToBytes = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 export const ROAD_RANGE = 16; // metres of road distance kept in the texture
 
-export function createSurfaceMap({ regions, regionField, canopy, noise, heightField }) {
+export function createSurfaceMap({ regions, highland, regionField, canopy, noise, heightField }) {
   const stride = heightField.surfaceStride;
   const heights = heightField.surfaceHeights;
   const ground = new Uint8Array(stride * stride * 4); // rgb colour, a = road distance
@@ -20,6 +20,7 @@ export function createSurfaceMap({ regions, regionField, canopy, noise, heightFi
   const weights = new Float32Array(regions.length);
   const origin = -heightField.size / 2;
   const snow = [244, 248, 255];
+  const alpine = { low: hexToBytes(highland.low), high: hexToBytes(highland.high), rock: hexToBytes(highland.rock) };
 
   const at = (ix, iz) => heights[clamp(iz, 0, stride - 1) * stride + clamp(ix, 0, stride - 1)];
 
@@ -53,6 +54,15 @@ export function createSurfaceMap({ regions, regionField, canopy, noise, heightFi
           c[ch] += w * lerp(v, p.sand[ch], beach);
           r[ch] += w * p.rock[ch];
         }
+      }
+      // Whatever the region, high ground turns into the same cool mountain country.
+      const altitude = smoothstep(highland.from, highland.full, h + patch * 30);
+      if (altitude > 0) {
+        for (let ch = 0; ch < 3; ch++) {
+          c[ch] = lerp(c[ch], lerp(alpine.low[ch], alpine.high[ch], tone), altitude);
+          r[ch] = lerp(r[ch], alpine.rock[ch], altitude);
+        }
+        snowLine = lerp(snowLine, highland.snowLine, altitude);
       }
       const snowAmount = smoothstep(snowLine - 22, snowLine + 26, h + patch * 34) * smoothstep(0.55, 0.78, ny);
       const around = (at(ix - 5, iz) + at(ix + 5, iz) + at(ix, iz - 5) + at(ix, iz + 5)) / 4;

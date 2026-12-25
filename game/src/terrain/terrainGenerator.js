@@ -6,6 +6,7 @@ import { buildRoads } from './roadNetwork.js';
 
 export const MACRO_CELL = 8;
 const RAINDROPS = 90000;
+const PLATEAU_LEDGE = 30;
 
 /** > 0 on land, < 0 at sea, roughly in units of island radii. */
 function coastAt(shape, noise, x, z) {
@@ -99,43 +100,72 @@ function carveChannels(shape, heights, noise, stride) {
   }
 }
 
-function digLakes(shape, heights, noise, stride, heightAt) {
+/** Table-topped hills with stepped, cliff-edged sides. */
+function raisePlateaus(shape, heights, noise, stride) {
   const origin = -shape.size / 2;
-  return shape.lakes.map((lake) => {
-    let level = lake.level;
-    if (level === null) {
-      level = Infinity;
-      for (let i = 0; i < 48; i++) {
-        const a = (i / 48) * Math.PI * 2;
-        level = Math.min(level, heightAt(lake.x + Math.cos(a) * lake.radius * 1.15, lake.z + Math.sin(a) * lake.radius * 1.15));
-      }
-      level = Math.max(1, level - 1);
-    }
-    const reach = lake.radius * 2.1;
+  for (const plateau of shape.plateaus) {
+    const reach = plateau.radius + plateau.steps * PLATEAU_LEDGE + 20;
     for (let iz = 0; iz < stride; iz++) {
       for (let ix = 0; ix < stride; ix++) {
         const x = origin + ix * MACRO_CELL, z = origin + iz * MACRO_CELL, at = iz * stride + ix;
-        const flat = Math.hypot(x - lake.x, z - lake.z);
+        const flat = Math.hypot(x - plateau.x, z - plateau.z);
         if (flat > reach) continue;
-        const d = flat * (1 + 0.28 * noise.noise(x / (lake.radius * 0.8) + 3, z / (lake.radius * 0.8)));
-        if (d < lake.radius) {
-          heights[at] = Math.min(heights[at], level + 1.4 - (lake.depth + 1.4) * (1 - (d / lake.radius) ** 2));
-        } else {
-          const shore = level + 1.4 + (d - lake.radius) * 0.05;
-          // A sea-level lake may open into a channel, so never raise its shore.
-          const wanted = lake.level === null ? Math.max(shore, heights[at]) : Math.min(heights[at], Math.max(shore, heights[at]));
-          heights[at] = lerp(Math.min(wanted, shore + 3), heights[at], smoothstep(lake.radius, reach, d));
-          if (lake.level === null) heights[at] = Math.max(heights[at], level + 1.2);
+        const d = flat + noise.noise(x / 34 + 11, z / 34) * 7;
+        let amount = 0;
+        for (let k = 0; k < plateau.steps; k++) {
+          const edge = plateau.radius + k * PLATEAU_LEDGE;
+          amount += smoothstep(edge + 10, edge - 4, d) / plateau.steps;
         }
+        heights[at] = Math.max(heights[at], lerp(heights[at], plateau.height, amount));
       }
     }
-    return { x: lake.x, z: lake.z, radius: lake.radius * 1.45, level };
-  });
+  }
+}
+
+function lowestShore(lake, heightAt) {
+  let level = Infinity;
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    level = Math.min(level, heightAt(lake.x + Math.cos(a) * lake.radius * 1.15, lake.z + Math.sin(a) * lake.radius * 1.15));
+  }
+  return Math.max(1, level - 1);
+}
+
+/** Digs one basin. Raised lakes get a full rim, apart from a notch where they spill over `outlet`. */
+function digLake(lake, shape, heights, noise, stride, heightAt) {
+  const origin = -shape.size / 2, reach = lake.radius * 2.1;
+  const level = lake.level === null ? lowestShore(lake, heightAt) : lake.level;
+  const raised = level > 0;
+  for (let iz = 0; iz < stride; iz++) {
+    for (let ix = 0; ix < stride; ix++) {
+      const x = origin + ix * MACRO_CELL, z = origin + iz * MACRO_CELL, at = iz * stride + ix;
+      const flat = Math.hypot(x - lake.x, z - lake.z);
+      if (flat > reach) continue;
+      if (lake.outlet && flat > lake.radius * 0.6 && distanceToPolyline(x, z, [[lake.x, lake.z], lake.outlet]) < 9) {
+        heights[at] = Math.min(heights[at], level - 1.2);
+        continue;
+      }
+      const d = flat * (1 + 0.28 * noise.noise(x / (lake.radius * 0.8) + 3, z / (lake.radius * 0.8)));
+      if (d < lake.radius) {
+        heights[at] = Math.min(heights[at], level + 1.4 - (lake.depth + 1.4) * (1 - (d / lake.radius) ** 2));
+        continue;
+      }
+      // Beyond the plateau that holds it a raised lake must leave the cliffs alone.
+      if (lake.outlet && heights[at] < level - 4) continue;
+      const shore = level + 1.4 + (d - lake.radius) * 0.05;
+      // A sea-level lake may open into a channel, so never raise its shore.
+      const wanted = raised ? Math.max(shore, heights[at]) : heights[at];
+      heights[at] = lerp(Math.min(wanted, shore + 3), heights[at], smoothstep(lake.radius, reach, d));
+      if (raised) heights[at] = Math.max(heights[at], level + 1.2);
+    }
+  }
+  return { x: lake.x, z: lake.z, radius: lake.radius * 1.45, level };
 }
 
 function levelPads(landmarks, heights, roughness, stride, size, heightAt) {
   const origin = -size / 2;
   for (const mark of landmarks) {
+    if (!mark.pad) continue;
     const target = Math.max(3.2, heightAt(mark.x, mark.z));
     const reach = mark.pad * 2.1;
     for (let iz = Math.floor((mark.z - reach - origin) / MACRO_CELL); iz <= (mark.z + reach - origin) / MACRO_CELL; iz++) {
@@ -163,7 +193,11 @@ export function generateTerrain({ shape, regions, landmarks, routes, regionField
   };
 
   carveChannels(shape, heights, noise, stride);
-  const lakes = digLakes(shape, heights, noise, stride, heightAt);
+  const dig = (lake) => digLake(lake, shape, heights, noise, stride, heightAt);
+  // Plateaus stand clear of the broad sea-level basins but carry the raised lakes.
+  const seaLakes = shape.lakes.filter((lake) => lake.level === 0).map(dig);
+  raisePlateaus(shape, heights, noise, stride);
+  const lakes = seaLakes.concat(shape.lakes.filter((lake) => lake.level !== 0).map(dig));
   levelPads(landmarks, heights, roughness, stride, shape.size, heightAt);
   const { roads, bridges } = buildRoads(routes, heights, stride, MACRO_CELL, heightAt);
   return { stride, heights, roughness, lakes, roads, bridges };

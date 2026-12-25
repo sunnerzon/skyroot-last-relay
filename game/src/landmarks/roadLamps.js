@@ -1,0 +1,62 @@
+// Waist-high stone posts with a cyan lamp, set along both sides of the roads.
+import * as THREE from 'three';
+import { createMeshBuilder } from '../core/meshBuilder.js';
+import { createGlowMaterial, createStoneMaterial } from './stoneMaterials.js';
+
+const SPACING = 30, CLUSTER = 320;
+
+function buildPost() {
+  const stone = createMeshBuilder(3), glow = createMeshBuilder(4);
+  stone.box(1, 0.7, 1, '#cdb08a', { at: [0, 0.1, 0] });
+  stone.box(0.62, 1.7, 0.62, '#e0c8a2', { at: [0, 1.2, 0] });
+  stone.box(0.9, 0.22, 0.9, '#b96649', { at: [0, 2.1, 0] });
+  for (const [x, z] of [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]]) stone.box(0.1, 0.8, 0.1, '#8a5a42', { at: [x, 2.6, z] });
+  stone.tube(0.08, 0.75, 0.5, 4, '#b96649', { at: [0, 3.2, 0], turn: [0, Math.PI / 4, 0] });
+  glow.box(0.46, 0.7, 0.46, '#49e4d6', { at: [0, 2.58, 0] });
+  return { stone: stone.build(), glow: glow.build() };
+}
+
+/** Walks every road and returns posts just off its edge, clear of pads, bridges and water. */
+function findPosts(heightField, avoid) {
+  const posts = [];
+  for (const road of heightField.roads) {
+    let walked = SPACING / 2, side = 1;
+    for (let i = 1; i < road.samples.length; i++) {
+      const a = road.samples[i - 1], b = road.samples[i], dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+      walked += length;
+      if (walked < SPACING || !length) continue;
+      const off = (road.width / 2 + 1.2) * side, x = b.x - (dz / length) * off, z = b.z + (dx / length) * off;
+      const y = heightField.groundHeight(x, z);
+      if (heightField.waterLevel(x, z) > y - 0.6 || Math.abs(y - b.height) > 1.4) continue;
+      if (avoid.some((c) => Math.hypot(c.x - x, c.z - z) < c.radius * 0.75)) continue;
+      if (posts.some((p) => Math.hypot(p.x - x, p.z - z) < 11)) continue;
+      posts.push({ x, y, z, yaw: Math.atan2(dx, dz) });
+      walked = 0;
+      side = -side;
+    }
+  }
+  return posts;
+}
+
+export function createRoadLamps({ heightField, solids, avoid, rockArt }) {
+  const group = new THREE.Group(), post = buildPost(), clusters = new Map();
+  const brightness = { value: 1 };
+  const stoneMaterial = createStoneMaterial(rockArt), glowMaterial = createGlowMaterial({ value: 1 }, brightness);
+  for (const place of findPosts(heightField, avoid)) {
+    const key = `${Math.floor(place.x / CLUSTER)},${Math.floor(place.z / CLUSTER)}`;
+    if (!clusters.has(key)) clusters.set(key, []);
+    clusters.get(key).push(place);
+    solids.add({ shape: 'cylinder', x: place.x, z: place.z, radius: 0.45, bottom: place.y - 1, top: place.y + 3 });
+  }
+  const matrix = new THREE.Matrix4(), spin = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), unit = new THREE.Vector3(1, 1, 1);
+  for (const places of clusters.values()) {
+    for (const [geometry, material] of [[post.stone, stoneMaterial], [post.glow, glowMaterial]]) {
+      const mesh = new THREE.InstancedMesh(geometry, material, places.length);
+      places.forEach(({ x, y, z, yaw }, i) => mesh.setMatrixAt(i, matrix.compose(new THREE.Vector3(x, y, z), spin.setFromAxisAngle(up, yaw), unit)));
+      mesh.computeBoundingSphere();
+      mesh.castShadow = material === stoneMaterial;
+      group.add(mesh);
+    }
+  }
+  return { group, update: (night) => { brightness.value = 1.1 + night * 0.9; } };
+}

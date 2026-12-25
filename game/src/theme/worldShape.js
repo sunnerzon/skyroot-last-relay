@@ -1,4 +1,4 @@
-// Large-scale shape of the world: coastline, mountains, valleys, water.
+// Large-scale shape of the world: coastline, mountains, plateaus, water.
 // Units are metres. The map is centred on (0, 0); +x is east, -z is north.
 // Everything here is data; the terrain generator reads it and nothing else.
 export const worldShape = {
@@ -8,49 +8,55 @@ export const worldShape = {
 
   // The coastline is the union of these ellipses, roughened by noise.
   landmasses: [
-    { x: -60, z: -60, rx: 1560, rz: 1330 },
-    { x: 820, z: 760, rx: 780, rz: 640 },
-    { x: -1010, z: 760, rx: 620, rz: 560 },
-    { x: 960, z: -960, rx: 660, rz: 560 },
-    { x: -1560, z: 1420, rx: 210, rz: 170 },
-    { x: 1690, z: -330, rx: 170, rz: 230 },
+    { x: 0, z: -400, rx: 1720, rz: 1600 },
+    { x: 760, z: 640, rx: 620, rz: 520 },
+    { x: -720, z: 620, rx: 560, rz: 520 },
+    { x: 1560, z: 1240, rx: 210, rz: 170 },
+    { x: -1580, z: 1180, rx: 230, rz: 180 },
   ],
   // Bites taken out of the land. depth 0..1 is how strongly the sea wins.
   bays: [
-    { x: -60, z: 1330, radius: 520, depth: 0.55 },
-    { x: 1560, z: -420, radius: 330, depth: 0.4 },
-    { x: -1620, z: 330, radius: 380, depth: 0.45 },
+    { x: 330, z: 1330, radius: 380, depth: 0.5 },
+    { x: -1500, z: 420, radius: 330, depth: 0.4 },
   ],
 
+  // The snow wall behind Whisperwood, and its lower arms east and west.
   peaks: [
-    { x: -330, z: -1010, radius: 560, height: 330 },
-    { x: 240, z: -1120, radius: 470, height: 235 },
-    { x: -830, z: -840, radius: 430, height: 190 },
-    { x: 1120, z: -1020, radius: 480, height: 250, crater: 74 },
-    { x: 60, z: -190, radius: 330, height: 52 },
+    { x: -180, z: -1500, radius: 620, height: 640 },
+    { x: 470, z: -1420, radius: 560, height: 560 },
+    { x: -800, z: -1330, radius: 580, height: 520 },
+    { x: 1060, z: -1180, radius: 520, height: 470 },
+    { x: -1290, z: -800, radius: 500, height: 400 },
+    { x: 1370, z: -600, radius: 460, height: 380 },
+    { x: -1400, z: -60, radius: 380, height: 230 },
+    { x: 1430, z: 130, radius: 380, height: 260 },
   ],
   ridges: [
-    { points: [[-1180, -640], [-830, -840], [-330, -1010], [240, -1120], [640, -900]], width: 330, height: 120 },
-    { points: [[640, -900], [700, -560], [820, -260]], width: 220, height: 70 },
+    { points: [[-1290, -800], [-800, -1330], [-180, -1500], [470, -1420], [1060, -1180], [1370, -600]], width: 360, height: 150 },
   ],
   // Broad dry valleys: ground is pulled down towards `floor`.
   valleys: [
-    { points: [[-60, -330], [-90, -700], [30, -1330]], width: 210, floor: 62 },
-    { points: [[330, 60], [700, 40], [1180, 330]], width: 170, floor: 34 },
+    { points: [[0, -120], [30, -440], [40, -680]], width: 170, floor: 34 },
+  ],
+  // Flat-topped hills with steep stepped sides; `height` is the top above the sea.
+  plateaus: [
+    { x: -26, z: 402, radius: 46, height: 50, steps: 2 }, // the overlook above the bridge
+    { x: -270, z: 50, radius: 92, height: 42, steps: 1 }, // the shelf Glasswater Falls drops from
+    { x: 268, z: -34, radius: 84, height: 76, steps: 3 }, // the mill mesa, first of the Copperwind terraces
   ],
   // Channels sit below sea level, so the sea fills them like a river.
   channels: [
-    { points: [[-330, 260], [-250, 520], [-60, 700], [-120, 930], [-40, 1330]], width: 62, floor: -7 },
-    { points: [[-330, 260], [-620, 60], [-900, 130], [-1240, 60], [-1700, 250]], width: 44, floor: -5 },
+    { points: [[-400, 130], [-200, 218], [0, 215], [190, 258], [320, 420], [385, 700], [320, 1100], [330, 1420]], width: 34, floor: -6 },
+    { points: [[-207, 142], [-200, 218]], width: 28, floor: -5 },
+    { points: [[-400, 130], [-620, 330], [-860, 380], [-1200, 420], [-1560, 460]], width: 38, floor: -6 },
   ],
   // level: null means "just below the lowest point of the rim".
   lakes: [
-    { x: -350, z: 230, radius: 215, depth: 16, level: 0 },
-    { x: -610, z: -640, radius: 95, depth: 14, level: null },
-    { x: 560, z: 420, radius: 90, depth: 9, level: null },
+    { x: -410, z: 135, radius: 125, depth: 12, level: 0 },
+    { x: -236, z: 98, radius: 27, depth: 5, level: 41, outlet: [-214, 131] },
   ],
 
-  startHour: 9,
-  spawn: { x: 236, z: 690, yaw: 0.2 },
-  vehicleStart: { x: 224, z: 676, yaw: 0.5 },
+  startHour: 17,
+  spawn: { x: 14, z: 612, yaw: 0.02 },
+  vehicleStart: { x: 31, z: 624, yaw: -0.05 },
 };

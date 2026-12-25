@@ -4,6 +4,7 @@ import { smoothstep } from '../core/math.js';
 import { airUniforms } from './atmosphere.js';
 
 const REAL_SECONDS_PER_DAY = 1080;
+const SOUTHWARD = 0.35; // leans the sun's path so north-facing views stay lit
 const colorNames = ['zenith', 'horizon', 'glow', 'sun', 'sky', 'earth'];
 const numberNames = ['sunPower', 'ambient', 'haze', 'stars'];
 
@@ -13,8 +14,14 @@ export function createDayCycle(dayKeys, startHour) {
   const sunDirection = new THREE.Vector3(), lightDirection = new THREE.Vector3();
   const cycle = { hour: startHour, light, sunDirection, lightDirection, night: 0, update, apply };
 
+  /** Golden light lingers and deep night hurries, so most play looks its best. */
+  function pace() {
+    const golden = smoothstep(-0.12, 0.02, sunDirection.y) * smoothstep(0.62, 0.35, sunDirection.y);
+    return 1 + cycle.night - golden * 0.65;
+  }
+
   function update(dt) {
-    cycle.hour = (cycle.hour + (dt * 24) / REAL_SECONDS_PER_DAY) % 24;
+    cycle.hour = (cycle.hour + (dt * 24 * pace()) / REAL_SECONDS_PER_DAY) % 24;
     apply();
   }
 
@@ -26,7 +33,7 @@ export function createDayCycle(dayKeys, startHour) {
     for (const name of numberNames) light[name] = a[name] + (b[name] - a[name]) * t;
 
     const angle = ((cycle.hour - 6) / 12) * Math.PI;
-    sunDirection.set(Math.cos(angle), Math.sin(angle) * 0.92, 0.5).normalize();
+    sunDirection.set(Math.cos(angle), Math.sin(angle) * 0.92, SOUTHWARD).normalize();
     // After dusk the moon takes over the same light from the other side.
     const moon = sunDirection.y < 0;
     lightDirection.copy(sunDirection);

@@ -2,7 +2,7 @@
 // ground is tinted by it, so distant forests keep their shape past tree range.
 import { smoothstep } from '../core/math.js';
 
-const TREES = ['broadleaf', 'birch', 'pine', 'willow'];
+const TREES = ['windPine'];
 const FULL_FOREST = 50; // trees per hectare that count as closed canopy
 
 export function createCanopyField(regions, regionField, noise) {

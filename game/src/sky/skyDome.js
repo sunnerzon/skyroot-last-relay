@@ -1,4 +1,5 @@
-// The painted sky: gradient, sun and moon discs, drifting clouds and stars.
+// The painted sky: gradient, sun and moon discs, stars, high wisps
+// and two banks of cumulus drifting round the horizon.
 import * as THREE from 'three';
 import { airGlsl, airUniforms, valueNoiseGlsl } from './atmosphere.js';
 
@@ -17,9 +18,36 @@ const fragmentShader = /* glsl */ `
   ${airGlsl}
   ${valueNoiseGlsl}
 
-  float cloudShape(vec2 p) {
-    float shape = valueNoise(p) * 0.52 + valueNoise(p * 2.1 + 7.0) * 0.27;
-    return shape + valueNoise(p * 4.3 + 3.0) * 0.14 + valueNoise(p * 9.1) * 0.07;
+  float valueNoise3(vec3 p) {
+    vec2 slide = vec2(37.0, 17.0);
+    float floorZ = floor(p.z), t = fract(p.z);
+    return mix(valueNoise(p.xy + slide * floorZ), valueNoise(p.xy + slide * (floorZ + 1.0)), t * t * (3.0 - 2.0 * t));
+  }
+
+  float billow(vec3 p) {
+    float shape = valueNoise3(p) * 0.5 + valueNoise3(p * 2.3 + 5.0) * 0.27;
+    return shape + valueNoise3(p * 4.9 + 9.0) * 0.15 + valueNoise3(p * 10.7) * 0.08;
+  }
+
+  // One bank of cumulus standing round the horizon: rgb, and cover in alpha.
+  // Directions are wrapped round a cylinder, so the bank has no seam.
+  vec4 cumulus(vec3 dir, float size, float foot, float top, float gaps, float drift) {
+    float turn = uTime * drift, c = cos(turn), s = sin(turn);
+    vec2 around = normalize(dir.xz) * mat2(c, s, -s, c);
+    vec3 p = vec3(around * size, dir.y * size * 1.9);
+    float height = (dir.y - foot) / (top - foot);
+    float bank = valueNoise(around * size * 0.42 + 11.0);
+    float needed = gaps + 0.42 * height - 0.36 * bank + smoothstep(0.12, -0.08, height) * 0.5;
+    float shape = billow(p);
+    float body = smoothstep(needed, needed + 0.075, shape);
+    if (body < 0.004) return vec4(0.0);
+    vec2 sunward = normalize(uSunDirection.xz + 1e-4) * mat2(c, s, -s, c);
+    float relief = shape - billow(p + vec3(sunward * 0.16, 0.2));
+    float lit = clamp(0.42 + relief * 3.6 + height * 0.35, 0.0, 1.0);
+    vec3 shade = mix(uHorizon, uZenith, 0.5) * 0.98;
+    vec3 bright = mix(uHorizon, uGlow, 0.45) * 1.16 + 0.05 * uDaylight;
+    float rim = (1.0 - smoothstep(0.0, 0.5, body)) * pow(max(dot(dir, uSunDirection), 0.0), 4.0);
+    return vec4(mix(shade, bright, lit) + uGlow * rim * 0.4, body);
   }
 
   void main() {
@@ -39,15 +67,15 @@ const fragmentShader = /* glsl */ `
     float moon = dot(dir, normalize(moonDirection));
     color = mix(color, vec3(0.86, 0.9, 1.0), smoothstep(0.9996, 0.99972, moon) * uStars);
 
-    if (dir.y > 0.015) {
-      vec2 p = dir.xz / (dir.y + 0.16) * 1.15 + vec2(uTime * 0.0035, uTime * 0.0012);
-      float shape = cloudShape(p);
-      float body = smoothstep(0.53, 0.63, shape);
-      float lit = smoothstep(0.0, 0.1, shape - cloudShape(p + uSunDirection.xz * 0.16));
-      vec3 shade = mix(uHorizon, uZenith, 0.32) * 0.96;
-      vec3 bright = mix(uHorizon, uGlow, 0.55) * 1.12;
-      vec3 cloud = mix(shade, bright, 0.35 + 0.65 * lit);
-      color = mix(color, cloud, body * 0.86 * smoothstep(0.015, 0.16, dir.y));
+    if (dir.y > 0.0) {
+      vec2 high = dir.xz / (dir.y + 0.22) + uTime * vec2(0.0016, 0.0006);
+      float wisp = valueNoise(high * vec2(1.3, 5.2) + valueNoise(high * 1.7) * 2.4) * 0.6 + valueNoise(high * vec2(3.1, 14.0)) * 0.4;
+      float veil = smoothstep(0.52, 0.86, wisp) * smoothstep(0.1, 0.4, dir.y) * 0.5;
+      color = mix(color, mix(uHorizon, uGlow, 0.35) * 1.05, veil);
+      vec4 far = cumulus(dir, 5.2, 0.015, 0.2, 0.5, 0.00035);
+      color = mix(color, mix(far.rgb, uHorizon, 0.3), far.a * 0.85 * smoothstep(0.0, 0.05, dir.y));
+      vec4 near = cumulus(dir, 2.6, 0.07, 0.52, 0.52, 0.0007);
+      color = mix(color, near.rgb, near.a * 0.95 * smoothstep(0.02, 0.12, dir.y));
     }
 
     gl_FragColor = vec4(color, 1.0);
