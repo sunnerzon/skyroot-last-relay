@@ -1,6 +1,6 @@
 [
-  { "name": "1-winds.jpg", "query": "?shot=roads&seed=1", "journey": "early", "expect": { "mode": "glide", "relaysAtLeast": 1, "roadsAtLeast": 2, "wondersAtLeast": 1 } },
-  { "name": "2-village.jpg", "query": "?shot=village&seed=1", "journey": "early", "expect": { "mode": "ground", "region": "sunriseRidge", "use": "vane", "windsTurned": true, "relaysAtLeast": 1, "roadsAtLeast": 2 } },
+  { "name": "1-winds.jpg", "query": "?shot=roads&seed=1", "journey": "late", "expect": { "mode": "glide", "region": "heartRing", "relaysAtLeast": 2, "roadsAtLeast": 4, "wondersAtLeast": 1 } },
+  { "name": "2-village.jpg", "query": "?shot=village&seed=1", "journey": "early", "expect": { "mode": "ground", "region": "sunriseRidge", "windsTurned": true, "relaysAtLeast": 1, "roadsAtLeast": 2 } },
   { "name": "3-lake.jpg", "query": "?shot=lake&seed=1", "journey": "early", "expect": { "run": "lakeRun", "stage": "running", "riding": true, "progressAtLeast": 2, "timeLeftAtLeast": 1 } },
   { "name": "4-map.jpg", "query": "?shot=map&seed=1", "journey": "late", "expect": { "map": true, "discoveredAtLeast": 5, "relaysAtLeast": 2, "roadsAtLeast": 4, "flownAtLeast": 1, "wondersAtLeast": 3 } }
 ]

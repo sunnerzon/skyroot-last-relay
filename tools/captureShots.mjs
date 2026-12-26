@@ -14,7 +14,7 @@ import { MOST_BYTES, SHOT_SIZE, hashGame, hashOf, listedShots, recordPath, root,
 const [folder, ...drafts] = process.argv.slice(2), full = !folder, official = join(root, 'screenshots');
 const target = full ? official : resolve(root, folder);
 if (!full && (target === official || !drafts.length)) throw new Error('Drafts need a folder other than screenshots/ and the names of scenes');
-const shots = full ? listedShots() : drafts.map((name) => ({ name: `${name}.jpg`, query: `?shot=${name}&seed=1`, journey: name === 'map' ? 'late' : 'early', expect: {} }));
+const shots = full ? listedShots() : drafts.map((name) => ({ name: `${name}.jpg`, query: `?shot=${name}&seed=1`, journey: ['map', 'roads'].includes(name) ? 'late' : 'early', expect: {} }));
 
 mkdirSync(target, { recursive: true });
 if (full) {
