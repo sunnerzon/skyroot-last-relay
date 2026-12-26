@@ -1,11 +1,11 @@
 {
-  "takenAt": "2026-12-26T16:49:57.856Z",
-  "game": "a6a1e0042b14c40216b7115f03d3413cc5df2d74e6d9c02af0640acc8262a252",
+  "takenAt": "2026-12-26T18:00:52.422Z",
+  "game": "76ce112582170aaf1294c45b97f2bf45a3b6ecdd5834b087128b60afa0c35fa5",
   "pictures": [
     {
       "name": "1-winds.jpg",
-      "bytes": 239860,
-      "sha256": "68bb2732d279e13b84370415fa9b009b2727265a0d3591b32574bfb8dfb7b322",
+      "bytes": 224936,
+      "sha256": "6e9165ceba7c9149f061d775c88f931be85e3595e0c33507fa7f9ba497409a45",
       "report": {
         "scene": "roads",
         "settled": true,
@@ -18,7 +18,7 @@
         "progress": 0,
         "timeLeft": null,
         "map": false,
-        "explored": 0.16439600363306087,
+        "explored": 0.16303360581289736,
         "discovered": 9,
         "cores": 2,
         "relays": 2,
@@ -33,9 +33,10 @@
         "MAIN QUEST",
         "Relays 2/3",
         "Find the Copper Core",
-        "530 m northeast",
+        "710 m east",
         "Copperwind",
         "M MAP",
+        "Something sleeps nearby. Look for the faint light.",
         "Space",
         "Glide",
         "Shift",
@@ -46,13 +47,13 @@
         "Map",
         "GLIDING",
         "120/120",
-        "530 m"
+        "710 m"
       ]
     },
     {
       "name": "2-village.jpg",
-      "bytes": 208903,
-      "sha256": "339f31ff586eed2ca212d06aaa1d64edf114bd7b2cf53a568b718c1bc78ff641",
+      "bytes": 243151,
+      "sha256": "9aace78b5beb8cd20209cf6d7f94724920b6e046af618e735071afc83905cad2",
       "report": {
         "scene": "village",
         "settled": true,
@@ -65,7 +66,7 @@
         "progress": 0,
         "timeLeft": null,
         "map": false,
-        "explored": 0.06857402361489555,
+        "explored": 0.06902815622161672,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
@@ -80,12 +81,22 @@
         "MAIN QUEST",
         "Relays 1/3",
         "Find the Copper Core",
-        "670 m northeast",
+        "680 m northeast",
         "Copperwind",
+        "WHISPERWOOD TO GLASSWATER",
+        "The High Shore",
+        "~33 s",
+        "Steers for you, low risk",
+        "Only 5 rings to learn it",
+        "The Pine Cut",
+        "~23 s",
+        "You steer or it drops you",
+        "10 s sooner, 7 rings to learn it",
+        "Learned 0/6: all halve surge cost",
         "M MAP",
         "The Great Vane",
         "The winds blow out to the Relays",
-        "All six roads have turned round. Your map shows them.",
+        "The High Shore and The Pine Cut now run the other way.",
         "E",
         "Turn the ring of winds round",
         "Shift",
@@ -98,13 +109,13 @@
         "Map",
         "WIND",
         "120/120",
-        "670 m"
+        "680 m"
       ]
     },
     {
       "name": "3-lake.jpg",
-      "bytes": 164123,
-      "sha256": "c974ba07a16ff95231aa9bbd9a9322b021a8ba5208c5a933f4bd9770e2f4abcb",
+      "bytes": 166356,
+      "sha256": "a9c65cf289899c77eca52eb5053b6593492489ee5f22d897f7f0374d49917cb3",
       "report": {
         "scene": "lake",
         "settled": true,
@@ -117,7 +128,7 @@
         "progress": 2,
         "timeLeft": 5.145833333333284,
         "map": false,
-        "explored": 0.06948228882833787,
+        "explored": 0.0703905540417802,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
@@ -152,8 +163,8 @@
     },
     {
       "name": "4-map.jpg",
-      "bytes": 224264,
-      "sha256": "58e431fc26c451bfd4e50ed7fc67745f2abe0c9e0ebe2d4dc51342a9022dd711",
+      "bytes": 224298,
+      "sha256": "b1fbf5b7eeba816f7680a4c9f658664e01efa0adee921f2c556d804d62e8a78c",
       "report": {
         "scene": "map",
         "settled": true,
@@ -166,7 +177,7 @@
         "progress": 0,
         "timeLeft": null,
         "map": true,
-        "explored": 0.16212534059945505,
+        "explored": 0.16257947320617622,
         "discovered": 9,
         "cores": 2,
         "relays": 2,
