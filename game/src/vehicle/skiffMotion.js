@@ -18,6 +18,7 @@ export function createSkiffMotion({ heightField, solids, start, boost }) {
   const skiff = {
     position: new THREE.Vector3(start.x, 0, start.z), velocity: new THREE.Vector3(),
     yaw: start.yaw, bank: 0, pitch: 0, turnRate: 0, bump: 0, grade: 0, coming: false, boosting: false,
+    waiting: false, // called, and not ridden since
     step, placeAt, call,
   };
   placeAt(start.x, start.z, start.yaw);
@@ -29,7 +30,7 @@ export function createSkiffMotion({ heightField, solids, start, boost }) {
   function placeAt(x, z, yaw) {
     skiff.position.set(x, baseHeight(x, z, heightField.groundHeight(x, z)) + HOVER, z);
     skiff.velocity.set(0, 0, 0);
-    Object.assign(skiff, { yaw, bank: 0, pitch: 0, turnRate: 0, coming: false, boosting: false });
+    Object.assign(skiff, { yaw, bank: 0, pitch: 0, turnRate: 0, coming: false, waiting: false, boosting: false });
   }
 
   /** Starts flying towards a caller; skips ahead when it is far away. */
@@ -39,7 +40,7 @@ export function createSkiffMotion({ heightField, solids, start, boost }) {
     if (distance > CALL_RANGE) {
       placeAt(target.x - (dx / distance) * CALL_RANGE, target.z - (dz / distance) * CALL_RANGE, yawTowards(dx, dz));
     }
-    skiff.coming = true;
+    skiff.coming = skiff.waiting = true;
   }
 
   function comeTo(target, dt) {

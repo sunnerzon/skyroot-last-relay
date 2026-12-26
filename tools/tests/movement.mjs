@@ -117,6 +117,33 @@ export async function movement({ openGame, check, expect, metres }) {
     return `${metres(ride.far)} in 5 s, ${ride.pace.toFixed(1)} m/s`;
   });
 
+  await check('a called skiff always stops where it can be boarded', async () => {
+    const calls = await page.evaluate(() => {
+      const { theme, session, play, world } = window.__game, { traveller, skiff } = session, missed = [];
+      let count = 0, farthest = 0;
+      for (const { id, x, z } of [...theme.wonders, ...theme.landmarks]) {
+        for (let turn = 0.4; turn < 6.2; turn += 1.6) {
+          const at = { x: x + Math.cos(turn) * 9, z: z + Math.sin(turn) * 9 };
+          if (world.heightField.waterLevel(at.x, at.z) > world.heightField.groundHeight(at.x, at.z)) continue;
+          session.begin();
+          traveller.placeAt(at.x, at.z, 0);
+          skiff.placeAt(at.x + Math.sin(turn) * 34, at.z + Math.cos(turn) * 34, turn);
+          play(1 / 60, {}, { callPressed: true });
+          let used = 0;
+          while (used < 15 && (used < 1 || skiff.coming || skiff.velocity.length() > 0.2)) { play(0.25); used += 0.25; }
+          const away = traveller.position.distanceTo(skiff.position);
+          count += 1;
+          farthest = Math.max(farthest, away);
+          for (let i = 0; i < 2 && !session.riding; i++) play(1 / 60, {}, { ridePressed: true }); // the first may wake a wonder
+          if (!session.riding) missed.push(`${id} ${turn.toFixed(1)}: ${away.toFixed(1)} m`);
+        }
+      }
+      return { count, farthest, missed };
+    });
+    expect(calls.count > 40 && !calls.missed.length, `${calls.missed.length} of ${calls.count} out of reach: ${calls.missed.slice(0, 5).join('; ')}`);
+    return `${calls.count} calls, never farther than ${metres(calls.farthest)}`;
+  });
+
   await check('camera never sinks into the ground', async () => {
     const lowest = await page.evaluate(() => {
       const { theme, session, play, world, view, stage } = window.__game, { traveller } = session;
