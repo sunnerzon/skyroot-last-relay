@@ -31,12 +31,13 @@ const fragmentShader = /* glsl */ `
   uniform float uReach;
   uniform float uSoftEnds;
   uniform float uSight;
+  uniform float uWay;
   varying vec4 vStrand;
   varying float vFar;
   void main() {
-    float share = vStrand.z;
+    float share = uWay > 0.0 ? vStrand.z : 1.0 - vStrand.z;
     if (share > uReach) discard;
-    float run = fract((vStrand.y - uTime * uSpeed) / uDash + vStrand.w);
+    float run = fract((vStrand.y * uWay - uTime * uSpeed) / uDash + vStrand.w);
     float dash = smoothstep(0.0, 0.75, run) * smoothstep(1.0, 0.92, run);
     float edge = 1.0 - vStrand.x * vStrand.x;
     float ends = mix(1.0, smoothstep(0.0, 0.12, share) * smoothstep(1.0, 0.8, share), uSoftEnds);
@@ -76,16 +77,16 @@ function buildGeometry(lines) {
 
 /**
  * One mesh for many lines of Vector3 points. `steady` 0 shows only the running
- * dashes, 1 an unbroken line; `sight` is
- * how far off they fade away. Returns { mesh, show(power, reach) }.
+ * dashes, 1 an unbroken line; `softEnds` is how much both ends fade, 0 to 1;
+ * `sight` is how far off they fade away. Returns { mesh, show(power, reach), turn(backwards) }.
  */
-export function createFlowStrands(lines, { color, width, farWidth = 0.0009, dash = 40, speed = 30, steady = 0, alpha = 1, softEnds = false, sight = 1e5 }) {
+export function createFlowStrands(lines, { color, width, farWidth = 0.0009, dash = 40, speed = 30, steady = 0, alpha = 1, softEnds = 0, sight = 1e5 }) {
   const material = new THREE.ShaderMaterial({
     vertexShader, fragmentShader, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: {
       uTime: airUniforms.uTime, uColor: { value: new THREE.Color(color) }, uWidth: { value: width }, uFarWidth: { value: farWidth },
       uDash: { value: dash }, uSpeed: { value: speed }, uSteady: { value: steady }, uAlpha: { value: alpha },
-      uSoftEnds: { value: softEnds ? 1 : 0 }, uSight: { value: sight }, uPower: { value: 1 }, uReach: { value: 1 },
+      uSoftEnds: { value: softEnds }, uSight: { value: sight }, uPower: { value: 1 }, uWay: { value: 1 }, uReach: { value: 1 },
     },
   });
   const mesh = new THREE.Mesh(buildGeometry(lines), material);
@@ -96,5 +97,7 @@ export function createFlowStrands(lines, { color, width, farWidth = 0.0009, dash
     material.uniforms.uPower.value = power;
     material.uniforms.uReach.value = reach;
   }
-  return { mesh, show };
+  /** Runs the light from the last point to the first instead. */
+  function turn(backwards) { material.uniforms.uWay.value = backwards ? -1 : 1; }
+  return { mesh, show, turn };
 }

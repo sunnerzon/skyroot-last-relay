@@ -14,7 +14,8 @@ export function createQuestView({ director, colors }) {
   const group = new THREE.Group(), { state, sites, trials } = director;
   const cores = trials.map((trial) => ({ trial, model: createCoreModel(colors.amber) }));
   const shards = sites.shards.map((shard) => ({ shard, model: createShardModel(colors.wind) }));
-  const gates = trials.filter(({ core }) => core.gates).flatMap((trial) => trial.core.gates.map((gate, index) => {
+  const { lakeRun } = director;
+  const gates = [...trials, lakeRun].filter(({ core }) => core.gates).flatMap((trial) => trial.core.gates.map((gate, index) => {
     const model = createRaceGate(index + 1, colors.trials.gateRun);
     model.root.position.set(gate.x, gate.y, gate.z);
     model.root.rotation.y = gate.yaw;
@@ -55,7 +56,7 @@ export function createQuestView({ director, colors }) {
     }
     for (const { trial, index, model } of gates) {
       const over = state.cores.has(trial.core.id) || index < trial.progress;
-      model.show(over ? 'passed' : index === trial.progress ? 'next' : 'later', time, dt, eye.distanceTo(model.root.position));
+      model.show(over ? 'passed' : index === trial.progress && (trial !== lakeRun || trial.stage === 'running' || index === 0) ? 'next' : 'later', time, dt, eye.distanceTo(model.root.position));
     }
     for (const mark of marks) mark.update(time, state.cores.has(mark.trial.core.id), eye);
   }

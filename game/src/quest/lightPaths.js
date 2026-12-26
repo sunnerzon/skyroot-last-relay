@@ -61,7 +61,7 @@ export function createLightPaths({ quest, sites, landmarks, heightField, colors 
     .map(({ x, z }) => arc(seed, new THREE.Vector3(x, heightField.groundHeight(x, z) + 26, z), 60));
   const rim = quest.relays.map((id, i) => arc(lamps.get(id), lamps.get(quest.relays[(i + 1) % quest.relays.length]), 70));
   const links = createFlowStrands([...others, ...rim], { color: colors.amber, width: 0.7, farWidth: 0.0013, dash: 120, speed: 70, steady: 0.45, alpha: 0.85 });
-  const pillar = createFlowStrands([[seed, seed.clone().setY(seed.y + PILLAR * 0.5), seed.clone().setY(seed.y + PILLAR)]], { color: colors.amber, width: 3.2, farWidth: 0.002, dash: 160, speed: 120, steady: 0.7, alpha: 0.6, softEnds: true });
+  const pillar = createFlowStrands([[seed, seed.clone().setY(seed.y + PILLAR * 0.5), seed.clone().setY(seed.y + PILLAR)]], { color: colors.amber, width: 3.2, farWidth: 0.002, dash: 160, speed: 120, steady: 0.7, alpha: 0.6, softEnds: 1 });
   const wave = createWave(colors.amber, seed);
   group.add(...beams.flatMap(({ core, halo }) => [core.mesh, halo.mesh]), links.mesh, pillar.mesh, wave.mesh);
 

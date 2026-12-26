@@ -43,7 +43,7 @@ export function createTideMarks({ core }, color) {
   const strands = createFlowStrands(Array.from({ length: LANES }, (_, i) => {
     const off = (i / (LANES - 1) - 0.5) * 13;
     return Array.from({ length: 20 }, (_, step) => lane(0.04 + (step / 19) * 0.92, off, -2 - Math.abs(off) * 0.25));
-  }), { color, width: 0.22, farWidth: 0.0012, dash: 36, speed: 26, steady: 0.35, alpha: 0.75, softEnds: true });
+  }), { color, width: 0.22, farWidth: 0.0012, dash: 36, speed: 26, steady: 0.35, alpha: 0.75, softEnds: 1 });
 
   const arrows = new THREE.InstancedMesh(chevron(), air({ opacity: 0.9 }), ARROWS);
   arrows.frustumCulled = false;

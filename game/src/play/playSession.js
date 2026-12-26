@@ -16,20 +16,20 @@ import { clamp, headingX, headingZ } from '../core/math.js';
 const MOUNT_REACH = 4.6, STEP_ASIDE = 2.3, LONGEST_STEP = 1 / 60;
 const SIGHT = { near: 210, perMetreUp: 1.1, far: 520 }; // how far the map fills in
 
-/** `onQuest` hears every quest event: core, relay, seed, shard, wonder, trialStep, trialLost, returned, finaleOver. */
+/** `onQuest` hears every quest event: core, relay, seed, shard, wonder, trialStep, ring, flightDone, lakeRun, wing, returned, finaleOver and more. */
 export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest }) {
   const { heightField, solids, regionField, size, dayCycle, landmarkField } = world;
   const { quest: plan } = theme;
   const { spawn, vehicleStart, startHour } = theme.worldShape;
-  const sites = createQuestSites({ quest: plan, landmarks: theme.landmarks, landmarkField, heightField, solids });
-  const quest = createQuestDirector({ quest: plan, wonders: theme.wonders ?? [], sites, heightField, tell: hearQuest });
+  const sites = createQuestSites({ quest: plan, windRoads: theme.windRoads, landmarks: theme.landmarks, landmarkField, heightField, solids });
+  const quest = createQuestDirector({ quest: plan, windRoads: theme.windRoads, wonders: theme.wonders ?? [], sites, heightField, tell: hearQuest });
   const energy = createWindEnergy(plan.wind);
   const wind = createWindField({ ...sites, current: plan.current, isOpen: quest.isLit });
   const recovery = createRecovery({ rules: plan.recovery, size, onReturn: returnToCamp });
   const finale = createFinale({ length: plan.finaleLength, onEnd: () => onQuest?.({ type: 'finaleOver' }) });
-  const air = { flowAt: wind.flowAt, energy, surgeCost: plan.wind.surge };
+  const air = { flowAt: wind.flowAt, energy, surgeCost: plan.wind.surge, wing: plan.wings.plain }, boost = { energy, cost: plan.wind.boost };
   const traveller = createTravellerMotion({ heightField, solids, start: spawn, air });
-  const skiff = createSkiffMotion({ heightField, solids, start: vehicleStart, boost: { energy, cost: plan.wind.boost } });
+  const skiff = createSkiffMotion({ heightField, solids, start: vehicleStart, boost });
   const explored = createExploredArea(size);
   const journey = createJourney({ landmarks: theme.landmarks, regionField, onDiscover, onRegion });
   const session = {
@@ -39,7 +39,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
 
   /** The traveller as the quest sees them. */
   function actor() {
-    return { position: traveller.position, mode: traveller.mode, riding: session.riding };
+    return { position: traveller.position, mode: traveller.mode, stream: traveller.stream, riding: session.riding };
   }
 
   function hearQuest(event) {
@@ -51,8 +51,17 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
       energy.fill();
       explored.reveal(event.x, event.z, plan.waysides.reveal);
     }
+    if (event.type === 'ring') energy.fill();
+    if (event.type === 'charted') journey.waypoint = { x: event.wonder.x, z: event.wonder.z };
+    if (event.type === 'wing' || event.type === 'lakeRun') fitOut();
     if (event.type === 'seed') finale.begin();
     onQuest?.(event);
+  }
+
+  /** The wing and the keel the journey has earned so far. */
+  function fitOut() {
+    air.wing = plan.wings[quest.state.wing];
+    boost.cost = plan.wind.boost * (quest.state.lakeRun ? plan.lakeRun.keel : 1);
   }
 
   /** Sets the traveller down at the last camp, skiff alongside. */
@@ -88,7 +97,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
   /** What the one Use button of a touch screen would do here, or null. */
   function nextUse() {
     const type = quest.offer(actor())?.type;
-    if (type && type !== 'needCore') return type;
+    if (type && type !== 'needCore' && type !== 'vaneStill') return type;
     if (session.riding) return 'leave';
     if (skiffInReach()) return 'ride';
     return canCallSkiff() ? 'call' : null;
@@ -186,6 +195,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
     session.riding = false;
     journey.reset();
     quest.reset();
+    fitOut();
     recovery.clear();
     finale.clear();
     energy.widen(0);
@@ -220,6 +230,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
     explored.fromText(saved.explored);
     dayCycle.hour = saved.hour;
     quest.restore(saved.quest);
+    fitOut();
     energy.widen(quest.state.shards.size);
     energy.fill();
     const { player, skiff: craft } = saved;

@@ -23,6 +23,11 @@ const solemn = { stone: '#c9c8c0', trim: '#8f93a0', glow: '#49e4d6', moss: '#9fa
 /** Finger-posts at the forks where the footpaths to the wonders begin. */
 const posts = (batch, colors, places) => many('wayPost', batch, colors, 0, places);
 
+/** Each fork as [x, z, arms], every arm as [sign, east, south]: what it shows and where it points. */
+const forks = (places) => places.map(([x, z, arms], i) => (
+  { id: `fork${i}`, batch: 'signs', x, z, model: 'forkSign', scale: 1, yaw: 0, pad: 0, colors: meadow, arms: arms.map(([sign, east, south]) => ({ sign, yaw: Math.atan2(-south, east) })) }
+));
+
 export const scenery = [
   ...chain('relayEast', copper, [[112, 22], [204, -64], [300, -26], [420, -6], [530, -34]]),
   ...chain('relayWest', river, [[-122, 14], [-236, -24], [-356, 4], [-480, 40]]),
@@ -69,6 +74,17 @@ export const scenery = [
   ...posts('copperwind', redrock, [[351, 95, 1.3], [443, 35, -1.2]]),
   ...posts('whisperwood', wood, [[26, -378, 2.9], [28, -604, 0.1]]),
   ...posts('sunrise', { ...solemn, moss: meadow.moss }, [[-22, 110, -2.4], [56, -123, -0.6]]).map((post) => ({ ...post, id: `ring-${post.id}` })),
+
+  // Painted signs where the main roads part: each arm points down a road and
+  // shows, by shape and colour, what lies at its end.
+  ...forks([
+    [31, 291, [['ring', -7, -40], ['drop', -90, 0]]],
+    [14, 405, [['ring', -8, -44], ['kite', 60, -10]]],
+    [72, 87, [['sail', 64, 6], ['pine', 32, -48], ['ring', -60, -10]]],
+    [421, 45, [['sail', 100, -10], ['mill', 24, -96]]],
+    [1, -531, [['pine', 34, -78], ['tower', -80, -22]]],
+    [-550, 183, [['drop', -48, -90], ['boat', 34, -14]]],
+  ]),
 
   // Heart Ring: standing stones that wake together with it.
   ...[[7, 213, 0.27], [-7, 217, 0.27], [2, 168, 0], [-14, 168, 0], [-24, 86, -0.55], [-44, 97, -0.55], [105, 52, -0.3], [91, 48, -0.3], [77, -93, 0.46], [63, -87, 0.46], [37, -163, 0.41], [23, -157, 0.41]]

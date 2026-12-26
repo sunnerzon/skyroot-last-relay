@@ -45,7 +45,7 @@ async function start() {
   const session = createPlaySession({
     theme, world,
     onDiscover(mark) {
-      screen?.notes.announce(text.discovered, mark.name, true);
+      screen?.notes.announce(text.discovered, mark.name, true, mark.hint);
       screen?.notes.refreshGoal();
     },
     onRegion: (region) => screen?.notes.announce(text.entering, region.name, false),

@@ -4,10 +4,11 @@
 import * as THREE from 'three';
 import { yawTowards } from '../core/math.js';
 import { createSiteFinder } from './siteFinder.js';
+import { createWindRoads } from '../wind/windRoads.js';
 
 const CURRENT_STEPS = 40;
 
-export function createQuestSites({ quest, landmarks, landmarkField, heightField, solids }) {
+export function createQuestSites({ quest, windRoads, landmarks, landmarkField, heightField, solids }) {
   const finder = createSiteFinder({ heightField, solids });
   const byId = new Map(landmarks.map((mark) => [mark.id, mark]));
   const heart = byId.get(quest.seed);
@@ -37,7 +38,8 @@ export function createQuestSites({ quest, landmarks, landmarkField, heightField,
     const height = source ? source.rise : draft.height;
     return { ...draft, height, x: spot.x, z: spot.z, base: spot.y, top: spot.y + height };
   });
-  const currents = quest.currents.map((current) => layCurrent(current, quest.current, updrafts, heightField));
+  const roads = createWindRoads({ plan: windRoads, updrafts, heightField, solids });
+  const homeward = quest.currents.map((current) => layCurrent(current, quest.current, updrafts, heightField)), currents = [...homeward, ...roads.roads];
 
   const shards = quest.shards.map((shard, index) => {
     const id = `shard${index + 1}`;
@@ -61,9 +63,18 @@ export function createQuestSites({ quest, landmarks, landmarkField, heightField,
     const { x, z } = finder.ground(spot.x + 8, spot.z + 5, { room: 2.6, reach: 30 });
     return { x: spot.x, z: spot.z, berth: { x, z }, yaw: yawTowards(heart.x - spot.x || 0, heart.z - spot.z || -1) };
   }
-  const camps = new Map([quest.camp, quest.seed, ...quest.relays].map((id) => [id, { id, mark: place(id), ...camp(id) }]));
+  const camps = new Map([quest.camp, quest.village, quest.seed, ...quest.relays].map((id) => [id, { id, mark: place(id), ...camp(id) }]));
 
-  return { cores, updrafts, currents, shards, camps, sockets, lamps, seed };
+  /** The Lake Run's gates stand in open water, each facing the way through. */
+  const buoys = quest.lakeRun.course.map(([x, z]) => finder.settle(x, z));
+  buoys.forEach((gate, i) => {
+    const from = buoys[i - 1] ?? gate, to = buoys[i + 1] ?? gate;
+    gate.yaw = yawTowards(to.x - from.x, to.z - from.z);
+  });
+  const lakeRun = { ...quest.lakeRun, gates: buoys, home: new THREE.Vector3(buoys.at(-1).x, buoys.at(-1).y + 2.4, buoys.at(-1).z) };
+  const village = ['vane', 'broad', 'swift', 'chart'].map((kind) => ({ kind, ...landmarkField.anchor(quest.village, kind).clone() }));
+
+  return { cores, lakeRun, village, roads, updrafts, currents, shards, camps, sockets, lamps, seed };
 }
 
 /** Each trial's own geography. */

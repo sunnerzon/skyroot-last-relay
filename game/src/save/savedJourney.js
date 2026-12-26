@@ -8,12 +8,16 @@ const isPlace = (place) => Boolean(place) && isNumber(place.x) && isNumber(place
 const words = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
 const count = (value) => (isNumber(value) && value >= 0 ? value : 0);
 
+/** Best times by road id; anything that is not a time is dropped. */
+const times = (table) => Object.fromEntries(Object.entries(table && typeof table === 'object' ? table : {}).filter(([, seconds]) => isNumber(seconds) && seconds > 0));
+
 /** The right shapes only; the quest itself drops ids it does not know. */
 function checkedQuest(quest) {
-  const { cores, relays, shards, waysides, seedLit, camp, lesson, elapsed, falls } = quest && typeof quest === 'object' ? quest : {};
+  const { cores, relays, shards, waysides, seedLit, camp, lesson, elapsed, falls, wing, windsTurned, flights, lakeRun } = quest && typeof quest === 'object' ? quest : {};
   return {
     cores: words(cores), relays: words(relays), shards: words(shards), waysides: words(waysides), seedLit: seedLit === true, camp,
     lesson: count(lesson), elapsed: count(elapsed), falls: count(falls),
+    wing, windsTurned: windsTurned === true, flights: times(flights), lakeRun: count(lakeRun),
   };
 }
 

@@ -45,6 +45,17 @@ export function createChimes({ context, spacious, noise }) {
       gust(200, 1800, 2.4, 0.3);
       run([-10, -5, 0, 2, 5, 7, 10], 0.14, { length: 3.6, level: 0.2 });
     },
+    ring: ({ index }) => run([4 + index, 7 + index], 0.05, { level: 0.2, length: 1.1 }),
+    ringMissed: () => run([-3], 0, { level: 0.1, length: 0.6 }),
+    flightStart: () => gust(300, 1500, 1.2, 0.25),
+    flightDone: ({ clean }) => run(clean ? [5, 7, 9, 12] : [5, 7], 0.09, { level: 0.22 }),
+    lakeRun: () => run([0, 4, 7, 9, 12], 0.1, { level: 0.24 }),
+    windsTurned() {
+      gust(1500, 260, 2.2, 0.35);
+      run([7, 4, 2, 5, 9], 0.16, { length: 2.4 });
+    },
+    wing: () => run([2, 5], 0.09, { length: 0.9 }),
+    charted: () => run([4, 9], 0.12, { length: 1 }),
     wonder: () => run([0, 4, 7, 9], 0.11, { level: 0.3 }),
     trialStep: ({ core, index }) => (core.trial === 'gateRun' ? run([index, 4 + index, 7 + index], 0.06, { level: 0.26 }) : run([3 + index], 0, { level: 0.2 })),
     trialLost: () => run([3, 1, -2], 0.16, { level: 0.13 }),

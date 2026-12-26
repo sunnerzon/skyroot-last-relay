@@ -4,13 +4,15 @@ import { createQuestState } from './questState.js';
 import { createGlideCatch } from './trials/glideCatch.js';
 import { createGateRun } from './trials/gateRun.js';
 import { createWispChase } from './trials/wispChase.js';
+import { createWindFlight } from './trials/windFlight.js';
+import { createVillage } from './village.js';
 import { createWaysides } from './waysides.js';
 import { approach } from '../core/math.js';
 
 export const LESSONS = { shard: 0, lift: 1, glide: 2, done: 3 };
 const TRIAL_NEAR = 260;
 
-export function createQuestDirector({ quest, wonders, sites, heightField, tell }) {
+export function createQuestDirector({ quest, windRoads, wonders, sites, heightField, tell }) {
   const waysides = createWaysides({ wonders, rules: quest.waysides, heightField, tell });
   const state = createQuestState(quest, waysides, tell);
   const makeTrial = {
@@ -19,17 +21,38 @@ export function createQuestDirector({ quest, wonders, sites, heightField, tell }
     wispChase: (core) => createWispChase(core, heightField, tell),
   };
   const trials = sites.cores.map((core) => makeTrial[core.trial](core));
+  // For the joy of it: neither of these moves the quest along.
+  const lakeRun = createGateRun(sites.lakeRun, tell);
+  const flight = createWindFlight({ ...windRoads, roads: sites.roads.roads, tell: hearFlight });
+  const village = createVillage({ spots: sites.village, state, tell: hearVillage });
   // How brightly each relay burns right now; follows the state smoothly.
   const glow = Object.fromEntries(quest.relays.map((id) => [id, 0]));
-  const running = () => trials.find((trial) => trial.stage !== 'ready' && !state.cores.has(trial.core.id)) ?? null;
-  const director = { state, sites, trials, glow, update, reset, restore, offer, accept, objective, running, isLit: (id) => state.relays.has(id) };
+  const running = () => trials.find((trial) => trial.stage !== 'ready' && !state.cores.has(trial.core.id)) ?? pastime();
+  const pastime = () => [flight, lakeRun].find(({ stage }) => stage !== 'ready') ?? null;
+  const director = { state, sites, trials, lakeRun, flight, village, glow, update, reset, restore, offer, accept, objective, heading, running, isLit: (id) => state.relays.has(id) };
 
   const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
   const inReach = (position, socket, reach) => flat(position, socket) < reach && Math.abs(position.y - socket.y) < quest.reach.height;
 
+  function hearFlight(event) {
+    if (event.type === 'flightDone' && event.clean) event.best = state.keepBest(event.seconds, event.road.id);
+    tell(event);
+  }
+  function hearVillage(event) {
+    if (event.type === 'windsTurned') {
+      flight.reset();
+      sites.roads.turn(event.turned);
+    }
+    tell(event);
+  }
+
   /** What E would do here: { type, id } or null. */
-  function offer({ position }) {
+  function offer({ position, riding }) {
+    if (!riding) {
+      const chance = village.offer(position);
+      if (chance) return chance;
+    }
     if (state.relays.size === quest.relays.length) {
       if (!state.seedLit && inReach(position, sites.sockets.get(quest.seed), quest.reach.seed)) return { type: 'seed', id: quest.seed };
       return wonderHere(position);
@@ -47,6 +70,7 @@ export function createQuestDirector({ quest, wonders, sites, heightField, tell }
     if (chance?.type === 'relay') return state.lightRelay(chance.id);
     if (chance?.type === 'seed') return state.lightSeed();
     if (chance?.type === 'wonder') return waysides.wake(chance.id);
+    if (chance && chance.type !== 'needCore' && chance.type !== 'vaneStill') return village.use(chance, actor.position);
     return false;
   }
 
@@ -69,6 +93,12 @@ export function createQuestDirector({ quest, wonders, sites, heightField, tell }
     return close ? { ...next, key: next.trial.core.trial } : next;
   }
 
+  /** Where the player is heading right now: a race or flight under way comes before the quest. */
+  function heading(actor) {
+    const trial = pastime();
+    return trial && running() === trial && trial.target() ? { key: trial.core.id, target: trial.target(), trial } : objective(actor);
+  }
+
   function teach({ position, mode }) {
     if (state.lesson >= LESSONS.done) return;
     if (state.shards.size > 0) state.learn(LESSONS.lift);
@@ -81,6 +111,8 @@ export function createQuestDirector({ quest, wonders, sites, heightField, tell }
     if (!state.seedLit) state.elapsed += dt;
     teach(actor);
     for (const trial of trials) if (!state.cores.has(trial.core.id) && trial.update(dt, actor)) state.winCore(trial.core.id);
+    flight.update(dt, actor);
+    raceLake(dt, actor);
     for (const shard of sites.shards) {
       if (!state.shards.has(shard.id) && Math.hypot(position.x - shard.x, position.y + 1 - shard.y, position.z - shard.z) < quest.reach.shard + (actor.mode === 'glide' ? 2.4 : 0)) state.takeShard(shard.id);
     }
@@ -88,8 +120,17 @@ export function createQuestDirector({ quest, wonders, sites, heightField, tell }
     for (const id of quest.relays) glow[id] = approach(glow[id], state.relays.has(id) ? 1 : 0, dt / quest.relayRise);
   }
 
+  /** The Lake Run can be raced again and again; the first finish earns the keel. */
+  function raceLake(dt, actor) {
+    if (!lakeRun.update(dt, actor)) return;
+    const seconds = lakeRun.elapsed, first = !state.lakeRun, best = state.keepBest(seconds);
+    lakeRun.reset();
+    tell({ type: 'lakeRun', seconds, first, best });
+  }
+
   function settleLights() {
-    for (const trial of trials) trial.reset();
+    sites.roads.turn(state.windsTurned);
+    for (const trial of [...trials, flight, lakeRun]) trial.reset();
     for (const id of quest.relays) glow[id] = state.relays.has(id) ? 1 : 0;
   }
   function reset() { state.reset(); settleLights(); }

@@ -7,6 +7,8 @@ import { createFlowStrands } from '../effects/flowStrands.js';
 const SIGHT = 1300;
 const COLUMN = { threads: 7, turns: 1.3, steps: 44 };
 const CURRENT = { threads: 11, spread: 0.62, twist: 1.2 };
+// A road is chosen from the ground, hundreds of metres off, so it shows broader and starts at full strength.
+const RIVER = { width: 0.2, steady: 0.06, alpha: 0.8, softEnds: 1 }, ROAD = { width: 0.4, farWidth: 0.0028, steady: 0.3, alpha: 1, softEnds: 0.35 };
 
 function columnLines({ x, z, base, top, radius }) {
   return Array.from({ length: COLUMN.threads }, (_, thread) => {
@@ -35,13 +37,17 @@ function currentLines({ points }, radius) {
 export function createStreamView({ wind, current, color, glow }) {
   const group = new THREE.Group();
   const views = [
-    ...wind.updrafts.map((stream) => ({ stream, strands: createFlowStrands(columnLines(stream), { color, width: 0.16, dash: 44, speed: 20, steady: 0.1, alpha: 0.85, softEnds: true, sight: SIGHT }) })),
-    ...wind.currents.map((stream) => ({ stream, strands: createFlowStrands(currentLines(stream, current.radius), { color, width: 0.2, dash: 70, speed: current.speed * 1.6, steady: 0.06, alpha: 0.8, softEnds: true, sight: SIGHT }) })),
+    ...wind.updrafts.map((stream) => ({ stream, strands: createFlowStrands(columnLines(stream), { color, width: 0.16, dash: 44, speed: 20, steady: 0.1, alpha: 0.85, softEnds: 1, sight: SIGHT }) })),
+    ...wind.currents.map((stream) => ({ stream, strands: createFlowStrands(currentLines(stream, stream.radius ?? current.radius), { ...(stream.kind ? ROAD : RIVER), color: stream.color ?? color, dash: 70, speed: (stream.speed ?? current.speed) * 1.6, sight: SIGHT }) })),
   ];
   group.add(...views.map(({ strands }) => strands.mesh));
 
-  function update() {
-    for (const { stream, strands } of views) strands.show(1, stream.opensWith ? glow[stream.opensWith] : 1);
+  /** `turned` runs the ring of winds the other way. */
+  function update(turned) {
+    for (const { stream, strands } of views) {
+      if (stream.kind) strands.turn(turned);
+      strands.show(1, wind.wokenBy(stream, glow));
+    }
   }
   return { group, update };
 }

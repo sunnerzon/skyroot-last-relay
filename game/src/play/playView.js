@@ -9,6 +9,7 @@ import { createFinaleCamera } from '../camera/finaleCamera.js';
 import { createLightPaths } from '../quest/lightPaths.js';
 import { createQuestView } from '../quest/questView.js';
 import { createWonderView } from '../quest/wonderView.js';
+import { createRoadView } from '../wind/roadView.js';
 import { createStreamView } from '../wind/streamView.js';
 import { createFollowCamera } from '../camera/followCamera.js';
 import { createWaypointLight } from '../map/waypointLight.js';
@@ -27,9 +28,10 @@ export function createPlayView({ theme, world, stage, session }) {
   const props = createQuestView({ director: quest, colors });
   const paths = createLightPaths({ quest: theme.quest, sites, landmarks: theme.landmarks, heightField, colors });
   const streams = createStreamView({ wind: session.wind, current: theme.quest.current, color: colors.wind, glow });
+  const roads = createRoadView({ roads: sites.roads.roads, ring: theme.windRoads.ring, heightField, glow });
   const wonders = createWonderView({ waysides: quest.state.waysides, colors, rise: theme.quest.waysides.rise });
   const endingCamera = createFinaleCamera(stage.camera, { seed: sites.seed, heightField });
-  stage.scene.add(body.root, craft.root, dust.points, marker.mesh, props.group, paths.group, streams.group, wonders.group);
+  stage.scene.add(body.root, craft.root, dust.points, marker.mesh, props.group, paths.group, streams.group, roads.group, wonders.group);
 
   const soil = new THREE.Color();
   let clock = 0, trail = 0, jolt = 0, lastLanding = 0, ending = false;
@@ -71,9 +73,9 @@ export function createPlayView({ theme, world, stage, session }) {
   }
 
   function subject() {
-    if (session.riding) return { mode: 'ride', position: skiff.position, velocity: skiff.velocity, yaw: skiff.yaw, grade: skiff.grade, jolt };
-    const { position, velocity, yaw, grade } = traveller;
-    return { mode: traveller.mode === 'glide' ? 'glide' : 'walk', position, velocity, yaw, grade, jolt };
+    if (session.riding) return { mode: 'ride', position: skiff.position, velocity: skiff.velocity, yaw: skiff.yaw, bank: skiff.bank, grade: skiff.grade, jolt };
+    const { position, velocity, yaw, bank, grade } = traveller;
+    return { mode: traveller.mode === 'glide' ? 'glide' : 'walk', position, velocity, yaw, bank, grade, jolt };
   }
 
   /** Towers, beams, streams and the Seed follow what the player has lit. */
@@ -84,7 +86,9 @@ export function createPlayView({ theme, world, stage, session }) {
     world.landmarkField.setPower(theme.quest.seed, seedPower);
     const surge = finale.playing ? finale.surge() : relays.size ? 0.15 : 0;
     paths.update({ glow, seedPower: seedLit ? seedPower : 0, surge, spread: finale.playing ? finale.wave() : seedLit ? 1 : 0 });
-    streams.update();
+    streams.update(quest.state.windsTurned);
+    roads.update(clock, stage.camera.position, quest.flight);
+    world.landmarkField.pointVane(theme.quest.village, quest.state.windsTurned ? 0 : Math.PI); // out to the relays, or home from them
   }
 
   /** The follow camera keeps running underneath, ready to take over again. */
@@ -97,7 +101,7 @@ export function createPlayView({ theme, world, stage, session }) {
   /** Poses everything for the frame. `hurry` builds all scenery at once. */
   function update(look, dt, hurry = false) {
     jolt = 0;
-    showFootwork(animation.update(traveller, dt));
+    showFootwork(animation.update(traveller, dt, quest.state.wing));
     craft.update(skiff, dt);
     showWake(dt);
     camera.update(subject(), look || stillLook, dt);

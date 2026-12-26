@@ -4,6 +4,7 @@
 export const quest = {
   seed: 'heartRing',
   camp: 'windpost',
+  village: 'kitewick', // also a camp: it sets you down again and calls the Skiff
   relays: ['relayWest', 'relayEast', 'relayNorth'],
   reach: { height: 6, socket: 9, seed: 14, core: 3.4, shard: 2.6, camp: 60 },
 
@@ -28,6 +29,21 @@ export const quest = {
     },
   ],
 
+  // The Lake Run: a race for the Skiff that nobody has to win. Its gates float at
+  // fixed places [x, z] and are passed in this order. The prize is a keel that
+  // halves what a boost costs.
+  lakeRun: {
+    id: 'lakeRun', trial: 'gateRun', name: 'The Lake Run', width: 8.5, firstGate: 10, perGate: 5.8, keel: 0.5,
+    course: [[-459, 126], [-458, 72], [-398, 68], [-368, 116], [-358, 168], [-396, 210], [-450, 223]],
+  },
+
+  // What the kitemaker's wings do, as shares of the plain one.
+  wings: {
+    plain: { sink: 1, turn: 1, pace: 1 },
+    broad: { sink: 0.6, turn: 0.78, pace: 0.96 },
+    swift: { sink: 1.2, turn: 1.45, pace: 1.1 },
+  },
+
   // Columns that lift a glider, and rivers of air that carry it along.
   updrafts: [
     { id: 'ridge', near: 'windpost', dx: 0, dz: -46, height: 44, radius: 13 },
@@ -35,6 +51,7 @@ export const quest = {
     { id: 'west', near: 'relayWest', dx: 34, dz: 22, height: 62, radius: 13, opensWith: 'relayWest' },
     { id: 'east', near: 'relayEast', dx: -34, dz: 22, height: 62, radius: 13, opensWith: 'relayEast' },
     { id: 'north', near: 'relayNorth', dx: 22, dz: 36, height: 58, radius: 13, opensWith: 'relayNorth' },
+    { id: 'kite', near: 'kitewick', dx: 46, dz: 34, height: 46, radius: 13 },
     { id: 'ringSouth', near: 'heartRing', dx: 0, dz: 176, height: 70, radius: 15 },
   ],
   currents: [

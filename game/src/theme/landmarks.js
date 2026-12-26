@@ -16,5 +16,7 @@ export const landmarks = [
   { id: 'tideLight', name: 'The Tide Light', hint: 'It has never missed a night.', x: -393, z: 166, model: 'tideLight', batch: 'glasswater', scale: 1, yaw: 0, pad: 12, discoverRadius: 60, colors: { stone: '#e2d6bc', trim: '#3b7f86', glow: cyan, moss: '#7f9a58' } },
   { id: 'whisperGate', name: 'Whisper Gate', hint: 'The columns still whisper.', x: 30, z: -440, model: 'columnGate', scale: 1, yaw: 0, pad: 22, discoverRadius: 70, colors: { stone: '#9aa0b4', trim: '#4f5a7a', glow: cyan, moss: '#55806a' } },
   { id: 'lookout', name: 'Pinewatch', hint: 'A platform above the pines.', x: -230, z: -560, model: 'lookout', scale: 1, yaw: 1.36, pad: 20, discoverRadius: 70, colors: { stone: '#8f95a8', trim: '#8a5f42', glow: cyan, moss: '#55806a' } },
+  { id: 'kitewick', name: 'Kitewick', hint: 'Three neighbours and a vane that can turn the wind.', x: 104, z: 378, model: 'kiteVillage', scale: 1, yaw: 0, pad: 30, discoverRadius: 52, colors: { stone: '#e6d3ae', trim: '#c25a3c', glow: '#ffc867', moss: '#d9a24a' } },
+  { id: 'lanternTree', name: 'The Lantern Tree', hint: 'Left for Pinewatch, straight on for the Relay.', x: 27, z: -543, model: 'lanternTree', scale: 1, yaw: 0.4, pad: 12, discoverRadius: 46, colors: { stone: '#57475a', trim: '#cf7a30', glow: '#ffc867', moss: '#55806a' } },
   { id: 'windpost', name: 'Windpost Camp', hint: 'Every journey starts at a fire.', x: 0, z: 640, model: 'windpostCamp', scale: 1, yaw: 0, pad: 34, discoverRadius: 60, colors: { stone: '#d9bc96', trim: '#b96649', glow: cyan } },
 ];

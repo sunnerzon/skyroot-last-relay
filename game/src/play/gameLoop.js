@@ -3,7 +3,7 @@
 import { eraseJourney, writeJourney } from '../save/savedJourney.js';
 
 const LONGEST_FRAME = 0.1, SAVE_EVERY = 6;
-const WORTH_SAVING = new Set(['core', 'relay', 'seed', 'shard', 'wonder']);
+const WORTH_SAVING = new Set(['core', 'relay', 'seed', 'shard', 'wonder', 'flightDone', 'lakeRun', 'wing', 'windsTurned', 'charted']);
 
 export function createGameLoop({ stage, session, view, screen, title, results, input, keyboardMouse, touch, sound, theme }) {
   let state = 'title', last = 0, sinceSave = 0, warned = false, hasJourney = false;

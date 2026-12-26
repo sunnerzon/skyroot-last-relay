@@ -1,14 +1,14 @@
-// Copper Core: gates that stay lit only for a few breaths. Each one passed
+// Copper Core and the Lake Run: gates that stay lit only for a few breaths. Each one passed
 // buys time for the next; miss the time and the run starts over.
 import { headingX, headingZ } from '../../core/math.js';
 
 export function createGateRun(core, tell) {
   const { gates, width, firstGate, perGate } = core;
-  const run = { core, stage: 'ready', progress: 0, total: gates.length, timeLeft: 0, position: core.home, reset, target, update };
+  const run = { core, stage: 'ready', progress: 0, total: gates.length, timeLeft: 0, elapsed: 0, position: core.home, reset, target, update };
   let before = null;
 
   function reset() {
-    Object.assign(run, { stage: 'ready', progress: 0, timeLeft: 0 });
+    Object.assign(run, { stage: 'ready', progress: 0, timeLeft: 0, elapsed: 0 });
     before = null;
   }
   function target() { return gates[run.progress]; }
@@ -24,6 +24,7 @@ export function createGateRun(core, tell) {
   function update(dt, { position, riding }) {
     if (run.stage === 'running') {
       run.timeLeft -= dt;
+      run.elapsed += dt;
       if (run.timeLeft <= 0) {
         reset();
         tell({ type: 'trialLost', core });
