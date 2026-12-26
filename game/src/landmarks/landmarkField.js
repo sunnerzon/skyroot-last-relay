@@ -1,6 +1,7 @@
 // Raises everything built: landmarks and scenery from the theme data. Keeps
 // their moving parts turning, their inlay lit, and registers what blocks the way.
 import * as THREE from 'three';
+import { dampAngle } from '../core/math.js';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { landmarkModels } from './landmarkModels.js';
 import { createStillBatch } from './stillBatch.js';
@@ -39,6 +40,7 @@ function sheetGeometry(profile) {
 export function createLandmarkField({ landmarks, scenery, wonders = [], heightField, solids, rockArt }) {
   const group = new THREE.Group(), brightness = { value: 1 };
   const cascade = createCascadeMaterial();
+  const aims = new Map(); // where a landmark's vane points, by id
   const raised = new Map(), stoneByMoss = new Map(), batches = new Map();
   const waiting = new Set(wonders.map(({ id }) => id));
 
@@ -90,13 +92,13 @@ export function createLandmarkField({ landmarks, scenery, wonders = [], heightFi
         const spot = toWorldSolid({ x, z, bottom: 0, top: 0, halfX: 0, halfZ: 0, yaw: 0 }, landmark, ground);
         return (heightField.groundHeight(spot.x, spot.z) - ground) / landmark.scale;
       },
-      addMoving({ at, turn = [0, 0, 0], spin = [0, 0, 0], bob = [0, 0, 0], powered = false, build: fill }) {
+      addMoving({ at, turn = [0, 0, 0], spin = [0, 0, 0], bob = [0, 0, 0], powered = false, aimed = false, build: fill }) {
         const holder = new THREE.Group();
         holder.position.fromArray(at);
         holder.rotation.set(...turn);
         buildInto(holder, fill, 11 + moving.length * 2);
         place.add(holder);
-        moving.push({ holder, turn, spin, bob, powered, height: at[1], angle: 0 });
+        moving.push({ holder, turn, spin, bob, powered, aimed, height: at[1], angle: 0 });
       },
       addWater(profile) {
         const sheet = new THREE.Mesh(sheetGeometry(profile), cascade);
@@ -116,7 +118,7 @@ export function createLandmarkField({ landmarks, scenery, wonders = [], heightFi
         if (!ember) lights.push(ball);
       },
     };
-    buildInto(place, (stone, glow) => build({ stone, glow, colors: landmark.colors, solids: local, anchors, ...tools }), landmark.id.length * 31);
+    buildInto(place, (stone, glow) => build({ stone, glow, colors: landmark.colors, solids: local, anchors, arms: landmark.arms, ...tools }), landmark.id.length * 31);
     for (const solid of local) solids.add(toWorldSolid(solid, landmark, ground));
     for (const light of lights) light.visible = power.value > 0;
     group.add(place);
@@ -136,6 +138,12 @@ export function createLandmarkField({ landmarks, scenery, wonders = [], heightFi
     for (const light of lights) light.visible = power.value > 0;
   }
 
+  /** Swings a landmark's `aimed` parts round until their +x side points along `yaw`; at once when nothing has pointed them before. */
+  function pointVane(id, yaw) {
+    const vane = aims.get(id) ?? aims.set(id, { now: yaw }).get(id);
+    vane.wanted = yaw;
+  }
+
   /** World position of a landmark's 'socket', 'lamp' or (Heart Ring) 'seed'. */
   function anchor(id, name) {
     const { place, anchors } = raised.get(id);
@@ -144,8 +152,13 @@ export function createLandmarkField({ landmarks, scenery, wonders = [], heightFi
 
   function update(night, seconds, dt) {
     brightness.value = 1.05 + night * 0.75;
-    for (const { moving, power } of raised.values()) {
+    for (const vane of aims.values()) vane.now = dampAngle(vane.now, vane.wanted, 1.6, dt);
+    for (const [id, { moving, power }] of raised) {
       for (const part of moving) {
+        if (part.aimed) {
+          part.holder.rotation.y = aims.get(id)?.now ?? 0;
+          continue;
+        }
         part.angle += dt * (part.powered ? Math.max(IDLE_SPIN, power.value) : 1);
         const { holder, turn, spin, bob } = part;
         holder.rotation.set(turn[0] + spin[0] * part.angle, turn[1] + spin[1] * part.angle, turn[2] + spin[2] * part.angle);
@@ -154,5 +167,5 @@ export function createLandmarkField({ landmarks, scenery, wonders = [], heightFi
     }
   }
 
-  return { group, update, setPower, anchor };
+  return { group, update, setPower, pointVane, anchor };
 }

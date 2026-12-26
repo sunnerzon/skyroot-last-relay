@@ -1,5 +1,5 @@
 // Names the theme data may use for `model`, and who builds them.
-// Every builder receives { stone, glow, colors, solids, anchors, ground, addMoving, addWater, addBeam, addHalo }.
+// Every builder receives { stone, glow, colors, solids, anchors, ground, arms, addMoving, addWater, addBeam, addHalo }.
 import { buildHeartRing } from './heartRingModel.js';
 import { buildCopperwindRelay, buildGlasswaterRelay, buildWhisperwoodRelay } from './relayTowerModels.js';
 import { buildColumnGate, buildCrystalCluster, buildLookout } from './whisperwoodModels.js';
@@ -10,6 +10,9 @@ import { buildWindpostCamp } from './campModel.js';
 import { buildElderPine, buildFallenLog, buildStoneGate } from './groveModels.js';
 import { buildAqueduct, buildDrownedArch, buildLowWall, buildRuinCorner, buildStandingStone, buildWayPost } from './ruinModels.js';
 import { buildFlagRow, buildGrandstand, buildRaceFence, buildRaceGate, buildRockArch, buildTurnBoard } from './racewayModels.js';
+import { buildForkSign } from './signModels.js';
+import { buildKiteVillage } from './kiteVillageModel.js';
+import { buildLanternTree } from './lanternTreeModel.js';
 import { buildBuoy, buildJetty, buildSkerry, buildTideLight } from './shoreModels.js';
 import { buildPennantMast, buildRustedSail, buildSporeLantern, buildSunDial, buildTideOrgan, buildWindChime } from './wonderModels.js';
 
@@ -40,6 +43,9 @@ export const landmarkModels = {
   turnBoard: buildTurnBoard,
   aqueduct: buildAqueduct,
   wayPost: buildWayPost,
+  forkSign: buildForkSign,
+  kiteVillage: buildKiteVillage,
+  lanternTree: buildLanternTree,
   tideLight: buildTideLight,
   jetty: buildJetty,
   buoy: buildBuoy,
