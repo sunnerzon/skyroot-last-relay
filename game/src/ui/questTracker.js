@@ -25,8 +25,7 @@ export function createQuestTracker(root, { theme, quest }) {
   function wordsFor({ key, id }) {
     if (key === 'seek') return objectives.seek[id];
     if (key === 'deliver') return objectives.deliver(nameOf(id));
-    if (key === 'lessonGlide' && isTouch()) return objectives.lessonGlideTouch;
-    return objectives[key];
+    return (isTouch() && objectives[`${key}Touch`]) || objectives[key];
   }
 
   const whereTo = createWhereabouts(theme.text);

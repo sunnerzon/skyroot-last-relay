@@ -57,7 +57,7 @@ async function start() {
   });
   const view = createPlayView({ theme, world, stage, session });
   screen = createPlayerScreen({ theme, world, session });
-  hear = createQuestHerald({ notes: screen.notes, theme, sound });
+  hear = createQuestHerald({ notes: screen.notes, theme, sound, quest: session.quest });
 
   if (shot) {
     title.hide();

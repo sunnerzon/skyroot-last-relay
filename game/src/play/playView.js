@@ -15,6 +15,8 @@ import { createFollowCamera } from '../camera/followCamera.js';
 import { createWaypointLight } from '../map/waypointLight.js';
 
 const SPRAY = new THREE.Color('#f2fbfa');
+const OVERLOOK = 58; // metres round Kitewick in which the camera stands higher
+const WIND_TURNS = 3.5; // seconds the winds take to run out along their roads once the vane is turned
 const DARK_SEED = 0.3; // the most the Seed glows before the finale
 const stillLook = { lookX: 0, lookY: 0, zoom: 0 };
 
@@ -24,6 +26,7 @@ export function createPlayView({ theme, world, stage, session }) {
   const craft = createSkiffModel(theme.vehicleColors), dust = createDustPuffs();
   const marker = createWaypointLight(heightField, theme.mapColors.waypoint);
   const camera = createFollowCamera(stage.camera, world);
+  const village = theme.landmarks.find(({ id }) => id === theme.quest.village);
   const { colors } = theme.quest, { sites, glow } = quest;
   const props = createQuestView({ director: quest, colors });
   const paths = createLightPaths({ quest: theme.quest, sites, landmarks: theme.landmarks, heightField, colors });
@@ -75,7 +78,7 @@ export function createPlayView({ theme, world, stage, session }) {
   function subject() {
     if (session.riding) return { mode: 'ride', position: skiff.position, velocity: skiff.velocity, yaw: skiff.yaw, bank: skiff.bank, grade: skiff.grade, jolt };
     const { position, velocity, yaw, bank, grade } = traveller;
-    return { mode: traveller.mode === 'glide' ? 'glide' : 'walk', position, velocity, yaw, bank, grade, jolt };
+    return { mode: traveller.mode === 'glide' ? 'glide' : Math.hypot(position.x - village.x, position.z - village.z) < OVERLOOK ? 'overlook' : 'walk', position, velocity, yaw, bank, grade, jolt };
   }
 
   /** Towers, beams, streams and the Seed follow what the player has lit. */
@@ -86,8 +89,9 @@ export function createPlayView({ theme, world, stage, session }) {
     world.landmarkField.setPower(theme.quest.seed, seedPower);
     const surge = finale.playing ? finale.surge() : relays.size ? 0.15 : 0;
     paths.update({ glow, seedPower: seedLit ? seedPower : 0, surge, spread: finale.playing ? finale.wave() : seedLit ? 1 : 0 });
-    streams.update(quest.state.windsTurned);
-    roads.update(clock, stage.camera.position, quest.flight);
+    const laid = Math.min(1, quest.turnedFor() / WIND_TURNS);
+    streams.update(quest.state.windsTurned, laid);
+    roads.update(clock, stage.camera.position, quest.flight, laid);
     world.landmarkField.pointVane(theme.quest.village, quest.state.windsTurned ? 0 : Math.PI); // out to the relays, or home from them
   }
 

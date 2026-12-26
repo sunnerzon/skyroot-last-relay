@@ -13,7 +13,7 @@ import { createExploredArea } from '../map/exploredArea.js';
 import { emptyIntent } from '../input/playerInput.js';
 import { clamp, headingX, headingZ } from '../core/math.js';
 
-const MOUNT_REACH = 4.6, STEP_ASIDE = 2.3, LONGEST_STEP = 1 / 60;
+const MOUNT_REACH = 4.6, CALLED_REACH = 8.5, STEP_ASIDE = 2.3, LONGEST_STEP = 1 / 60;
 const SIGHT = { near: 210, perMetreUp: 1.1, far: 520 }; // how far the map fills in
 
 /** `onQuest` hears every quest event: core, relay, seed, shard, wonder, trialStep, ring, flightDone, lakeRun, wing, returned, finaleOver and more. */
@@ -22,7 +22,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
   const { quest: plan } = theme;
   const { spawn, vehicleStart, startHour } = theme.worldShape;
   const sites = createQuestSites({ quest: plan, windRoads: theme.windRoads, landmarks: theme.landmarks, landmarkField, heightField, solids });
-  const quest = createQuestDirector({ quest: plan, windRoads: theme.windRoads, wonders: theme.wonders ?? [], sites, heightField, tell: hearQuest });
+  const quest = createQuestDirector({ quest: plan, windRoads: theme.windRoads, wonders: theme.wonders ?? [], sites, heightField, tell: hearQuest, chosenRelay });
   const energy = createWindEnergy(plan.wind);
   const wind = createWindField({ ...sites, current: plan.current, isOpen: quest.isLit });
   const recovery = createRecovery({ rules: plan.recovery, size, onReturn: returnToCamp });
@@ -34,12 +34,26 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
   const journey = createJourney({ landmarks: theme.landmarks, regionField, onDiscover, onRegion });
   const session = {
     traveller, skiff, explored, journey, quest, wind, energy, recovery, finale, riding: false,
-    advance, begin, resumeFrom, snapshot, skiffInReach, nextUse, setRiding, where, actor,
+    chooseRelay, advance, begin, resumeFrom, snapshot, skiffInReach, nextUse, setRiding, where, actor,
   };
 
   /** The traveller as the quest sees them. */
   function actor() {
-    return { position: traveller.position, mode: traveller.mode, stream: traveller.stream, riding: session.riding };
+    return { position: traveller.position, mode: traveller.mode, stream: traveller.stream, surging: traveller.surging, riding: session.riding };
+  }
+
+  /** The Relay the player's own marker stands on, set from the map or with 1, 2 or 3. */
+  function chosenRelay() {
+    const { waypoint } = journey;
+    return waypoint && (theme.landmarks.find(({ id, x, z }) => plan.relays.includes(id) && x === waypoint.x && z === waypoint.z)?.id ?? null);
+  }
+  /** Puts that marker on one of the Relays on offer, counted from 1. */
+  function chooseRelay(number) {
+    const choice = quest.choice(actor()), wanted = choice?.type === 'relays' && choice.relays[number - 1];
+    if (!wanted) return;
+    const { x, z } = theme.landmarks.find(({ id }) => id === wanted.id);
+    journey.waypoint = { x, z };
+    onQuest?.({ type: 'chosen', id: wanted.id });
   }
 
   function hearQuest(event) {
@@ -51,6 +65,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
       energy.fill();
       explored.reveal(event.x, event.z, plan.waysides.reveal);
     }
+    if (event.type === 'relay' && chosenRelay() === event.id) journey.waypoint = null; // reached
     if (event.type === 'ring') energy.fill();
     if (event.type === 'charted') journey.waypoint = { x: event.wonder.x, z: event.wonder.z };
     if (['wing', 'lakeRun', 'flightDone'].includes(event.type)) fitOut();
@@ -92,7 +107,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
   }
 
   function skiffInReach() {
-    return !session.riding && traveller.position.distanceTo(skiff.position) < MOUNT_REACH;
+    return !session.riding && traveller.position.distanceTo(skiff.position) < (skiff.waiting && !skiff.coming ? CALLED_REACH : MOUNT_REACH); // walls and slopes may hold a called one off
   }
 
   /** What the one Use button of a touch screen would do here, or null. */
@@ -129,7 +144,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
     if (riding === session.riding) return;
     session.riding = riding;
     if (riding) {
-      skiff.coming = false;
+      skiff.coming = skiff.waiting = false;
       holdSeat();
     } else {
       const { x, z } = groundBeside();
@@ -146,6 +161,7 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
       else if (skiffInReach()) setRiding(true);
       else if (intent.touchRidePressed) callSkiff();
     }
+    if (intent.choice) chooseRelay(intent.choice);
     if (intent.callPressed && !session.riding) callSkiff();
   }
 

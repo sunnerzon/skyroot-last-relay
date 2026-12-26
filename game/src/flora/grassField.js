@@ -37,7 +37,11 @@ export function createGrassField({ seed, regions, regionField, heightField, surf
       float gust = sin(uTime * 1.7 + rootAt.x * 0.21 + rootAt.z * 0.13) + 0.6 * sin(uTime * 3.9 + rootAt.x * 0.9);
       transformed.xz += vec2(0.13, 0.07) * gust * position.y;
       float pushed = 1.0 - smoothstep(0.3, 1.5, length(rootAt - uGrassFocus));
-      transformed.y *= 1.0 - pushed * 0.75;`,
+      transformed.y *= 1.0 - pushed * 0.75;
+      // Tufts between the lens and the traveller lie low, so they never cover them.
+      vec2 sight = uGrassFocus.xz - cameraPosition.xz, off = rootAt.xz - cameraPosition.xz;
+      float onSight = clamp(dot(off, sight) / max(dot(sight, sight), 0.01), 0.0, 1.0);
+      transformed.y *= 1.0 - 0.78 * step(dot(sight, sight), 400.0) * (1.0 - smoothstep(0.9, 2.6, length(off - sight * onSight)));`,
     fragmentHead: 'varying float vBlade;',
     colorCode: 'diffuseColor.rgb *= 0.92 + vBlade * 1.15;',
     normalCode: 'normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);',

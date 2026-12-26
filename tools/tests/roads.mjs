@@ -188,34 +188,79 @@ export async function roads({ openGame, check, expect }) {
     return `${seen.away.toFixed(0)} m off, ${(seen.aside * 57.3).toFixed(0)} degrees aside`;
   });
 
-  await check('learning the sixth wind halves what a surge costs, and the save remembers', async () => {
-    const spent = () => page.evaluate(() => {
-      const { session, play } = window.__game, { traveller, energy } = session;
-      traveller.placeAt(300, 560, 0);
-      traveller.position.y += 90;
-      traveller.mode = 'glide';
-      energy.fill();
-      const full = energy.level;
-      play(1.5, { moveY: 1, run: true, jumpHeld: true });
-      return full - energy.level;
-    });
-    const five = { highShore: 40, snowSide: 40, redStair: 25, goldenBow: 40, riverReach: 20 };
+  await check('the card at a fork tells the truth: way, time, risk and rings', async () => {
     await page.evaluate(installFlyer);
-    await page.evaluate((flights) => window.__flyer.journeyWith({ relays: ['relayWest'], flights }), five);
-    const before = await spent();
-    const flown = await page.evaluate(() => window.__flyer.fly('pineCut'));
-    const after = await spent();
+    const told = await page.evaluate((list) => ['relayWest', 'relayNorth', 'relayEast'].map((relay) => {
+      const { session, screen, view, stage } = window.__game, { quest, traveller } = session, { journeyWith, fly, roadOf } = window.__flyer;
+      journeyWith({ relays: [relay] });
+      const draft = quest.sites.updrafts.find((one) => one.id === roadOf(list.find((one) => one.opensWith === relay).id).from);
+      traveller.placeAt(draft.x + 30, draft.z, 0);
+      screen.update(view.camera.yaw, 1 / 30, stage.camera);
+      const { roads } = quest.choice(session.actor()), card = document.querySelector('.choice').textContent;
+      return roads.map((road) => {
+        journeyWith({ relays: [relay] });
+        const flown = fly(road.id);
+        journeyWith({ relays: [relay] });
+        const loose = fly(road.id, { hands: false }), [first] = roadOf(road.id).points;
+        return { ...road, flown: flown.seconds, all: flown.rings, loose: loose.reached, right: Math.hypot(first.x - road.x, first.z - road.z) < 0.01, shown: card.includes(road.name) && card.includes(`~${road.seconds} s`) };
+      });
+    }), plan);
+    for (const pair of told) {
+      expect(pair.length === 2 && pair.every(({ shown, right }) => shown && right), JSON.stringify(pair));
+      for (const { id, seconds, flown, steers, loose, rings, all } of pair) {
+        expect(Math.abs(seconds - flown) < flown * 0.12 && steers === loose && rings === all, JSON.stringify({ id, seconds, flown, steers, loose, rings, all }));
+      }
+      const quick = pair.find(({ steers }) => !steers), steady = pair.find(({ steers }) => steers);
+      expect(quick.sooner === steady.seconds - quick.seconds && quick.sooner > 0 && steady.sooner === 0, JSON.stringify(pair));
+    }
+    return told.flat().map(({ name, seconds, flown }) => `${name} ~${seconds} s, flown ${flown.toFixed(1)}`).join('; ');
+  });
+
+  await check('all six winds flown one by one: only the sixth halves what a surge costs, and a reload keeps it', async () => {
+    /** Wind spent by a second and a half on the real Shift key. */
+    const spent = async () => {
+      await page.evaluate(() => {
+        const { session } = window.__game, { traveller, energy } = session;
+        window.requestAnimationFrame = () => 0;
+        window.__game.stage.render = () => {};
+        window.__game.loop.play();
+        traveller.placeAt(-300, 800, 0); // still air: no road or river of wind to refill the bar
+        traveller.position.y += 90;
+        traveller.mode = 'glide';
+        energy.fill();
+      });
+      await page.keyboard.down('KeyW');
+      await page.keyboard.down('ShiftLeft');
+      const used = await page.evaluate(() => {
+        const { session: { energy }, loop } = window.__game, full = energy.level;
+        for (let i = 0; i < 45; i++) {
+          loop.frame(1 / 30);
+          if (window.__game.session.traveller.stream) throw new Error('the wind refills the bar here');
+        }
+        return full - energy.level;
+      });
+      await page.keyboard.up('ShiftLeft');
+      await page.keyboard.up('KeyW');
+      return used;
+    };
+    await page.evaluate(installFlyer);
+    await page.evaluate(() => window.__flyer.journeyWith({ relays: ['relayWest', 'relayNorth', 'relayEast'] }));
+    const costs = [await spent()], known = [];
+    for (const { id } of plan) {
+      known.push(await page.evaluate((road) => { window.__flyer.fly(road); return Object.keys(window.__game.session.quest.state.flights).length; }, id));
+      costs.push(await spent());
+    }
     await page.evaluate(() => {
       const { session, loop } = window.__game;
       session.traveller.placeAt(20, 600, 0);
-      loop.play();
       loop.save();
     });
     await page.close();
     page = await openTest(game);
-    const reloaded = await spent();
-    expect(flown.reached && before > 5 && Math.abs(after / before - 0.5) < 0.05 && Math.abs(reloaded / before - 0.5) < 0.05, JSON.stringify({ flown, before, after, reloaded }));
-    return `${before.toFixed(1)} before, ${after.toFixed(1)} after, ${reloaded.toFixed(1)} reloaded`;
+    const reloaded = await spent(), kept = await page.evaluate(() => Object.keys(window.__game.session.quest.state.flights).length), [full] = costs;
+    expect(known.join() === '1,2,3,4,5,6' && kept === 6 && full > 5, JSON.stringify({ known, kept, costs }));
+    expect(costs.slice(0, 6).every((cost) => Math.abs(cost / full - 1) < 0.05) && [costs[6], reloaded].every((cost) => Math.abs(cost / full - 0.5) < 0.05), JSON.stringify({ costs, reloaded }));
+    return `${costs.map((cost) => cost.toFixed(1)).join(', ')}, reloaded ${reloaded.toFixed(1)}`;
   });
 
   await check('a save from before the winds had roads still opens', async () => {

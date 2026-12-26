@@ -27,6 +27,7 @@ const fragmentShader = /* glsl */ `
   uniform float uDash;
   uniform float uSteady;
   uniform float uAlpha;
+  uniform float uBright;
   uniform float uPower;
   uniform float uReach;
   uniform float uSoftEnds;
@@ -45,7 +46,7 @@ const fragmentShader = /* glsl */ `
     float front = uReach < 1.0 ? smoothstep(uReach - 0.08, uReach, share) : 0.0;
     float near = smoothstep(uNear.x, uNear.y, vFar);
     float alpha = uAlpha * uPower * edge * edge * ends * near * smoothstep(uSight, uSight * 0.3, vFar) * max(mix(dash, 1.0, uSteady), front);
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), dash * 0.35 + front * 0.6), alpha);
+    gl_FragColor = vec4(mix(uColor, vec3(1.0), dash * uBright + front * 0.6), alpha);
     #include <colorspace_fragment>
   }`;
 
@@ -79,15 +80,16 @@ function buildGeometry(lines) {
 /**
  * One mesh for many lines of Vector3 points. `steady` 0 shows only the running
  * dashes, 1 an unbroken line; `softEnds` is how much both ends fade, 0 to 1;
+ * `bright` how white the dashes glow;
  * `sight` is how far off they fade away and
  * `near` between which distances they clear before the eye. Returns { mesh, show(power, reach), turn(backwards) }.
  */
-export function createFlowStrands(lines, { color, width, farWidth = 0.0009, dash = 40, speed = 30, steady = 0, alpha = 1, softEnds = 0, sight = 1e5, near = [1.5, 7] }) {
+export function createFlowStrands(lines, { color, width, farWidth = 0.0009, dash = 40, speed = 30, steady = 0, alpha = 1, bright = 0.35, softEnds = 0, sight = 1e5, near = [1.5, 7] }) {
   const material = new THREE.ShaderMaterial({
     vertexShader, fragmentShader, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: {
       uTime: airUniforms.uTime, uColor: { value: new THREE.Color(color) }, uWidth: { value: width }, uFarWidth: { value: farWidth },
-      uDash: { value: dash }, uSpeed: { value: speed }, uSteady: { value: steady }, uAlpha: { value: alpha },
+      uDash: { value: dash }, uSpeed: { value: speed }, uSteady: { value: steady }, uAlpha: { value: alpha }, uBright: { value: bright },
       uSoftEnds: { value: softEnds }, uSight: { value: sight }, uNear: { value: new THREE.Vector2(...near) }, uPower: { value: 1 }, uWay: { value: 1 }, uReach: { value: 1 },
     },
   });

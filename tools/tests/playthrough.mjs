@@ -32,6 +32,7 @@ export async function playthrough({ openGame, check, expect }) {
     await hold('Space', Boolean(wish.jump || wish.jumpHeld));
     if (wish.use) await page.keyboard.press('KeyE');
     if (wish.call) await page.keyboard.press('KeyR');
+    if (wish.choice) await page.keyboard.press(`Digit${wish.choice}`);
   }
 
   /** Lets a few frames pass, then asks the pilot what to do next. */

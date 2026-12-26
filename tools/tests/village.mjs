@@ -93,6 +93,87 @@ export async function village({ openGame, check, expect, metres }) {
     expect(before.from === 'east' && after.from === 'kite', JSON.stringify({ before, after }));
   });
 
+  await check('turning the vane shows at once: card, sky, wind socks and map all run the new way', async () => {
+    const seen = [];
+    for (const relays of [['relayWest'], ['relayWest', 'relayEast']]) for (const turned of [true, false]) {
+      seen.push(await page.evaluate(async ([lit, first]) => {
+        const { session, screen, view, stage, play, theme } = window.__game, { quest, traveller } = session, roads = quest.sites.roads.roads;
+        if (first) {
+          session.begin();
+          quest.restore({ cores: ['tide', 'copper'].slice(0, lit.length), relays: lit, shards: [], seedLit: false, camp: 'kitewick', lesson: 3, elapsed: 0, falls: 0 });
+        }
+        const spot = quest.sites.village.find(({ kind }) => kind === 'vane'), before = roads.map(({ from }) => from);
+        traveller.placeAt(spot.x, spot.z, 0);
+        view.settle(0);
+        play(1 / 30, {}, { ridePressed: true });
+        view.update(null, 1 / 30);
+        screen.update(view.camera.yaw, 1 / 30, stage.camera);
+        const card = document.querySelector('.choice'), rows = [...card.querySelectorAll('.choice-name b')].map((node) => node.textContent), choice = quest.choice(session.actor()), title = card.querySelector('.card-kicker').textContent;
+        const nodes = {}, arrows = [], open = roads.filter(({ opensWith }) => lit.includes(opensWith));
+        stage.scene.traverse((node) => { nodes[node.name] = node; if (node.name === 'windArrows') arrows.push(node); });
+        const early = open.every(({ id }) => nodes[`wind ${id}`].material.uniforms.uReach.value < 0.2);
+        for (let i = 0; i < 120; i++) { play(1 / 30); view.update(null, 1 / 30); }
+        const spots = () => arrows.map(({ instanceMatrix: { array } }) => Array.from({ length: array.length / 16 }, (_, i) => ({ size: Math.abs(array[i * 16]) + Math.abs(array[i * 16 + 2]), x: array[i * 16 + 12], z: array[i * 16 + 14] }))).flat();
+        const from = spots();
+        view.update(null, 0.05);
+        const to = spots();
+        const wrong = [];
+        for (const { id, points, name } of open) {
+          const mesh = nodes[`wind ${id}`], { uWay, uReach } = mesh.material.uniforms, ends = mesh.geometry.attributes.position.array, laid = uWay.value > 0 ? [ends[0], ends[2]] : [ends.at(-3), ends.at(-1)];
+          if (Math.hypot(laid[0] - points[0].x, laid[1] - points[0].z) > 25) wrong.push(`the light on ${name} starts at the wrong end`);
+          if (uReach.value !== 1) wrong.push(`${name} has not run out`);
+          const near = (one) => points.reduce((best, point, i) => (Math.hypot(point.x - one.x, point.z - one.z) < Math.hypot(points[best].x - one.x, points[best].z - one.z) ? i : best), 0);
+          let moved = 0;
+          from.forEach((one, i) => {
+            const at = near(one), way = points[Math.min(at + 1, points.length - 1)], last = points[Math.max(at - 1, 0)];
+            if (one.size < 0.05 || to[i].size < 0.05 || Math.hypot(points[at].x - one.x, points[at].z - one.z) > 9) return;
+            if ((to[i].x - one.x) * (way.x - last.x) + (to[i].z - one.z) * (way.z - last.z) <= 0) wrong.push(`an arrow drifts against ${name}`);
+            moved += 1;
+          });
+          if (id === 'riverReach' && !moved) wrong.push(`no arrows drift along ${name}`);
+          const flow = { ...session.wind.flowAt(points[4]) }, step = points[5].clone().sub(points[3]);
+          if (flow.stream?.id !== id || flow.along.dot(step) <= 0) wrong.push(`the air on ${name} pushes the other way`);
+        }
+        // Every sock beside an open mouth streams down its road.
+        const socks = [];
+        stage.scene.traverse((node) => { if (node.name === 'windSocks') for (let i = 0; i < node.count; i++) socks.push(node.instanceMatrix.array.slice(i * 16, i * 16 + 16)); });
+        for (const { points: [mouth, , next], name } of open) {
+          const beside = socks.filter((m) => Math.hypot(m[12] - mouth.x, m[14] - mouth.z) < 1);
+          if (!beside.length || beside.some((m) => m[8] * (next.x - mouth.x) + m[10] * (next.z - mouth.z) <= 0)) wrong.push(`the sock of ${name} does not stream down it`);
+        }
+        // The world map as drawn: every arrowhead is a path of four points, tip first and notch third.
+        const heads = [], pen = CanvasRenderingContext2D.prototype, { beginPath, moveTo, lineTo, fill } = pen, canvas = document.querySelector('.map-canvas');
+        let path = [];
+        pen.beginPath = function begin() { path = []; return beginPath.call(this); };
+        pen.moveTo = function move(x, y) { path.push([x, y]); return moveTo.call(this, x, y); };
+        pen.lineTo = function line(x, y) { path.push([x, y]); return lineTo.call(this, x, y); };
+        pen.fill = function paint(...more) { if (this.canvas === canvas && path.length === 4) heads.push({ color: this.fillStyle, tip: path[0], notch: path[2] }); return fill.apply(this, more); };
+        screen.worldMap.show(session.where());
+        Object.assign(pen, { beginPath, moveTo, lineTo, fill });
+        for (const { points, name, color } of open) {
+          let found = 0;
+          for (const head of heads.filter((one) => one.color === color)) {
+            const tip = screen.worldMap.toWorld(...head.tip), notch = screen.worldMap.toWorld(...head.notch);
+            const at = points.reduce((best, point, i) => (Math.hypot(point.x - notch.x, point.z - notch.z) < Math.hypot(points[best].x - notch.x, points[best].z - notch.z) ? i : best), 0);
+            if (Math.hypot(points[at].x - notch.x, points[at].z - notch.z) > 14) continue;
+            const way = points[Math.min(at + 1, points.length - 1)], last = points[Math.max(at - 1, 0)];
+            if ((tip.x - notch.x) * (way.x - last.x) + (tip.z - notch.z) * (way.z - last.z) <= 0) wrong.push(`the map points against ${name}`);
+            found += 1;
+          }
+          if (!found) wrong.push(`the map has no arrowhead on ${name}`);
+        }
+        screen.worldMap.hide();
+        return { windsTurned: quest.state.windsTurned, flipped: roads.every(({ from: now }, i) => now !== before[i]), rows, title, names: choice.roads.map(({ name }) => name), from: choice.from, large: document.querySelector('.place-name').textContent, line: document.querySelector('.place-words').textContent, early, wrong, told: theme.text.drafts };
+      }, [relays, turned]));
+    }
+    const starts = ['north', 'west', 'kite', 'east'];
+    seen.forEach((one, i) => {
+      expect(one.windsTurned === (i % 2 === 0) && one.flipped && one.early && !one.wrong.length && one.from === starts[i], JSON.stringify(one));
+      expect(one.rows.join() === one.names.join() && one.rows.length === 2 && one.title.startsWith(one.told[one.from]) && one.names.every((name) => one.line.includes(name)), JSON.stringify(one));
+    });
+    return seen.map(({ title }) => title).join('; ');
+  });
+
   await check('houses, legs and racks stop the traveller', async () => {
     const inside = await page.evaluate(() => {
       const { session, play, world, view, theme } = window.__game, { traveller } = session, home = theme.landmarks.find(({ id }) => id === 'kitewick');

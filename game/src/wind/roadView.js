@@ -50,7 +50,7 @@ export function createRoadView({ roads, ring, heightField, glow }) {
     const arrows = mine.map(({ length }) => Math.floor(length / ARROW_GAP));
     return {
       mine, arrows,
-      socks: many(sockShape(color), wood, masts.filter(({ road }) => road.kind === kind).length),
+      socks: named(many(sockShape(color), wood, masts.filter(({ road }) => road.kind === kind).length), 'windSocks'),
       hoops: named(many(new THREE.TorusGeometry(ring, 0.34, 6, 36), light(0.8), mine.reduce((sum, { gates }) => sum + gates.length, 0)), 'windRings'),
       chevrons: named(many(arrowShape(), light(0.85), arrows.reduce((sum, count) => sum + count, 0)), 'windArrows'),
     };
@@ -81,8 +81,8 @@ export function createRoadView({ roads, ring, heightField, glow }) {
     }
   }
 
-  /** `flight` is the one under way: rings behind it fade, the next one is wider. */
-  function update(time, eye, flight) {
+  /** `flight` is the one under way: rings behind it fade, the next one is wider. Past `laid`, a share of each road, the wind has not come yet. */
+  function update(time, eye, flight, laid = 1) {
     looks.forEach((look, k) => {
       const lit = look.mine.some((road) => glow[road.opensWith] > 0);
       showSocks(look, kinds[k], time);
@@ -95,14 +95,14 @@ export function createRoadView({ roads, ring, heightField, glow }) {
             pose.position.set(gate.x, gate.y, gate.z);
             pose.quaternion.setFromUnitVectors(AHEAD, gate.way);
             const size = flying && i < flight.progress ? 0 : flying && i === flight.progress ? 1.06 + Math.sin(time * 5) * 0.05 : 0.86;
-            put(look.hoops, hoop++, power * size * smoothstep(SIGHT, SIGHT * 0.8, eye.distanceTo(pose.position)));
+            put(look.hoops, hoop++, (gate.index <= laid * (road.points.length - 1) ? 1 : 0) * power * size * smoothstep(SIGHT, SIGHT * 0.8, eye.distanceTo(pose.position)));
           });
           for (let i = 0; i < look.arrows[r]; i++) {
             const share = ((i + (time * road.speed * ARROW_PACE) / ARROW_GAP) % look.arrows[r]) / look.arrows[r];
             along(road, share);
             pose.position.y -= 2.5;
             const away = eye.distanceTo(pose.position); // arrows far off are drawn larger, to be read from the ground
-            put(look.chevrons, chevron++, (1 + away / 260) * power * smoothstep(0, 0.03, share) * smoothstep(1, 0.97, share) * smoothstep(SIGHT, SIGHT * 0.7, away) * smoothstep(14, 48, away));
+            put(look.chevrons, chevron++, (share <= laid ? 1 : 0) * (1 + away / 260) * power * smoothstep(0, 0.03, share) * smoothstep(1, 0.97, share) * smoothstep(SIGHT, SIGHT * 0.7, away) * smoothstep(14, 48, away));
           }
         });
         look.hoops.instanceMatrix.needsUpdate = look.chevrons.instanceMatrix.needsUpdate = true;

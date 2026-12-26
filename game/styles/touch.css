@@ -42,6 +42,11 @@
 .touch .title.paused .title-panel { transform: translate(-50%, -52%); }
 .touch .results dl { margin: 14px 0; padding: 10px 0; }
 
+@media (max-height: 480px) and (orientation: landscape) {
+  .touch .choice[data-type="relays"] .choice-foot { display: none; } /* its title says it, and the stick needs the room */
+  .touch .hud-top:has(.choice:not([hidden])) ~ .place { right: calc(var(--edge-x) + 162px); }
+  .touch .hud-top:has(.choice:not([hidden])) ~ .prompt { right: calc(var(--edge-x) + 110px); }
+}
 @media (max-width: 700px) and (orientation: portrait) {
   .touch-pause { top: calc(var(--edge-y) + var(--mini) + 24px); right: var(--edge-x); }
   .touch .hud-foot { inset: auto 0 calc(var(--edge-y) + 131px); justify-content: center; }

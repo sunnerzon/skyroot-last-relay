@@ -5,6 +5,7 @@ export const quest = {
   seed: 'heartRing',
   camp: 'windpost',
   village: 'kitewick', // also a camp: it sets you down again and calls the Skiff
+  firstSurge: 'ringSouth', // the updraft the first surge leads to; the first river of air ends just short of it
   relays: ['relayWest', 'relayEast', 'relayNorth'],
   reach: { height: 6, socket: 9, seed: 14, core: 3.4, shard: 2.6, camp: 60 },
 

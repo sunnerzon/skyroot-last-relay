@@ -16,7 +16,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
     const wanted = Math.round(width * ratio);
     if (canvas.width !== wanted) canvas.width = canvas.height = wanted;
     const middle = width / 2, unit = Math.min(1, Math.max(0.62, width / 144)), rim = middle - 13 * unit;
-    reach += ((questLayer.isRacing() ? 165 : riding ? 420 : 260) - reach) * 0.05;
+    reach += ((questLayer.isRacing() ? 165 : questLayer.isTurning() ? 980 : riding ? 420 : 260) - reach) * 0.05;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, width);
     context.save();
@@ -28,7 +28,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
     const { u, v } = worldToMap(player.x, player.z, size, MAP_PIXELS);
     const scale = middle / ((reach / size) * MAP_PIXELS);
     context.drawImage(image, middle - u * scale, middle - v * scale, MAP_PIXELS * scale, MAP_PIXELS * scale);
-    questLayer.drawLinks(context, (x, z) => ({ x: middle + ((x - player.x) / reach) * middle, y: middle + ((z - player.z) / reach) * middle }), 1.7);
+    questLayer.drawLinks(context, (x, z) => ({ x: middle + ((x - player.x) / reach) * middle, y: middle + ((z - player.z) / reach) * middle }), questLayer.isTurning() ? 2.4 : 1.7);
     context.restore();
     context.lineWidth = 3;
     context.strokeStyle = colors.paper;
@@ -42,13 +42,13 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       const kept = Math.min(1, rim / length);
       return { x: middle + dx * kept, y: middle + dy * kept, outside: length > rim };
     };
-    const racing = questLayer.isRacing();
+    const racing = questLayer.isRacing() || questLayer.isTurning(); // only what the race or the winds need
     for (const mark of landmarks) {
       const at = place(mark.x, mark.z), radius = (at.outside ? 9 : 13) * unit;
       if (questLayer.drawMark(context, at.x, at.y, radius, mark)) continue;
       if (!at.outside && !racing) drawLandmark(context, at.x, at.y, radius, mark, journey.discovered.has(mark.id), colors);
     }
-    const drawRaces = () => questLayer.drawRaces(context, (x, z) => { const at = place(x, z); return at.outside ? { x: -99, y: -99 } : at; }, racing ? width * 0.07 : 9 * unit);
+    const drawRaces = () => questLayer.drawRaces(context, (x, z) => { const at = place(x, z); return at.outside ? { x: -99, y: -99 } : at; }, questLayer.isRacing() ? width * 0.07 : 9 * unit);
     if (!racing) drawRaces();
     if (!riding) {
       const at = place(skiff.x, skiff.z);
@@ -58,7 +58,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       const at = place(journey.waypoint.x, journey.waypoint.z);
       drawWaypoint(context, at.x, at.y + 5, 9 * unit, colors.waypoint, colors.paper);
     }
-    if (racing) drawRaces(); // the gates still to come lie over everything but you
+    if (questLayer.isRacing()) drawRaces(); // the gates still to come lie over everything but you
     else questLayer.drawGoal(context, place, 12 * unit);
     drawLabel(context, north, middle, 11 * unit, `700 ${12 * unit}px sans-serif`, colors.ink, colors.paper);
     drawArrow(context, middle, middle, 13 * unit, player.yaw, colors.player, colors.paper);

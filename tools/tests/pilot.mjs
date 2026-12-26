@@ -115,16 +115,17 @@ export function installPilot() {
     const home = overWater(position) && gap(position, shore) < 300 ? shore : target;
     if (goal.key === 'seed' && stairs.climbing) return { ...wish, yaw: headingTo(position, target), forward: 1 };
     const yaw = aroundTrouble(home === shore ? headingTo(position, shore) : openHeading(position, home), position, seconds);
-    return { ...wish, yaw, forward: 1, run: session.energy.level > 25 || kind === 'wispChase', jumpHeld: mode === 'glide', jump: detour?.left > 0 && mode === 'ground' };
+    return { ...wish, yaw, forward: 1, run: goal.key === 'lessonSurge' || session.energy.level > 25 || kind === 'wispChase', jumpHeld: mode === 'glide', jump: detour?.left > 0 && mode === 'ground' };
   }
 
   function decide(relay, seconds) {
     beats += 1;
-    const wish = { yaw: view.camera.yaw, steer: 0, forward: 0, run: false, jump: false, jumpHeld: false, use: false, call: false };
+    const wish = { yaw: view.camera.yaw, steer: 0, forward: 0, run: false, jump: false, jumpHeld: false, use: false, call: false, choice: 0 };
     const offer = quest.offer(session.actor())?.type;
     if (session.recovery.isBusy() || session.finale.playing) return wish;
     if (offer === 'relay' || offer === 'seed') return { ...wish, use: true };
     const goal = goalFor(relay);
+    if (goal.key === 'lessonChoose') return { ...wish, yaw: traveller.yaw, choice: 1, jumpHeld: traveller.mode === 'glide' };
     if (!goal.target) return wish;
     if (goal.key === 'seed') goal.target = viaStairs(goal.target);
     return session.riding ? rideTo(goal, wish, seconds) : walkTo(goal, wish, seconds);
@@ -138,7 +139,7 @@ export function installPilot() {
       const wish = decide(relay, beat);
       if (!session.riding) view.camera.yaw = wish.yaw;
       const steer = Math.max(-1, Math.min(1, wish.steer));
-      play(beat, { moveX: steer, moveY: wish.forward, run: wish.run, jumpHeld: wish.jumpHeld }, { jumpPressed: wish.jump, ridePressed: wish.use, callPressed: wish.call });
+      play(beat, { moveX: steer, moveY: wish.forward, run: wish.run, jumpHeld: wish.jumpHeld }, { choice: wish.choice, jumpPressed: wish.jump, ridePressed: wish.use, callPressed: wish.call });
     }
     return used;
   }

@@ -2,7 +2,8 @@
 // notes. Announcements wait their turn; a new region gives way to better news.
 const REGION = 3.2, DISCOVERY = 4.6, NOTE = 3.2; // seconds on screen
 
-export function createFieldNotes(root) {
+/** `held` says when nothing large may be shown; great news then waits. */
+export function createFieldNotes(root, held = () => false) {
   const find = (name) => root.querySelector(name);
   const place = find('.place'), kicker = find('.place-kicker'), title = find('.place-name'), words = find('.place-words');
   const prompt = find('.prompt'), key = find('.prompt-key'), promptWords = find('.prompt-words'), note = find('.note');
@@ -32,6 +33,14 @@ export function createFieldNotes(root) {
     note.classList.remove('shown');
   }
 
+  /** Takes the big words away at once, and whatever plain region name was waiting. */
+  function clearPlace() {
+    if (!showing && !queue.length) return;
+    queue = queue.filter((news) => news.isGreat);
+    showing = 0;
+    place.classList.remove('shown');
+  }
+
   /** The prompt near something usable; without a key it only informs. */
   function showPrompt(keyName, promptText) {
     prompt.classList.toggle('shown', Boolean(promptText));
@@ -49,12 +58,12 @@ export function createFieldNotes(root) {
   function update(dt) {
     showing = Math.max(0, showing - dt);
     if (!showing) {
-      if (queue.length) present(queue.shift());
+      if (queue.length && !held()) present(queue.shift());
       else place.classList.remove('shown');
     }
     noteLeft = Math.max(0, noteLeft - dt);
     if (!noteLeft) note.classList.remove('shown');
   }
 
-  return { announce, hush, showPrompt, jot, update };
+  return { clearPlace, announce, hush, showPrompt, jot, update };
 }

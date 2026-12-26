@@ -5,13 +5,14 @@ const presses = { Space: 'jumpPressed', KeyE: 'ridePressed', KeyR: 'callPressed'
 
 export function createKeyboardMouse(surface) {
   const held = new Set(), pressed = new Set();
-  let lookX = 0, lookY = 0, zoom = 0, dragging = false, captured = false, wanted = false, fingers = false;
+  let lookX = 0, lookY = 0, zoom = 0, choice = 0, dragging = false, captured = false, wanted = false, fingers = false;
 
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const { code } = event;
     if (moves[code] || presses[code] || code.startsWith('Shift')) event.preventDefault();
     if (!event.repeat && presses[code]) pressed.add(presses[code]);
+    if (!event.repeat && /^(Digit|Numpad)[123]$/.test(code)) choice = Number(code.at(-1));
     held.add(code);
   });
   addEventListener('keyup', (event) => held.delete(event.code));
@@ -64,12 +65,12 @@ export function createKeyboardMouse(surface) {
       moveY += moves[code][1];
     }
     const state = {
-      moveX: Math.max(-1, Math.min(1, moveX)), moveY: Math.max(-1, Math.min(1, moveY)), lookX, lookY, zoom,
+      moveX: Math.max(-1, Math.min(1, moveX)), moveY: Math.max(-1, Math.min(1, moveY)), lookX, lookY, zoom, choice,
       run: held.has('ShiftLeft') || held.has('ShiftRight'), jumpHeld: held.has('Space'),
     };
     for (const name of pressed) state[name] = true;
     pressed.clear();
-    lookX = lookY = zoom = 0;
+    lookX = lookY = zoom = choice = 0;
     return state;
   }
 

@@ -6,10 +6,10 @@ import { createMiniMap } from '../map/miniMap.js';
 import { createQuestLayer } from '../map/questLayer.js';
 import { createProgressPanel } from '../map/progressPanel.js';
 import { createWorldMap } from '../map/worldMap.js';
+import { createChoiceCard } from './choiceCard.js';
 import { createCompassStrip } from './compassStrip.js';
 import { createControlHints } from './controlHints.js';
 import { element, onChange } from './element.js';
-import { createWhereabouts } from './distance.js';
 import { createFieldNotes } from './fieldNotes.js';
 import { createGoalMarker } from './goalMarker.js';
 import { createWindGauge } from './windGauge.js';
@@ -33,8 +33,9 @@ export function createPlayerScreen({ theme, world, session }) {
   const miniMap = createMiniMap(find('.minimap'), shared);
   const tracker = createQuestTracker(find('.quest'), { theme, quest });
   const gauge = createWindGauge(find('.gauge'), text), hints = createControlHints(find('.hints'), text);
-  const notes = createFieldNotes(hud), { waysides } = quest.state, hintedAt = new Set();
+  const notes = createFieldNotes(hud, () => Boolean(quest.running())), { waysides } = quest.state, hintedAt = new Set();
   const panel = createTrialPanel(element('div', 'trial', find('.slot-goal')), { theme, quest });
+  const choice = createChoiceCard(find('.choice'), { theme, session, onPick: session.chooseRelay });
   const marker = createGoalMarker(element('div', 'goal', hud), { theme });
   const refreshGoal = () => tracker.update(session.actor());
   const progress = createProgressPanel(find('.map-progress'), find('.map-steps'), {
@@ -44,7 +45,7 @@ export function createPlayerScreen({ theme, world, session }) {
   });
   const worldMap = createWorldMap(find('.world-map'), { ...shared, heightField, progress });
 
-  const whereabouts = createWhereabouts(text), showVeil = onChange((share) => { veil.style.opacity = share; });
+  const showVeil = onChange((share) => { veil.style.opacity = share; });
   const showFinale = onChange((playing) => {
     hud.classList.toggle('finale', playing);
     find('.skip').textContent = document.body.classList.contains('touch') ? text.skipFinaleTouch : text.skipFinale;
@@ -64,25 +65,14 @@ export function createPlayerScreen({ theme, world, session }) {
     notes.jot(text.news.wonderNear);
   }
 
-  /** Once, as a new journey opens: which Relay to make for first. */
-  let greeted = false;
-  function pointToFirstRelay({ position }) {
-    const { state, sites } = quest;
-    if (greeted && state.elapsed > 1) return;
-    greeted = state.elapsed > 1;
-    if (!greeted || state.elapsed > 5 || state.cores.size) return;
-    const gap = (id) => Math.hypot(sites.sockets.get(id).x - position.x, sites.sockets.get(id).z - position.z);
-    const id = [...theme.quest.relays].sort((a, b) => gap(a) - gap(b))[0], { firstRelay } = text.news;
-    notes.announce(firstRelay.kicker, firstRelay.name(theme.landmarks.find((mark) => mark.id === id).name), true, firstRelay.words(whereabouts(sites.sockets.get(id), position)));
-  }
-
   function update(viewYaw, dt, camera) {
     const actor = session.actor();
-    pointToFirstRelay(actor);
     refreshGoal();
     const { target, trial, wonder } = quest.heading(actor), goal = target ?? wonder ?? null;
     compass.update(actor.position, viewYaw, goal);
     panel.update();
+    choice.update(actor.position, viewYaw);
+    if (quest.running()) notes.clearPlace(); // nothing large stays before the first ring or gate
     // Once the core itself is the goal, the marker says what the trial card says.
     const metres = trial?.position === goal ? trial?.distance : undefined;
     marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), target: goal, metres }, actor.position, camera);

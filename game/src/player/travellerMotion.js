@@ -28,7 +28,7 @@ export function createTravellerMotion({ heightField, solids, start, air }) {
     yaw: start.yaw, bank: 0, mode: 'ground', stream: null, surging: false, grade: 0, landing: 0, airTime: 0,
     step, placeAt,
   };
-  let sinceGround = 0, sinceJumpPress = 1;
+  let sinceGround = 0, sinceJumpPress = 1, folded = false; // folded: closed by hand, so Space must be let go before it opens again
   placeAt(start.x, start.z, start.yaw);
 
   function placeAt(x, z, yaw = body.yaw) {
@@ -81,7 +81,9 @@ export function createTravellerMotion({ heightField, solids, start, air }) {
     if (sinceJumpPress < JUMP_MEMORY && sinceGround < COYOTE_TIME && velocity.y <= 0) return leap(JUMP_SPEED);
     const floor = solids.floorHeight(position.x, position.z, position.y);
     const clearance = air.flowAt(position).lift > 0 ? GLIDE.draftClearance : GLIDE.clearance;
-    if (intent.jumpPressed && position.y - floor > clearance) {
+    folded &&= intent.jumpHeld;
+    // A second press opens the wing, and so does holding on once the jump is spent.
+    if ((intent.jumpPressed || (intent.jumpHeld && !folded && velocity.y <= 0)) && position.y - floor > clearance) {
       body.mode = 'glide';
       sinceJumpPress = 1;
       return undefined;
@@ -99,6 +101,7 @@ export function createTravellerMotion({ heightField, solids, start, air }) {
   function glide(wish, intent, dt) {
     const { velocity, position } = body;
     if (intent.jumpPressed) {
+      folded = true;
       body.mode = 'air';
       sinceJumpPress = 1;
       return;

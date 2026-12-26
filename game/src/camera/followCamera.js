@@ -6,6 +6,7 @@ const PITCH_LOW = -1.15, PITCH_HIGH = 0.5, REST_PITCH = -0.13;
 const CLOSEST = 3, FARTHEST = 14, CLEARANCE = 0.35, MARCH_STEP = 0.45;
 const IDLE_BEFORE_RECENTRE = 1.6;
 const framing = {
+  overlook: { reach: 1.15, height: 2.5, recentre: 0.55, lean: 0, aside: 0, pitch: -0.24 }, // on foot among houses and high grass
   walk: { reach: 1, height: 1.75, recentre: 0.55, lean: 0, aside: 0 },
   ride: { reach: 1.5, height: 2.3, recentre: 2.6, lean: 0.16, aside: 2.2 },
   glide: { reach: 1.45, height: 2.1, recentre: 1.6, lean: 0.24, aside: 2.8 },
@@ -31,7 +32,7 @@ export function createFollowCamera(camera, { heightField, solids }) {
   }
 
   function update(subject, look, dt) {
-    const mode = framing[subject.mode] || framing.walk;
+    const mode = framing[subject.mode] || framing.walk, onFoot = mode === framing.walk || mode === framing.overlook;
     const speed = Math.hypot(subject.velocity.x, subject.velocity.z);
     time += dt;
     view.zoom = clamp(view.zoom * Math.exp(look.zoom * 0.12), CLOSEST, FARTHEST);
@@ -44,15 +45,15 @@ export function createFollowCamera(camera, { heightField, solids }) {
       const behind = Math.abs(wrapAngle(subject.yaw - view.yaw)) < 2.2 || subject.mode === 'ride';
       if (behind) view.yaw = dampAngle(view.yaw, subject.yaw, ease, dt);
       const slope = clamp((subject.grade || 0) * 0.35, -0.2, 0.25);
-      view.pitch = damp(view.pitch, (subject.mode === 'glide' ? -0.24 : REST_PITCH) + slope, ease * 0.8, dt);
+      view.pitch = damp(view.pitch, (subject.mode === 'glide' ? -0.24 : mode.pitch ?? REST_PITCH) + slope, ease * 0.8, dt);
     }
 
     height = damp(height, mode.height, 4, dt);
     // Horizontal lag grows with speed, which makes acceleration visible.
-    const rate = subject.mode === 'walk' ? 13 : 16;
+    const rate = onFoot ? 13 : 16;
     focus.x = damp(focus.x, subject.position.x, rate, dt);
     focus.z = damp(focus.z, subject.position.z, rate, dt);
-    focus.y = damp(focus.y, subject.position.y + height, subject.mode === 'walk' ? 9 : 12, dt);
+    focus.y = damp(focus.y, subject.position.y + height, onFoot ? 9 : 12, dt);
 
     lean = damp(lean, subject.bank || 0, 4, dt);
     reach = damp(reach, view.zoom * mode.reach, 3, dt);

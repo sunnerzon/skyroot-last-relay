@@ -3,6 +3,8 @@
 import { drawCore, drawGates, drawRace, drawRelay, drawTarget, drawShard, drawWind, drawWonder } from './questSymbols.js';
 import { windRoads } from '../theme/windRoads.js';
 
+const TURN_SHOWN = 9; // seconds for which the minimap draws back to show the winds turned round
+
 export function createQuestLayer({ theme, session }) {
   const { quest, explored } = session, { relays, colors } = theme.quest;
   const isOpen = ({ opensWith }) => !opensWith || quest.isLit(opensWith);
@@ -108,7 +110,7 @@ export function createQuestLayer({ theme, session }) {
     context.restore();
   }
 
-  return { isRelay, isRacing: () => Boolean(race()), drawLinks, drawRaces, openRoads, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
+  return { isRelay, isRacing: () => Boolean(race()), isTurning: () => quest.turnedFor() < TURN_SHOWN, drawLinks, drawRaces, openRoads, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
 }
 
 /** One drawing for each quest line of the map key. */

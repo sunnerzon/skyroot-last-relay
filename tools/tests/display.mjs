@@ -1,4 +1,4 @@
-// The display in every window it is drawn for: exploring, on a wind road, in
+// The display in every window it is drawn for: choosing a Relay, at a fork of the winds, at the turned vane, exploring, on a wind road, in
 // the Lake Run, on the map and paused. Measured from what the page really shows.
 import { openTest, showTitle } from './testPage.mjs';
 
@@ -6,11 +6,11 @@ export const WINDOWS = [
   { width: 1280, height: 800 }, { width: 800, height: 500 }, { width: 640, height: 400 }, { width: 480, height: 300 }, { width: 800, height: 600 },
   { width: 844, height: 390, touch: true }, { width: 390, height: 844, touch: true },
 ];
-export const SCREENS = ['exploring', 'wind road', 'Lake Run', 'map', 'paused'];
+export const SCREENS = ['choosing', 'fork', 'vane turned', 'exploring', 'wind road', 'Lake Run', 'map', 'paused'];
 
 /** In the page: brings the running game to one of the screens, through its own rules. */
 export function goTo(name) {
-  const { session, screen, loop, theme } = window.__game, { quest } = session, { gates } = quest.sites.lakeRun;
+  const { session, screen, loop, theme, view, stage } = window.__game, { quest } = session, { gates } = quest.sites.lakeRun;
   if (name !== 'map' && name !== 'paused') { // each from the same journey, so that no trial outlives its screen
     session.begin();
     quest.restore({ cores: ['tide'], relays: ['relayWest'], shards: [], seedLit: false, camp: 'windpost', lesson: 3, elapsed: 9, falls: 0 });
@@ -19,25 +19,50 @@ export function goTo(name) {
   }
   const { traveller, skiff } = session;
   window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
-  if (name === 'exploring') {
-    const spot = quest.sites.village.find(({ kind }) => kind === 'vane'), { kicker, out, words } = theme.text.news.windsTurned;
+  const { kicker, out } = theme.text.news.windsTurned, longest = theme.text.news.windsTurned.words(theme.windRoads.roads.slice(0, 2)); // the longest words there are
+  /** Whether large words shown a moment before are gone in the very frame in which the trial has begun. */
+  const enter = () => {
+    screen.notes.announce(kicker, out, true, longest);
+    screen.update(view.camera.yaw, 1 / 30, stage.camera);
+    const isLarge = () => document.querySelector('.place').checkVisibility({ visibilityProperty: true, opacityProperty: false }) && document.querySelector('.place').classList.contains('shown');
+    window.__wasLarge = isLarge();
+    return () => { screen.update(view.camera.yaw, 1 / 30, stage.camera); window.__staysLarge = isLarge(); };
+  };
+  if (name === 'choosing') {
+    quest.restore({ cores: [], relays: [], shards: [], seedLit: false, camp: 'windpost', lesson: 2.7, elapsed: 9, falls: 0 });
+    screen.notes.announce(theme.text.entering, 'Copperwind Terraces', false);
+  } else if (name === 'fork') {
+    const west = quest.sites.updrafts.find(({ id }) => id === 'west');
+    traveller.placeAt(west.x + 20, west.z, 0);
+    screen.notes.announce(theme.text.news.relay(1), theme.text.news.relayLit('Whisperwood Relay'), true, theme.text.news.relayGift('The High Shore', 'The Pine Cut'));
+  } else if (name === 'vane turned') {
+    const spot = quest.sites.village.find(({ kind }) => kind === 'vane');
     traveller.placeAt(spot.x, spot.z, 0);
-    screen.notes.announce(kicker, out, true, words); // the longest words there are
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' }));
+  } else if (name === 'exploring') {
+    const spot = quest.sites.village.find(({ kind }) => kind === 'vane');
+    traveller.placeAt(spot.x, spot.z, 0);
+    screen.notes.announce(kicker, out, true, longest);
     screen.notes.jot(theme.text.news.wonderNear);
   } else if (name === 'wind road') {
+    const look = enter();
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
     loop.frame(1 / 30); // held from before, so the press itself does nothing
     const { points } = quest.sites.roads.roads.find(({ opensWith }) => opensWith === 'relayWest'), at = points[6], next = points[7];
     traveller.placeAt(at.x, at.z, Math.atan2(at.x - next.x, at.z - next.z));
     traveller.position.y = at.y;
     traveller.mode = 'glide';
-    for (let i = 0; i < 12; i++) loop.frame(1 / 30);
+    for (let i = 0; i < 12 && !quest.running(); i++) loop.frame(1 / 30);
+    look();
+    for (let i = 0; i < 9; i++) loop.frame(1 / 30);
   } else if (name === 'Lake Run') {
     const [from, to] = gates.slice(1), yaw = Math.atan2(from.x - to.x, from.z - to.z);
     skiff.placeAt(from.x, from.z, yaw);
     traveller.placeAt(from.x, from.z, yaw);
     session.setRiding(true);
+    const look = enter();
     Object.assign(quest.lakeRun, { stage: 'running', progress: 2, timeLeft: 9 });
+    look();
     screen.notes.jot(theme.text.news.gatesStart);
   } else if (name === 'map') {
     const canvas = document.querySelector('.map-canvas'), written = [], write = CanvasRenderingContext2D.prototype.fillText;
@@ -111,14 +136,19 @@ export function faultsOf(name) {
     });
     if (isTouch) big(all('.title button, .title input').filter(isShown));
   } else {
-    const card = name === 'exploring' ? '.quest-card' : '.trial', thumbs = ['.stick', '.touch-jump', '.touch-run', '.touch-use', '.touch-pause'];
-    compare([card, '.compass', isTouch ? '.touch-map' : '.slot-map', '.gauge', ...(isTouch ? thumbs : ['.hints'])], [...(name === 'exploring' ? ['.place.shown'] : []), '.note.shown', '.prompt.shown'].filter(find));
+    const free = !['wind road', 'Lake Run'].includes(name), card = free ? '.quest-card' : '.trial', thumbs = ['.stick', '.touch-jump', '.touch-run', '.touch-use', '.touch-pause'];
+    compare([card, '.compass', isTouch ? '.touch-map' : '.slot-map', '.gauge', ...(isTouch ? thumbs : ['.hints'])], [...(free ? ['.place.shown', '.choice:not([hidden])'] : []), '.note.shown', '.prompt.shown'].filter(find));
     const running = session.quest.running()?.core.trial ?? '';
-    if (running !== { exploring: '', 'wind road': 'windFlight', 'Lake Run': 'gateRun' }[name]) faults.push(`the trial that runs is "${running}"`);
+    if (running !== ({ 'wind road': 'windFlight', 'Lake Run': 'gateRun' }[name] ?? '')) faults.push(`the trial that runs is "${running}"`);
     if (all('.quest-card, .trial').filter(isShown).length !== 1) faults.push('the goal and the trial do not share one card');
-    if (name !== 'exploring' && all('.trial-pips .done').length !== session.quest.running().progress) faults.push('the bar does not fill the gates passed');
-    if (name !== 'exploring' && Number(getComputedStyle(find('.place')).opacity) > 0.05) faults.push('large words during a trial');
-    wordsInside('.quest-card', '.trial', '.hints', '.gauge');
+    if (!free && all('.trial-pips .done').length !== session.quest.running().progress) faults.push('the bar does not fill the gates passed');
+    if (!free && (!window.__wasLarge || window.__staysLarge)) faults.push(`large words before ${window.__wasLarge}, still there as the trial begins ${window.__staysLarge}`);
+    if (!free && (isShown(find('.place')) || isShown(find('.choice')))) faults.push('large words or a choice during a trial');
+    const rows = all('.choice-row').filter(isShown);
+    if (rows.length !== ({ choosing: 3, fork: 2, 'vane turned': 2 }[name] ?? 0)) faults.push(`${rows.length} rows to choose from`);
+    if (isTouch && name === 'choosing') big(rows);
+    if (name === 'vane turned' && !session.quest.state.windsTurned) faults.push('E did not turn the vane');
+    wordsInside('.choice', '.quest-card', '.trial', '.hints', '.gauge');
     for (const words of Object.values(theme.text.modes)) {
       find('.gauge-mode').textContent = words;
       if (find('.gauge-mode').scrollWidth > find('.gauge-mode').clientWidth) faults.push(`the gauge cuts "${words}"`);
@@ -139,7 +169,7 @@ export async function display({ openGame, check, expect }) {
     const sizes = WINDOWS.filter(({ touch = false }) => touch === byTouch), [{ width, height }] = sizes;
     const game = await openGame({ width, height, ...(byTouch ? { hasTouch: true, isMobile: true } : {}) });
     let page;
-    for (const size of sizes) await check(`all five screens fit ${size.width} by ${size.height}${byTouch ? ' by touch' : ''}`, async () => {
+    for (const size of sizes) await check(`all eight screens fit ${size.width} by ${size.height}${byTouch ? ' by touch' : ''}`, async () => {
       if (!page) {
         page = await openTest(game);
         await showTitle(game, page);

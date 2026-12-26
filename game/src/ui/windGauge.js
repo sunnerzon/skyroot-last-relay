@@ -19,6 +19,7 @@ export function createWindGauge(root, text) {
     amount(`${Math.round(energy.level)}/${energy.max}`);
     fill.style.transform = `scaleX(${(energy.level / energy.max).toFixed(3)})`;
     root.classList.toggle('flowing', key === 'stream');
+    root.classList.toggle('taught', session.quest?.heading(session.actor()).key === 'lessonSurge'); // look here
     root.classList.toggle('spent', energy.spent);
   }
 

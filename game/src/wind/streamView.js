@@ -9,8 +9,8 @@ const COLUMN = { threads: 6, turns: 0.75, steps: 30, room: 0.82 }; // one even s
 const CURRENT = { threads: 11, spread: 0.62, twist: 1.2 };
 // A road is chosen from the ground, hundreds of metres off, so it shows broader and starts at full strength;
 // close by it thins out, so whoever rides it sees the rings and the land.
-const RIVER = { width: 0.2, steady: 0.06, alpha: 0.8, softEnds: 1 }, ROAD = { width: 0.3, near: [2, 65], farWidth: 0.0028, steady: 0.3, alpha: 1, softEnds: 0.55 };
-const DASHED = { dash: 26, steady: 0 }; // a quick wind: gaps where the others have a faint line, as on the maps
+const RIVER = { width: 0.2, steady: 0.06, alpha: 0.8, softEnds: 1 }, ROAD = { width: 0.32, near: [2, 65], farWidth: 0.0034, steady: 0.3, alpha: 1, softEnds: 0.55 };
+const DASHED = { dash: 34, steady: 0.12 }; // a quick wind: gaps where the others have a faint line, as on the maps
 
 function columnLines({ x, z, base, top, radius }) {
   return Array.from({ length: COLUMN.threads }, (_, thread) => {
@@ -42,15 +42,16 @@ export function createStreamView({ wind, current, color, glow }) {
   const group = new THREE.Group();
   const views = [
     ...wind.updrafts.map((stream) => ({ stream, strands: createFlowStrands(columnLines(stream), { color, width: 0.16, dash: 44, speed: 20, steady: 0.1, alpha: 0.62, softEnds: 1, sight: SIGHT }) })),
-    ...wind.currents.map((stream) => ({ stream, strands: createFlowStrands(currentLines(stream, stream.radius ?? current.radius), { ...(stream.kind ? ROAD : RIVER), color: stream.color ?? color, dash: 70, speed: (stream.speed ?? current.speed) * 1.6, sight: SIGHT, ...(stream.kind === 'quick' ? DASHED : {}) }) })),
+    ...wind.currents.map((stream) => ({ stream, strands: createFlowStrands(currentLines(stream, stream.radius ?? current.radius), { ...(stream.kind ? ROAD : RIVER), color: stream.color ?? color, bright: stream.kind ? 0.1 : 0.35, dash: 70, speed: (stream.speed ?? current.speed) * 1.6, sight: SIGHT, ...(stream.kind === 'quick' ? DASHED : {}) }) })),
   ];
+  for (const { stream, strands } of views) strands.mesh.name = `wind ${stream.id}`;
   group.add(...views.map(({ strands }) => strands.mesh));
 
-  /** `turned` runs the ring of winds the other way. */
-  function update(turned) {
+  /** `turned` runs the ring of winds the other way; `laid`, 0 to 1, is how far it has run out along its roads since. */
+  function update(turned, laid = 1) {
     for (const { stream, strands } of views) {
       if (stream.kind) strands.turn(turned);
-      strands.show(1, wind.wokenBy(stream, glow));
+      strands.show(1, wind.wokenBy(stream, glow) * (stream.kind ? laid : 1));
     }
   }
   return { group, update };
