@@ -102,7 +102,7 @@ export function createRoadView({ roads, ring, heightField, glow }) {
             along(road, share);
             pose.position.y -= 2.5;
             const away = eye.distanceTo(pose.position); // arrows far off are drawn larger, to be read from the ground
-            put(look.chevrons, chevron++, (1 + away / 260) * power * smoothstep(0, 0.03, share) * smoothstep(1, 0.97, share) * smoothstep(SIGHT, SIGHT * 0.7, away) * smoothstep(5, 16, away));
+            put(look.chevrons, chevron++, (1 + away / 260) * power * smoothstep(0, 0.03, share) * smoothstep(1, 0.97, share) * smoothstep(SIGHT, SIGHT * 0.7, away) * smoothstep(14, 48, away));
           }
         });
         look.hoops.instanceMatrix.needsUpdate = look.chevrons.instanceMatrix.needsUpdate = true;

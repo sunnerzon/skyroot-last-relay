@@ -7,8 +7,9 @@ import { createFlowStrands } from '../effects/flowStrands.js';
 const SIGHT = 1300;
 const COLUMN = { threads: 7, turns: 1.3, steps: 44 };
 const CURRENT = { threads: 11, spread: 0.62, twist: 1.2 };
-// A road is chosen from the ground, hundreds of metres off, so it shows broader and starts at full strength.
-const RIVER = { width: 0.2, steady: 0.06, alpha: 0.8, softEnds: 1 }, ROAD = { width: 0.4, farWidth: 0.0028, steady: 0.3, alpha: 1, softEnds: 0.35 };
+// A road is chosen from the ground, hundreds of metres off, so it shows broader and starts at full strength;
+// close by it thins out, so whoever rides it sees the rings and the land.
+const RIVER = { width: 0.2, steady: 0.06, alpha: 0.8, softEnds: 1 }, ROAD = { width: 0.3, near: [2, 65], farWidth: 0.0028, steady: 0.3, alpha: 1, softEnds: 0.35 };
 
 function columnLines({ x, z, base, top, radius }) {
   return Array.from({ length: COLUMN.threads }, (_, thread) => {
@@ -20,7 +21,8 @@ function columnLines({ x, z, base, top, radius }) {
   });
 }
 
-function currentLines({ points }, radius) {
+function currentLines({ points: laid, kind }, radius) {
+  const points = kind ? new THREE.CatmullRomCurve3(laid).getPoints((laid.length - 1) * 2) : laid; // roads bend harder than rivers
   const way = new THREE.Vector3(), side = new THREE.Vector3();
   return Array.from({ length: CURRENT.threads }, (_, thread) => {
     const start = (thread / CURRENT.threads) * TAU, room = radius * CURRENT.spread * (0.3 + 0.7 * ((thread * 0.618) % 1));
