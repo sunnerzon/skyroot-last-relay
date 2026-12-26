@@ -1,6 +1,7 @@
 // The Heart Ring: a broken stone ring on a stepped platform, with the amber
 // Seed floating in the middle. The whole world is steered by this silhouette.
 import { TAU } from '../core/math.js';
+import { cloth } from './cloth.js';
 import { arcBlock, arcInlay, loft, pillar, socketPedestal, stairs, tier } from './masonry.js';
 
 const CENTRE = [0, 72, 0], INNER = 56, OUTER = 76, DEPTH = 17;
@@ -71,6 +72,31 @@ function platform(stone, glow, solids, colors) {
   }
 }
 
+/** Kite-shaped arrows round the edge of the platform, clear of the ring itself, each in the colour of the Relay it points to. */
+function compass(stone, glow, arms) {
+  for (const { color, yaw } of arms) {
+    const at = (r, off) => [Math.sin(yaw + off) * r, PLATFORM + 0.06, Math.cos(yaw + off) * r];
+    stone.faces([at(16.5, 0), at(28.5, 0), at(20.5, 0.26), at(16.5, 0), at(20.5, -0.26), at(28.5, 0)], color);
+    glow.blob(0.7, 0, color, { at: [...at(29, 0)].map((v, k) => v + (k === 1 ? 0.3 : 0)) });
+  }
+}
+
+/** Long banners on both faces of the ring: teal on the side of the lake, coral on the side of the terraces. */
+function banners(stone) {
+  for (const [side, color, shade] of [[-1, '#2f9aa0', '#1f6f78'], [1, '#e2502a', '#a93c22']]) for (const face of [-1, 1]) {
+    const point = (a, y, out) => [side * (64 + a), y, face * (10 + out)];
+    stone.box(10.6, 0.7, 0.7, '#8f6448', { at: point(0, 92.4, 0) });
+    let above = [92, 0];
+    for (const [y, out, tone] of [[84, 0.7, color], [81, 0.8, '#ffc867'], [66, 0.3, color]]) {
+      cloth(stone, [point(-4.6, above[0], above[1]), point(-4.6, y, out), point(4.6, y, out), point(4.6, above[0], above[1])], tone, tone === color ? shade : tone);
+      above = [y, out];
+    }
+    cloth(stone, [point(-4.6, 66, 0.3), point(-4.6, 56, 0.6), point(0, 62, 0.5)], color, shade);
+    cloth(stone, [point(4.6, 66, 0.3), point(4.6, 56, 0.6), point(0, 62, 0.5)], color, shade);
+    cloth(stone, [point(-4.6, 66, 0.3), point(0, 62, 0.5), point(4.6, 66, 0.3)], color, shade);
+  }
+}
+
 /** Broken colonnade around the foot of the platform. */
 function colonnade(stone, solids, colors) {
   for (let i = 0; i < 14; i++) {
@@ -126,8 +152,10 @@ function seed(addMoving, addBeam, addHalo, colors) {
   addBeam({ at: [0, PLATFORM, 0], radius: 2.6, height: 230 }, colors.glow);
 }
 
-export function buildHeartRing({ stone, glow, colors, solids, anchors, addMoving, addBeam, addHalo }) {
+export function buildHeartRing({ stone, glow, colors, solids, anchors, arms, addMoving, addBeam, addHalo }) {
   ringStones(stone, glow, colors);
+  banners(stone);
+  compass(stone, glow, arms);
   platform(stone, glow, solids, colors);
   colonnade(stone, solids, colors);
   ringSolids(solids);

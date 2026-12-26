@@ -34,7 +34,7 @@ export const scenery = [
   ...chain('relayNorth', wood, [[-60, -190], [90, -330], [-40, -560]]),
   { id: 'millMesa', x: 240, z: -22, model: 'windmill', scale: 1.15, yaw: 2.6, pad: 14, colors: copper },
   { id: 'millSouth', x: 560, z: 190, model: 'windmill', scale: 1, yaw: 2.2, pad: 12, colors: copper },
-  { id: 'millNorth', x: 480, z: -200, model: 'windmill', scale: 0.95, yaw: 2.5, pad: 12, colors: copper },
+  { id: 'millNorth', x: 480, z: -200, model: 'crownMill', scale: 1.9, yaw: 2.5, pad: 21, colors: copper }, // stands at the end of its road, and over the terraces,
   { id: 'millEast', x: 800, z: 110, model: 'windmill', scale: 1.1, yaw: 1.9, pad: 12, colors: copper },
   { id: 'millFar', x: 780, z: -170, model: 'windmill', scale: 1.05, yaw: 2.2, pad: 12, colors: copper },
   { id: 'glowRingWood', x: 118, z: -560, model: 'crystalCluster', scale: 1.2, yaw: 0.4, pad: 0, colors: { stone: '#7e86a0', trim: '#5a6480', glow: '#49e4d6' } },

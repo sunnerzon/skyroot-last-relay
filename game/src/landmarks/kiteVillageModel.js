@@ -122,9 +122,60 @@ function bunting(stone, from, to) {
   }
 }
 
+/** The way in from the road: striped poles, a kite over the lane, and a low flagged rail to each side. */
+function laneGate(stone, glow, solids) {
+  const x = -18.5, z = 8.2, half = 4;
+  for (const side of [-1, 1]) {
+    const at = z + side * half;
+    for (let i = 0; i < 5; i++) stone.tube(0.24, 0.27, 1.5, 7, i % 2 ? CREAM : CORAL, { at: [x, 0.65 + i * 1.5, at], leaf: 0.3 });
+    stone.tube(0.55, 0.8, 0.8, 7, '#d8c096', { at: [x, 0.2, at] });
+    glow.blob(0.36, 1, GOLD, { at: [x, 8.3, at] });
+    solids.push({ shape: 'cylinder', x, z: at, radius: 0.6, bottom: -1, top: 8 });
+    for (let i = 0; i < 3; i++) {
+      const from = at + side * (0.8 + i * 2.6), middle = from + side * 1.3, color = [TEAL, GOLD, CORAL][i];
+      stone.tube(0.09, 0.12, 2.7, 5, WOOD, { at: [x, 1.1, from + side * 2.6] });
+      for (const y of [0.45, 0.85]) stone.box(0.1, 0.14, 2.6, WOOD, { at: [x, y, middle] });
+      pennant(stone, { x, y: 2.4, z: from + side * 2.6, length: 1.5, drop: 0.7, sway: 0.2 }, color, DARK_WOOD);
+    }
+    solids.push({ shape: 'box', x, z: at + side * 4.4, halfX: 0.15, halfZ: 3.8, yaw: 0, bottom: -1, top: 0.9, rise: 0 });
+  }
+  stone.box(0.26, 0.26, half * 2 + 1.4, DARK_WOOD, { at: [x, 7.4, z] });
+  const top = [x, 11, z], low = [x, 5.6, z], left = [x, 9, z - 2.1], right = [x, 9, z + 2.1], heart = [x - 0.35, 8.9, z];
+  cloth(stone, [top, left, heart], CORAL, TEAL);
+  cloth(stone, [top, heart, right], CREAM, GOLD);
+  cloth(stone, [left, low, heart], CREAM, GOLD);
+  cloth(stone, [right, heart, low], CORAL, TEAL);
+  for (const side of [-1, 1]) bunting(stone, [x, 7.3, z + side * half], side < 0 ? [-2.6, 9, -3] : [-3, 3.6, 15]);
+}
+
+/** Paving round the capstan: a compass of kites that spreads towards the neighbours. */
+function square(stone) {
+  const z = 6.4;
+  tier(stone, { z, bottom: -0.6, top: 0.05, radius: 6.6, sides: 16, chamfer: 0.04 }, '#e9d6ac');
+  stone.ring(6.1, 0.12, 32, CORAL, { at: [0, 0.03, z], turn: [Math.PI / 2, 0, 0] });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU, long = i % 2 ? 4.2 : 5.6, at = (r, off) => [Math.sin(a + off) * r, 0.075, z + Math.cos(a + off) * r], color = i % 2 ? GOLD : [TEAL, CORAL][(i / 2) % 2];
+    stone.faces([at(1.2, 0), at(long, 0), at(2.9, 0.26), at(1.2, 0), at(2.9, -0.26), at(long, 0)], color);
+  }
+}
+
+/** A trough of bright flowers. */
+function planter(stone, solids, [x, z, turn]) {
+  stone.box(2.4, 0.5, 0.8, WOOD, { at: [x, 0.25, z], turn: [0, turn, 0] });
+  for (let i = 0; i < 6; i++) {
+    const along = -0.95 + i * 0.38, at = (y) => [x + Math.cos(turn) * along, y, z - Math.sin(turn) * along];
+    stone.blob(0.3, 0, '#7d9a4a', { at: at(0.6), leaf: 1 });
+    stone.blob(0.19, 0, [CORAL, CREAM, GOLD][i % 3], { at: at(0.92 + (i % 2) * 0.14), leaf: 1 });
+  }
+  solids.push({ shape: 'box', x, z, halfX: 1.2, halfZ: 0.45, yaw: turn, bottom: -1, top: 0.6, rise: 0 });
+}
+
 export function buildKiteVillage(parts) {
   const { stone, glow, colors, solids, anchors, addMoving } = parts;
   greatVane(parts);
+  square(stone);
+  laneGate(stone, glow, solids);
+  for (const one of [[-21.4, 3.4, 0.1], [-21.2, 13.4, 0.1], [6.8, 3.4, -0.6], [13.6, 11.4, 1.3]]) planter(stone, solids, one);
   for (const one of HOUSES) house(stone, glow, solids, one);
   KITES.forEach((one, i) => kite(addMoving, stone, one, i));
   wingRack(stone, solids, { x: -12.5, z: 5, half: 2.6, color: CREAM, mark: TEAL });

@@ -5,7 +5,7 @@ import { buildCopperwindRelay, buildGlasswaterRelay, buildWhisperwoodRelay } fro
 import { buildColumnGate, buildCrystalCluster, buildLookout } from './whisperwoodModels.js';
 import { buildPylon } from './pylonModel.js';
 import { buildSteppedFalls } from './fallsModel.js';
-import { buildWindmill } from './windmillModel.js';
+import { buildCrownMill, buildWindmill } from './windmillModel.js';
 import { buildWindpostCamp } from './campModel.js';
 import { buildElderPine, buildFallenLog, buildStoneGate } from './groveModels.js';
 import { buildAqueduct, buildDrownedArch, buildLowWall, buildRuinCorner, buildStandingStone, buildWayPost } from './ruinModels.js';
@@ -27,6 +27,7 @@ export const landmarkModels = {
   lookout: buildLookout,
   crystalCluster: buildCrystalCluster,
   windmill: buildWindmill,
+  crownMill: buildCrownMill,
   windpostCamp: buildWindpostCamp,
   stoneGate: buildStoneGate,
   fallenLog: buildFallenLog,
