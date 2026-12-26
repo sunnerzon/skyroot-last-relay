@@ -10,6 +10,7 @@ import { isSourcePath, readGameTree } from '../vendor/makefun-game.ts';
 const root = resolve(import.meta.dirname, '..');
 const CORE = [
   'quest/questDirector', 'quest/trials/glideCatch', 'quest/trials/gateRun', 'quest/trials/wispChase', 'quest/waysides',
+  'quest/village', 'quest/trials/windFlight', 'wind/windRoads', 'wind/windField',
   'player/travellerMotion', 'vehicle/skiffMotion', 'play/playSession', 'play/gameLoop',
   'map/worldMap', 'map/questLayer', 'ui/questTracker',
 ].map((name) => `src/${name}.js`).filter((path) => !path.endsWith('waysides.js') || existsSync(join(root, 'game', path)));

@@ -1,17 +1,20 @@
 // Takes the contest screenshots from the running game, unedited.
 //   node tools/captureShots.mjs                    all of shots.json, to screenshots/
 //   node tools/captureShots.mjs <folder> <scene>…  drafts of single scenes
+// The game is first played for real (tools/playJourney.mjs) and every scene opens on that journey.
 // The full run empties screenshots/ first and writes nothing back unless every
 // scene loaded, was in the state shots.json expects and fits the size limit.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { openGameBrowser } from './gameBrowser.mjs';
-import { MOST_BYTES, hashGame, hashOf, listedShots, recordPath, root, unmet } from './shotRecord.mjs';
+import { playJourney } from './playJourney.mjs';
+import { SAVE_KEY } from './tests/testPage.mjs';
+import { MOST_BYTES, SHOT_SIZE, hashGame, hashOf, listedShots, recordPath, root, unmet } from './shotRecord.mjs';
 
 const [folder, ...drafts] = process.argv.slice(2), full = !folder, official = join(root, 'screenshots');
 const target = full ? official : resolve(root, folder);
 if (!full && (target === official || !drafts.length)) throw new Error('Drafts need a folder other than screenshots/ and the names of scenes');
-const shots = full ? listedShots() : drafts.map((name) => ({ name: `${name}.jpg`, query: `?shot=${name}&seed=1`, expect: {} }));
+const shots = full ? listedShots() : drafts.map((name) => ({ name: `${name}.jpg`, query: `?shot=${name}&seed=1`, journey: name === 'map' ? 'late' : 'early', expect: {} }));
 
 mkdirSync(target, { recursive: true });
 if (full) {
@@ -20,7 +23,7 @@ if (full) {
 }
 
 const sourceHash = hashGame(), taken = [];
-const game = await openGameBrowser();
+const [width, height] = SHOT_SIZE.split('x').map(Number), game = await openGameBrowser({ width, height });
 
 /** The best JPEG of the page that fits the limit. */
 async function photograph(page, name) {
@@ -31,9 +34,18 @@ async function photograph(page, name) {
   throw new Error(`${name} does not fit ${MOST_BYTES} bytes`);
 }
 
+/** Opens the game with a journey already in the browser's storage. */
+async function openWith(journey, query) {
+  const page = await game.openPage('icon.svg');
+  await page.evaluate(([key, saved]) => localStorage.setItem(key, saved), [SAVE_KEY, journey]);
+  await page.close();
+  return game.openPage(query);
+}
+
 try {
-  for (const { name, query, expect } of shots) {
-    const page = await game.openPage(query);
+  const played = await playJourney(game);
+  for (const { name, query, journey, expect } of shots) {
+    const page = await openWith(played[journey], query);
     await game.waitUntil(page, () => window.__shotReady === true);
     const bytes = await photograph(page, name);
     const report = await page.evaluate(() => window.__sceneReport());

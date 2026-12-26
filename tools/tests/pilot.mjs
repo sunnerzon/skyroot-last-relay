@@ -143,5 +143,21 @@ export function installPilot() {
     return used;
   }
 
-  window.__pilot = { decide, playUntil };
+  /** Walks and rides to any place, then does `use` with E when something is on offer there. */
+  function visit({ x, z }, near = 3, limit = 240) {
+    const target = { x, z }, beat = 0.1;
+    for (let used = 0; used < limit; used += beat) {
+      const body = session.riding ? skiff.position : traveller.position, away = gap(body, target);
+      if (!session.riding && away < near) return true;
+      beats += 1;
+      const blank = { yaw: view.camera.yaw, steer: 0, forward: 0, run: false, jump: false, jumpHeld: false, use: false, call: false };
+      const wish = session.riding ? (away < 16 ? { ...blank, use: true } : rideTo({ key: 'place', target }, blank, beat)) : walkTo({ key: 'place', target }, blank, beat);
+      if (!session.riding) view.camera.yaw = wish.yaw;
+      play(beat, { moveX: Math.max(-1, Math.min(1, wish.steer)), moveY: wish.forward, run: wish.run, jumpHeld: wish.jumpHeld }, { jumpPressed: wish.jump, ridePressed: wish.use, callPressed: wish.call });
+    }
+    return false;
+  }
+  const press = () => play(0.2, {}, { ridePressed: true });
+
+  window.__pilot = { decide, playUntil, visit, press };
 }

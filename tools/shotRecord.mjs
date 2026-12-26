@@ -7,11 +7,11 @@ import { join, relative, resolve } from 'node:path';
 export const root = resolve(import.meta.dirname, '..');
 export const recordPath = join(root, 'shots-record.json');
 export const MOST_BYTES = 256 * 1024;
-export const SHOT_SIZE = '1280x720';
+export const SHOT_SIZE = '1280x800';
 export const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 export const listedShots = () => JSON.parse(readFileSync(join(root, 'shots.json'), 'utf8'));
 
-/** Width and height written in a JPEG's own frame header, like "1280x720". */
+/** Width and height written in a JPEG's own frame header, like "1280x800". */
 export function sizeOf(jpeg) {
   for (let at = 2; at + 9 < jpeg.length && jpeg[at] === 0xff; at += 2 + jpeg.readUInt16BE(at + 2)) {
     const kind = jpeg[at + 1];

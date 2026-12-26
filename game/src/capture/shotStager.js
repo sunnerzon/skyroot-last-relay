@@ -6,6 +6,8 @@ import { emptyIntent } from '../input/playerInput.js';
 import { createRandom } from '../core/random.js';
 import { yawTowards } from '../core/math.js';
 import { createTrialRunner } from './trialRunner.js';
+import { createScoutRunner } from './scoutRunner.js';
+import { readJourney } from '../save/savedJourney.js';
 import { reportScene } from './sceneReport.js';
 import { LESSONS } from '../quest/questDirector.js';
 
@@ -30,10 +32,10 @@ function progressOf({ lit, holds = [], shards, wonders = [], seedLit = false }, 
 
 /** Plays the scene's trial from its start until it is as far on as the scene asks. */
 function enterTrial(scene, session) {
-  const runner = createTrialRunner(session, scene.trial);
+  const runner = scene.scout ? createScoutRunner(session, scene.scout) : createTrialRunner(session, scene.trial);
   runner.begin();
   for (let time = 0; !runner.isAt(scene); time += STEP) {
-    if (time > LONGEST_RUN) throw new Error(`The ${scene.trial} scene never got under way`);
+    if (time > LONGEST_RUN) throw new Error(`The ${scene.trial ?? 'scouting'} scene never got under way`);
     session.advance({ ...emptyIntent(), ...runner.intent() }, runner.yaw(), STEP);
   }
   return runner;
@@ -41,13 +43,20 @@ function enterTrial(scene, session) {
 
 function prepare(scene, { session, world, screen }) {
   const { traveller, skiff, journey, explored, quest, energy } = session, { at, yaw, act, trial } = scene;
-  session.begin();
-  scene.found.forEach((id) => journey.discovered.add(id));
-  quest.restore(progressOf(scene, quest));
-  energy.widen(scene.shards);
-  energy.fill();
-  const runner = trial && enterTrial(scene, session);
-  if (!trial) traveller.placeAt(at.x, at.z, yaw);
+  // A journey really played, kept in this browser, comes before the scene's own numbers.
+  const played = readJourney(world.size, scene.worldSeed);
+  if (played) session.resumeFrom(played);
+  else {
+    session.begin();
+    scene.found.forEach((id) => journey.discovered.add(id));
+    quest.restore(progressOf(scene, quest));
+    energy.widen(scene.shards);
+    energy.fill();
+  }
+  if (session.riding) session.setRiding(false);
+  if (!scene.map) journey.waypoint = null;
+  const runner = (trial || scene.scout) && enterTrial(scene, session);
+  if (!runner && !(scene.map && played)) traveller.placeAt(at.x, at.z, yaw);
   journey.region = world.regionField.regionAt(traveller.position.x, traveller.position.z); // no title across the view
   screen.notes.hush();
   world.dayCycle.hour = scene.hour;
@@ -60,7 +69,7 @@ function prepare(scene, { session, world, screen }) {
     skiff.placeAt(at.x, at.z, yaw);
     session.setRiding(true);
   }
-  if (scene.map) {
+  if (scene.map && !played) {
     for (const mark of scene.landmarks) if (journey.discovered.has(mark.id)) explored.reveal(mark.x, mark.z, 620);
   }
   return runner;
@@ -74,7 +83,7 @@ function setAside({ camera, renderer }, share) {
 
 export async function stageShot(name, seed, { theme, world, session, view, screen, stage }) {
   if (!theme.stagedShots[name]) throw new Error(`No scene called ${name}`);
-  const scene = { ...theme.stagedShots[name], landmarks: theme.landmarks };
+  const scene = { ...theme.stagedShots[name], landmarks: theme.landmarks, worldSeed: theme.worldShape.seed };
   Math.random = createRandom(seed); // dust is the only thing left to chance
   document.body.dataset.state = scene.map ? 'map' : 'playing';
   const runner = prepare(scene, { session, world, screen });
@@ -95,7 +104,6 @@ export async function stageShot(name, seed, { theme, world, session, view, scree
   while (!view.update(still, 0, true)) await nextFrame();
 
   if (scene.map) {
-    session.journey.waypoint = { x: scene.landmarks.at(-2).x, z: scene.landmarks.at(-2).z };
     screen.setVisible(false);
     screen.worldMap.show(session.where(), undefined, scene.middle);
   } else screen.setVisible(true);
