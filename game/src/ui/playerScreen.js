@@ -1,4 +1,6 @@
 // Everything drawn over the world while playing, updated from one place.
+import { createQuestTracker } from './questTracker.js';
+import { createTrialPanel } from './trialPanel.js';
 import { drawMapImage } from '../map/mapImage.js';
 import { createMiniMap } from '../map/miniMap.js';
 import { createQuestLayer } from '../map/questLayer.js';
@@ -7,10 +9,9 @@ import { createWorldMap } from '../map/worldMap.js';
 import { createCompassStrip } from './compassStrip.js';
 import { createControlHints } from './controlHints.js';
 import { element, onChange } from './element.js';
+import { createWhereabouts } from './distance.js';
 import { createFieldNotes } from './fieldNotes.js';
 import { createGoalMarker } from './goalMarker.js';
-import { createQuestTracker } from './questTracker.js';
-import { createTrialPanel } from './trialPanel.js';
 import { createWindGauge } from './windGauge.js';
 
 const FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
@@ -41,7 +42,7 @@ export function createPlayerScreen({ theme, world, session }) {
   });
   const worldMap = createWorldMap(find('.world-map'), { ...shared, heightField, progress });
 
-  const showVeil = onChange((share) => { veil.style.opacity = share; });
+  const whereabouts = createWhereabouts(text), showVeil = onChange((share) => { veil.style.opacity = share; });
   const showFinale = onChange((playing) => {
     hud.classList.toggle('finale', playing);
     find('.skip').textContent = document.body.classList.contains('touch') ? text.skipFinaleTouch : text.skipFinale;
@@ -49,7 +50,7 @@ export function createPlayerScreen({ theme, world, session }) {
 
   function promptHere(actor) {
     const offer = quest.offer(actor);
-    if (offer) return notes.showPrompt(offer.type === 'needCore' ? null : 'E', text.prompts[offer.type]);
+    if (offer) return notes.showPrompt(offer.type === 'needCore' || offer.type === 'vaneStill' ? null : 'E', text.prompts[offer.type]);
     return session.skiffInReach() && !session.riding ? notes.showPrompt('E', text.prompts.ride) : notes.showPrompt();
   }
 
@@ -61,10 +62,23 @@ export function createPlayerScreen({ theme, world, session }) {
     notes.jot(text.news.wonderNear);
   }
 
+  /** Once, as a new journey opens: which Relay to make for first. */
+  let greeted = false;
+  function pointToFirstRelay({ position }) {
+    const { state, sites } = quest;
+    if (greeted && state.elapsed > 1) return;
+    greeted = state.elapsed > 1;
+    if (!greeted || state.elapsed > 5 || state.cores.size) return;
+    const gap = (id) => Math.hypot(sites.sockets.get(id).x - position.x, sites.sockets.get(id).z - position.z);
+    const id = [...theme.quest.relays].sort((a, b) => gap(a) - gap(b))[0], { firstRelay } = text.news;
+    notes.announce(firstRelay.kicker, firstRelay.name(theme.landmarks.find((mark) => mark.id === id).name), true, firstRelay.words(whereabouts(sites.sockets.get(id), position)));
+  }
+
   function update(viewYaw, dt, camera) {
     const actor = session.actor();
+    pointToFirstRelay(actor);
     refreshGoal();
-    const { target, trial, wonder } = quest.objective(actor), goal = target ?? wonder ?? null;
+    const { target, trial, wonder } = quest.heading(actor), goal = target ?? wonder ?? null;
     compass.update(actor.position, viewYaw, goal);
     panel.update();
     // Once the core itself is the goal, the marker says what the trial card says.

@@ -63,6 +63,8 @@ export function createMapPlaces({ regions, regionField, heightField, landmarks, 
     const aim = scene && questLayer.goal();
     if (scene) questLayer.drawWay(context, place, scene.player, 5 * unit);
     questLayer.drawFinds(context, place, size('find'), isClose);
+    questLayer.drawRaces(context, place, size('find'));
+    if (isClose) for (const { name, points } of questLayer.openRoads()) { const { x, z } = points[Math.round(points.length * 0.4)], at = place(x, z); named.push([name, at.x, at.y, 6]); }
     for (const mark of landmarks) {
       const { x, y } = place(mark.x, mark.z), found = journey.discovered.has(mark.id), relay = questLayer.isRelay(mark);
       const radius = relay ? size('relay') : size('landmark') * (found ? 1 : 0.8);

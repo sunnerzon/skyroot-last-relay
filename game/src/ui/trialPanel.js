@@ -4,7 +4,7 @@ import { element, onChange } from './element.js';
 import { icon } from './icons.js';
 import { readable } from './distance.js';
 
-const SIGNS = { glideCatch: 'tide', gateRun: 'gate', wispChase: 'wisp' };
+const SIGNS = { glideCatch: 'tide', gateRun: 'gate', wispChase: 'wisp', windFlight: 'stream' };
 const HURRY = 3;
 
 export function createTrialPanel(root, { theme, quest }) {
@@ -16,7 +16,7 @@ export function createTrialPanel(root, { theme, quest }) {
     root.hidden = !kind;
     hud.classList.toggle('on-trial', Boolean(kind));
     if (!kind) return;
-    root.style.setProperty('--trial', theme.quest.colors.trials[kind]);
+    root.style.setProperty('--trial', theme.quest.colors.trials[kind] ?? theme.windRoads.kinds.steady.color);
     sign.innerHTML = icon(SIGNS[kind]);
   });
   const say = onChange((text) => { count.textContent = text; });
@@ -34,6 +34,10 @@ export function createTrialPanel(root, { theme, quest }) {
 
   const readers = {
     gateRun: ({ progress, total, timeLeft }) => ({ words: words.gateRun.count(progress + 1, total), done: `${progress}/${total}`, clock: words.gateRun.clock(Math.max(0, timeLeft).toFixed(1)), hurry: timeLeft < HURRY }),
+    windFlight: ({ road, hits, progress, total, elapsed }) => ({
+      words: words.windFlight.count(progress, total), done: `${progress}/${total}`, clock: words.windFlight.clock(elapsed.toFixed(1)),
+      hurry: hits < progress, warn: hits < progress ? words.windFlight.missed(progress - hits) : words.windFlight[road.kind],
+    }),
     wispChase: ({ reached, stops, stage, patienceLeft }) => ({
       words: `${reached}/${stops}`, done: `${reached}/${stops}`, clock: '', hurry: patienceLeft !== null,
       warn: stage === 'caught' ? words.wispChase.take : patienceLeft === null ? '' : words.wispChase.stray(Math.ceil(patienceLeft)),
@@ -49,7 +53,7 @@ export function createTrialPanel(root, { theme, quest }) {
     say(now.words);
     tick(now.clock);
     mark(now.done);
-    head(now.warn || words[trial.core.trial].name);
+    head(now.warn || (words[trial.core.id] ?? words[trial.core.trial]).name);
     root.classList.toggle('hurry', Boolean(now.hurry));
   }
   return { update };

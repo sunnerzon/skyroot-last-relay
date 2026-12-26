@@ -1,11 +1,12 @@
-// The quest as both maps show it: relays, the light between them, open wind,
+// The quest as both maps show it: relays, the winds that are open and which way they blow,
 // what is still to be found, and where to go next.
-import { drawCore, drawRelay, drawTarget, drawShard, drawWonder } from './questSymbols.js';
+import { drawCore, drawGates, drawRace, drawRelay, drawTarget, drawShard, drawWind, drawWonder } from './questSymbols.js';
+import { windRoads } from '../theme/windRoads.js';
 
 export function createQuestLayer({ theme, session }) {
-  const { quest, explored } = session, { relays, seed, colors } = theme.quest;
+  const { quest, explored } = session, { relays, colors } = theme.quest;
+  const isOpen = ({ opensWith }) => !opensWith || quest.isLit(opensWith);
   const landmark = (id) => theme.landmarks.find((mark) => mark.id === id);
-  const heart = landmark(seed);
 
   function line(context, points, width, color) {
     context.beginPath();
@@ -16,20 +17,24 @@ export function createQuestLayer({ theme, session }) {
     context.stroke();
   }
 
-  /** Open rivers of wind, and a line of light from every lit relay to the ring. */
+  /** Every wind that can be ridden now, with arrowheads down it. A closed one is not on the map. */
   function drawLinks(context, place, width) {
     for (const current of quest.sites.currents) {
-      if (current.opensWith && !quest.isLit(current.opensWith)) continue;
-      const points = current.points.map(({ x, z }) => place(x, z));
-      line(context, points, width * 1.3, 'rgba(23, 42, 50, 0.35)');
-      line(context, points, width * 0.6, 'rgba(246, 252, 250, 0.9)');
+      if (!isOpen(current)) continue;
+      drawWind(context, current.points.map(({ x, z }) => place(x, z)), current.kind ? width : width * 0.62, current.kind ?? 'steady', current.color ?? windRoads.kinds.steady.color);
     }
-    for (const id of relays) {
-      if (!quest.isLit(id)) continue;
-      const from = landmark(id), points = [place(from.x, from.z), place(heart.x, heart.z)];
-      line(context, points, width * 2.2, theme.mapColors.ink);
-      line(context, points, width * 1.2, colors.light);
+  }
+  const openRoads = () => quest.sites.roads.roads.filter(isOpen);
+
+  /** The Lake Run once its water has been seen, and the gates ahead while it is raced. */
+  function drawRaces(context, place, radius) {
+    const { lakeRun, sites, state } = quest, { x, z } = sites.lakeRun.gates[0];
+    if (explored.isSeen(x, z)) {
+      const at = place(x, z);
+      drawRace(context, at.x, at.y, radius, state.lakeRun > 0);
     }
+    const race = [lakeRun, ...quest.trials].find((one) => one.core.gates && one.stage === 'running');
+    if (race) drawGates(context, race.core.gates.map((gate, i) => ({ ...place(gate.x, gate.z), number: i + 1 })).slice(race.progress), radius * 0.72, colors.trials.gateRun);
   }
 
   const isRelay = ({ id }) => relays.includes(id);
@@ -102,12 +107,15 @@ export function createQuestLayer({ theme, session }) {
     context.restore();
   }
 
-  return { isRelay, drawLinks, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
+  return { isRelay, drawLinks, drawRaces, openRoads, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
 }
 
 /** One drawing for each quest line of the map key. */
 export const keyDrawings = {
   goal: (context, x, y) => drawTarget(context, x, y, 9),
+  steady: (context, x, y) => drawWind(context, [-11, -4, 3, 11].map((step) => ({ x: x + step, y })), 1.7, 'steady', windRoads.kinds.steady.color),
+  quick: (context, x, y) => drawWind(context, [-11, -4, 3, 11].map((step) => ({ x: x + step, y })), 1.7, 'quick', windRoads.kinds.quick.color),
+  race: (context, x, y) => drawRace(context, x, y, 8, false),
   lit: (context, x, y) => drawRelay(context, x, y, 7, true),
   dark: (context, x, y) => drawRelay(context, x, y, 8, false),
   core: (context, x, y) => drawCore(context, x, y, 9),

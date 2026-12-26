@@ -28,7 +28,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
     const { u, v } = worldToMap(player.x, player.z, size, MAP_PIXELS);
     const scale = middle / ((reach / size) * MAP_PIXELS);
     context.drawImage(image, middle - u * scale, middle - v * scale, MAP_PIXELS * scale, MAP_PIXELS * scale);
-    questLayer.drawLinks(context, (x, z) => ({ x: middle + ((x - player.x) / reach) * middle, y: middle + ((z - player.z) / reach) * middle }), 2.4);
+    questLayer.drawLinks(context, (x, z) => ({ x: middle + ((x - player.x) / reach) * middle, y: middle + ((z - player.z) / reach) * middle }), 1.7);
     context.restore();
     context.lineWidth = 3;
     context.strokeStyle = colors.paper;
@@ -47,6 +47,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       if (questLayer.drawMark(context, at.x, at.y, radius, mark)) continue;
       if (!at.outside) drawLandmark(context, at.x, at.y, radius, mark, journey.discovered.has(mark.id), colors);
     }
+    questLayer.drawRaces(context, (x, z) => { const at = place(x, z); return at.outside ? { x: -99, y: -99 } : at; }, 9);
     if (!riding) {
       const at = place(skiff.x, skiff.z);
       if (!at.outside) drawSkiff(context, at.x, at.y, 6, skiff.yaw, vehicleColors.trim, colors.ink);

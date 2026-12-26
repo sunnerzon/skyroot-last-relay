@@ -3,7 +3,7 @@
 // lit, not only its colour; a sun on it means its core is in your pack.
 import { element, onChange } from './element.js';
 import { icon } from './icons.js';
-import { readable } from './distance.js';
+import { createWhereabouts } from './distance.js';
 
 const isTouch = () => document.body.classList.contains('touch');
 
@@ -43,18 +43,13 @@ export function createQuestTracker(root, { theme, quest }) {
     return objectives[key];
   }
 
-  /** How far, and which way. */
-  function whereTo(target, position) {
-    if (!target) return '';
-    const away = Math.hypot(target.x - position.x, target.z - position.z);
-    const turn = Math.atan2(target.x - position.x, position.z - target.z) / (Math.PI / 4);
-    return away < 12 ? '' : theme.text.whereabouts(readable(away), theme.text.headings[(Math.round(turn) + 8) % 8]);
-  }
+  const whereTo = createWhereabouts(theme.text);
 
   function update(actor) {
-    const objective = quest.objective(actor), { wonder } = objective;
+    const objective = quest.heading(actor), { wonder } = objective;
     say(wonder ? objectives.wonder : wordsFor(objective));
-    detail(whereTo(wonder ?? objective.target, actor.position));
+    const away = whereTo(wonder ?? objective.target, actor.position);
+    detail(objective.key === 'seek' ? theme.text.beside(away, theme.text.objectives.near[objective.id]) : away);
     for (const tower of towers) {
       tower.light(state.relays.has(tower.id));
       tower.fill(state.cores.has(tower.coreId));

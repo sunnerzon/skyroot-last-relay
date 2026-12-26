@@ -56,7 +56,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
 .map-title { font-size: 30px; line-height: 1; }
 .map-progress { display: grid; gap: 13px; }
 .map-goal { padding: 10px 12px 13px; border-radius: 10px; background: var(--amber); color: #12262e; }
-.map-goal span { display: block; font-size: 17px; font-weight: 750; }
+.map-goal span { display: block; font-size: 15px; font-weight: 750; }
 .map-goal b { display: block; font-size: 23px; font-weight: 800; line-height: 1.1; }
 .tally { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; padding: 18px 14px; border-radius: 10px; background: #203942; --tone: var(--amber); }
 .tally-relays { --tone: var(--cyan); }

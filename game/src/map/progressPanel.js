@@ -2,7 +2,7 @@
 // three large counts. The first and last step are told beside the map key. Every number is read from the running game.
 import { LESSONS } from '../quest/questDirector.js';
 import { element } from '../ui/element.js';
-import { drawShard, drawTick, drawWonder } from './questSymbols.js';
+import { drawShard, drawTick, drawWind, drawWonder } from './questSymbols.js';
 import { drawSample } from './sample.js';
 
 export function createProgressPanel(root, steps, { theme, quest, explored, isLand, goalWords }) {
@@ -45,6 +45,8 @@ export function createProgressPanel(root, steps, { theme, quest, explored, isLan
     step(words.seed, state.seedLit);
     const rest = element('p', 'map-rest', root);
     if (waysides?.total) find(rest, words.wonders, waysides.count, waysides.total, (pen, x, y) => drawWonder(pen, x, y, 9, true));
+    const { roads } = quest.sites.roads, flown = roads.filter(({ id }) => state.flights[id]).length;
+    if (state.relays.size) find(rest, words.roads, flown, roads.length, (pen, x, y) => drawWind(pen, [-8, -2, 4, 9].map((step) => ({ x: x + step, y })), 1.5, 'steady', '#8fe2ff'));
     find(rest, words.shards, state.shards.size, quest.sites.shards.length, (pen, x, y) => drawShard(pen, x, y, 10));
   }
 

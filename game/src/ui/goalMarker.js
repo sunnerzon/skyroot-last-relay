@@ -5,8 +5,8 @@ import { element, onChange } from './element.js';
 import { icon } from './icons.js';
 import { readable } from './distance.js';
 
-const SIGNS = { glideCatch: 'tide', gateRun: 'gate', wispChase: 'wisp', wonder: 'wonder' };
-const LIFT = { glideCatch: 0, gateRun: 4.5, wispChase: 0 };
+const SIGNS = { glideCatch: 'tide', gateRun: 'gate', wispChase: 'wisp', windFlight: 'stream', wonder: 'wonder' };
+const LIFT = { glideCatch: 0, gateRun: 4.5, wispChase: 0, windFlight: 0 };
 const NEAR = 9, MARGIN = 12, ARROW = 44; // px: kept clear at the screen's edge, and from the middle to the arrow's point
 // How high the waiting marker may sit; a short screen has thumb buttons under it and the wind gauge above.
 const TALL = { low: -0.52, high: 0.34 }, SHORT = { low: -0.2, high: 0 };
@@ -17,7 +17,7 @@ export function createGoalMarker(root, { theme }) {
   const choose = onChange((kind) => {
     sign.innerHTML = icon(SIGNS[kind] ?? 'core');
     root.dataset.kind = kind;
-    root.style.setProperty('--trial', colors.trials[kind] ?? (kind === 'wonder' ? colors.light : colors.amber));
+    root.style.setProperty('--trial', colors.trials[kind] ?? (kind === 'windFlight' ? theme.windRoads.kinds.steady.color : kind === 'wonder' ? colors.light : colors.amber));
   });
   const away = onChange((metres) => { far.textContent = theme.text.metres(metres); });
 

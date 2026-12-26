@@ -35,9 +35,9 @@ body {
 
 /* Top left: the goal card, the trial card under it, and one row of counts */
 .quest { position: absolute; top: var(--edge-y); left: var(--edge-x); }
-.quest-card { width: fit-content; min-width: 200px; max-width: 272px; max-height: 64px; padding: 6px 14px 7px; border: var(--rim); border-radius: 12px; background: var(--plate); text-shadow: none; }
+.quest-card { width: fit-content; min-width: 200px; max-width: 320px; max-height: 64px; padding: 6px 14px 7px; border: var(--rim); border-radius: 12px; background: var(--plate); text-shadow: none; }
 .quest-line { font-size: 21px; font-weight: 750; line-height: 1.12; }
-.quest-more { color: var(--amber); font-size: 18px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.quest-more { color: var(--amber); font-size: 16.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .quest-more:empty, .on-trial .quest-more { display: none; }
 .counts { position: absolute; top: 72px; left: 4px; display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .on-trial .counts { top: 178px; }
@@ -90,6 +90,7 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
 .goal-sign .icon { width: 26px; height: 26px; }
 .goal-far { position: absolute; top: 100%; margin-top: 2px; font-size: 17px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .goal[data-kind="place"], .goal[data-kind="wonder"] { opacity: 0.85; scale: 0.8; }
+.goal[data-kind="windFlight"]:not(.off) .goal-sign { visibility: hidden; } /* the ring itself is the sign */
 .goal[data-kind="glideCatch"]:not(.off) .goal-sign { width: 84px; height: 84px; border-width: 5px; border-style: dashed; background: none; }
 .goal[data-kind="glideCatch"]:not(.off) .icon { display: none; }
 .goal[data-kind="glideCatch"]:not(.off) .goal-far { font-size: 24px; }
@@ -125,7 +126,7 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
 /* Small windows, by touch or not: the same cards, closer and smaller. */
 @media (max-height: 480px), (max-width: 700px) and (orientation: portrait) {
   :root { --edge-x: max(12px, var(--safe-x)); --edge-y: max(12px, var(--safe-y)); --mini: 108px; }
-  .quest-card { min-width: 150px; max-width: 220px; max-height: 52px; padding: 5px 10px; }
+  .quest-card { min-width: 150px; max-width: 240px; max-height: 52px; padding: 5px 10px; }
   .quest-line { font-size: 16px; }
   .quest-more { font-size: 14px; }
   .counts { top: 56px; gap: 10px; font-size: 14px; }
@@ -151,7 +152,7 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
 @media (max-width: 700px) and (orientation: portrait) {
   :root { --mini: 94px; }
   .compass { display: none; }
-  .quest-card { max-width: 230px; max-height: 58px; }
+  .quest-card { max-width: 246px; max-height: 58px; }
   .trial { top: calc(var(--edge-y) + 68px); max-width: 230px; }
   .counts { top: 66px; }
   .on-trial .counts { top: 134px; }

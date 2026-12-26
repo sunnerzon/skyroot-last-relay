@@ -10,5 +10,5 @@ export function createControlHints(root, text) {
       element('span', '', hint, words);
     }
   });
-  return { update: ({ riding, traveller }) => show(riding ? 'ride' : traveller.mode) };
+  return { update: ({ riding, traveller, quest }) => show(riding ? 'ride' : traveller.mode === 'ground' && quest.state.lesson < 1 ? 'first' : traveller.mode) };
 }
