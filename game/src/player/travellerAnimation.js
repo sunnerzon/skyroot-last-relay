@@ -2,6 +2,7 @@
 import { clamp, damp, lerp, smoothstep, TAU, wrapAngle } from '../core/math.js';
 
 const JOINTS = ['hipsY', 'hipsPitch', 'hipsRoll', 'chestPitch', 'chestTwist', 'headPitch', 'armL', 'armR', 'armSpread', 'elbow', 'legL', 'legR', 'kneeL', 'kneeR'];
+const SPREAD = { plain: [1, 1], broad: [1.22, 1.12], swift: [0.82, 0.9] }; // span and depth of each wing
 
 export function createTravellerAnimation(model) {
   const pose = Object.fromEntries(JOINTS.map((name) => [name, 0]));
@@ -50,7 +51,8 @@ export function createTravellerAnimation(model) {
   });
 
   /** body: travellerMotion state, or the same shape while riding. */
-  function update(body, dt) {
+  /** `wingKind` is the wing in use: the kitemaker's are longer or shorter than the plain one. */
+  function update(body, dt, wingKind = 'plain') {
     const { position, velocity } = body;
     const speed = Math.hypot(velocity.x, velocity.z);
     time += dt;
@@ -105,7 +107,8 @@ export function createTravellerAnimation(model) {
 
     wingOpen = damp(wingOpen, body.mode === 'glide' ? 1 : 0, body.mode === 'glide' ? 9 : 16, dt);
     wing.visible = wingOpen > 0.03;
-    wing.scale.set(wingOpen, lerp(0.5, 1, wingOpen), lerp(0.4, 1, wingOpen));
+    const [span, depth] = SPREAD[wingKind] ?? SPREAD.plain;
+    wing.scale.set(wingOpen * span, lerp(0.5, 1, wingOpen), lerp(0.4, 1, wingOpen) * depth);
     wing.rotation.set(-0.08 + Math.sin(time * 2.1) * 0.02, 0, Math.sin(time * 1.4) * 0.025);
     return { footfall, squash };
   }

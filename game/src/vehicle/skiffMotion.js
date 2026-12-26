@@ -6,6 +6,7 @@ import { clamp, damp, headingX, headingZ, wrapAngle, yawTowards } from '../core/
 const HOVER = 1.15, HULL_RADIUS = 1.5, HULL_HEIGHT = 1.6, HALF_LENGTH = 2.3;
 const CRUISE = 25, BOOST = 35, REVERSE = 7, THRUST = 15, BRAKE = 24;
 const GRIP = 2.7, TURN = 1.55, GRAVITY = 20;
+const DRIFT = { from: 9, brake: 7, turn: 1.55, grip: 1.5 }; // braking into a turn at speed swings the stern round
 const CALL_SPEED = 32, CALL_STOP = 5.5;
 export const CALL_RANGE = 90;
 export const SEAT = { y: -0.28, z: 0.35 }; // where the rider's feet origin goes
@@ -67,15 +68,17 @@ export function createSkiffMotion({ heightField, solids, start, boost }) {
     const throttle = intent.moveY;
     skiff.boosting = intent.run && throttle > 0.05 && boost.energy.spend(boost.cost, dt);
     const top = (skiff.boosting ? BOOST : CRUISE) * clamp(1.05 - skiff.grade * 0.85, 0.12, 1);
-    if (throttle > 0.05) along += clamp(top * throttle - along, -BRAKE * 0.5 * dt, THRUST * (skiff.boosting ? 1.35 : 1) * dt);
+    const drifting = throttle < -0.05 && Math.abs(intent.moveX) > 0.3 && along > DRIFT.from;
+    if (drifting) along -= DRIFT.brake * dt;
+    else if (throttle > 0.05) along += clamp(top * throttle - along, -BRAKE * 0.5 * dt, THRUST * (skiff.boosting ? 1.35 : 1) * dt);
     else if (throttle < -0.05) along += clamp(REVERSE * throttle - along, -BRAKE * dt, BRAKE * dt);
     else along = damp(along, 0, 0.55, dt);
-    sideways = damp(sideways, 0, GRIP, dt);
+    sideways = damp(sideways, 0, drifting ? DRIFT.grip : GRIP, dt);
     velocity.x = forwardX * along - forwardZ * sideways;
     velocity.z = forwardZ * along + forwardX * sideways;
 
     const bite = clamp(Math.abs(along) / 7, 0.35, 1) * (1 - 0.25 * clamp((along - CRUISE) / 10, 0, 1));
-    skiff.turnRate = damp(skiff.turnRate, -intent.moveX * TURN * bite * (along < -0.5 ? -1 : 1), 5, dt);
+    skiff.turnRate = damp(skiff.turnRate, -intent.moveX * TURN * (drifting ? DRIFT.turn : 1) * bite * (along < -0.5 ? -1 : 1), 5, dt);
     skiff.yaw = wrapAngle(skiff.yaw + skiff.turnRate * dt);
   }
 

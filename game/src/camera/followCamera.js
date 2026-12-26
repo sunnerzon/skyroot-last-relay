@@ -6,15 +6,15 @@ const PITCH_LOW = -1.15, PITCH_HIGH = 0.5, REST_PITCH = -0.13;
 const CLOSEST = 3, FARTHEST = 14, CLEARANCE = 0.35, MARCH_STEP = 0.45;
 const IDLE_BEFORE_RECENTRE = 1.6;
 const framing = {
-  walk: { reach: 1, height: 1.75, recentre: 0.55 },
-  ride: { reach: 1.5, height: 2.1, recentre: 2.6 },
-  glide: { reach: 1.45, height: 1.7, recentre: 1.3 },
+  walk: { reach: 1, height: 1.75, recentre: 0.55, lean: 0, aside: 0 },
+  ride: { reach: 1.5, height: 2.3, recentre: 2.6, lean: 0.16, aside: 2.2 },
+  glide: { reach: 1.45, height: 2.1, recentre: 1.6, lean: 0.24, aside: 2.8 },
 };
 
 export function createFollowCamera(camera, { heightField, solids }) {
   const view = { yaw: 0, pitch: REST_PITCH, zoom: 6.4, update, snapBehind };
   const focus = { x: 0, y: 0, z: 0 };
-  let boom = 6.4, reach = 6.4, height = 1.75, sinceLook = 9, fieldOfView = 62, shake = 0, time = 0;
+  let boom = 6.4, reach = 6.4, height = 1.75, sinceLook = 9, fieldOfView = 62, shake = 0, time = 0, lean = 0;
 
   /** How far the boom can extend from the head before touching something. */
   function clearLength(dx, dy, dz, wanted) {
@@ -54,6 +54,7 @@ export function createFollowCamera(camera, { heightField, solids }) {
     focus.z = damp(focus.z, subject.position.z, rate, dt);
     focus.y = damp(focus.y, subject.position.y + height, subject.mode === 'walk' ? 9 : 12, dt);
 
+    lean = damp(lean, subject.bank || 0, 4, dt);
     reach = damp(reach, view.zoom * mode.reach, 3, dt);
     const { backX, backY, backZ } = aim();
     const clear = clearLength(backX, backY, backZ, reach);
@@ -62,10 +63,12 @@ export function createFollowCamera(camera, { heightField, solids }) {
 
     shake = Math.max(damp(shake, 0, 7, dt), subject.jolt || 0);
     const tremble = shake * 0.22 * Math.sin(time * 46);
-    const x = focus.x + backX * boom, z = focus.z + backZ * boom;
+    // In a turn the camera slides to the outside, so the way ahead shows beside the traveller.
+    const aside = clear < reach - 0.5 ? 0 : lean * mode.aside;
+    const x = focus.x + backX * boom + Math.cos(view.yaw) * aside, z = focus.z + backZ * boom - Math.sin(view.yaw) * aside;
     const lowest = Math.max(heightField.groundHeight(x, z), heightField.waterLevel(x, z)) + 0.4;
     camera.position.set(x, Math.max(lowest, focus.y + backY * boom) + tremble, z);
-    camera.rotation.set(view.pitch, view.yaw, 0, 'YXZ');
+    camera.rotation.set(view.pitch, view.yaw, lean * mode.lean, 'YXZ');
 
     const wide = 62 + 12 * smoothstep(9, 32, speed) + (camera.aspect < 1 ? 10 : 0);
     fieldOfView = damp(fieldOfView, wide, 3, dt);

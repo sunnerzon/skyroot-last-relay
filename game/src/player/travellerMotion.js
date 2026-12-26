@@ -15,10 +15,11 @@ const STEP_DOWN = 0.5;
 const GLIDE = { cruise: 15.5, surge: 27, sink: 2.1, surgeSink: 3.4, turn: 1.5, clearance: 1.6, draftClearance: 0.5 };
 const CIRCLE = { pace: 9.5, room: 7, turn: 2.6 }; // riding an updraft hands-off
 const DRAFT_JUMP = 1.35; // rising air under the boots
+const PLAIN_WING = { sink: 1, turn: 1, pace: 1 };
 const CARRY_AGAINST = 0.35; // steering harder than this against a current leaves it
 const SWIM = { float: 1.08, enter: 1.15, speed: 3.2, fast: 4.6 };
 
-/** `air` tells the glider what the wind does here and pays for its surges. */
+/** `air` tells the glider what the wind does here, pays for its surges and holds the `wing` in use. */
 export function createTravellerMotion({ heightField, solids, start, air }) {
   const edge = heightField.size / 2 - 40;
   const normal = new THREE.Vector3();
@@ -102,25 +103,26 @@ export function createTravellerMotion({ heightField, solids, start, air }) {
       sinceJumpPress = 1;
       return;
     }
-    const flow = air.flowAt(position);
+    const flow = air.flowAt(position, body.stream), wing = air.wing ?? PLAIN_WING;
     const carried = flow.carry > 0 && !isLeaving(wish, flow);
     body.surging = !carried && wish.run && air.energy.spend(air.surgeCost, dt);
     body.stream = flow.stream;
     if (flow.stream) air.energy.drink(dt);
-    const steering = wish.amount > 0.1, circling = !carried && !steering && flow.lift > 0;
-    const heading = carried ? currentHeading(flow, position) : steering ? yawTowards(wish.x, wish.z) : circling ? circleHeading(flow.stream, position) : body.yaw;
-    const limit = circling ? CIRCLE.turn : GLIDE.turn;
+    const steering = wish.amount > 0.1, guided = carried && flow.guide > 0, circling = !carried && !steering && flow.lift > 0;
+    const heading = guided ? currentHeading(flow, position) : steering ? yawTowards(wish.x, wish.z) : circling ? circleHeading(flow.stream, position) : body.yaw;
+    const limit = circling ? CIRCLE.turn : GLIDE.turn * wing.turn;
     const turn = clamp(wrapAngle(heading - body.yaw) * 1.8 * (limit / GLIDE.turn), -limit, limit);
-    body.bank = damp(body.bank, turn * 0.42, circling ? 9 : 5, dt);
+    // The wing rolls out of a turn faster than into one, so weaving left and right stays crisp.
+    body.bank = damp(body.bank, turn * 0.42, circling ? 9 : turn * body.bank < 0 ? 8.5 : 5.5, dt);
     body.yaw = wrapAngle(body.yaw + (body.bank / 0.42) * dt);
     const forwardX = headingX(body.yaw), forwardZ = headingZ(body.yaw);
-    const cruise = circling ? CIRCLE.pace : body.surging ? GLIDE.surge : GLIDE.cruise;
+    const cruise = circling ? CIRCLE.pace : (body.surging ? GLIDE.surge : GLIDE.cruise) * wing.pace;
     const pace = damp(Math.hypot(velocity.x, velocity.z), carried ? Math.max(flow.carry, cruise) : cruise, circling ? 3 : carried ? 1.8 : 1.1, dt);
     // Air pushed up a hillside carries the wing over it.
     const ground = Math.max(heightField.groundHeight(position.x, position.z), 0);
     const ahead = Math.max(heightField.groundHeight(position.x + forwardX * 26, position.z + forwardZ * 26), 0);
     const slopeLift = clamp((ahead - ground) / 26, 0, 1) * 13 * smoothstep(60, 12, position.y - ground);
-    const sink = (body.surging ? GLIDE.surgeSink : GLIDE.sink) + Math.abs(body.bank) * 1.6;
+    const sink = (body.surging ? GLIDE.surgeSink : GLIDE.sink) * wing.sink + Math.abs(body.bank) * 1.6;
     const climb = carried ? flow.along.y * flow.carry + (flow.centre.y - position.y) * 0.9 : slopeLift + flow.lift - sink;
     velocity.set(forwardX * pace, damp(velocity.y, climb, 2.6, dt), forwardZ * pace);
   }
