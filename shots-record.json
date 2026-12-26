@@ -1,11 +1,11 @@
 {
-  "takenAt": "2026-12-26T12:10:32.368Z",
-  "game": "1f01642e6a214c6013eefd26fbac6e3a80b08ffe6afe7b349af90a224f715d9e",
+  "takenAt": "2026-12-26T13:12:11.709Z",
+  "game": "fac833355cef75391df2a5ff472a28257fa3d8009ef3fa1017cc3262b596b572",
   "pictures": [
     {
       "name": "1-winds.jpg",
-      "bytes": 229371,
-      "sha256": "dc46800a50479a67c4d0c0d331959fd1b24fa6c12761d9f74bdacf693018b1a2",
+      "bytes": 229415,
+      "sha256": "96719153617eeebe71a4be10ec106ae001fcaad5da9c0dc279c9a16b8e0f2664",
       "report": {
         "scene": "roads",
         "settled": true,
@@ -45,8 +45,8 @@
     },
     {
       "name": "2-fork.jpg",
-      "bytes": 216654,
-      "sha256": "93e974d4f650186b04205b575950985944df7bca31867d18e7029cd4d54246a5",
+      "bytes": 217346,
+      "sha256": "5c1ede11440a0ae6f39576bd134f066c17dacd6fbcc1f9c7fc481a56fc4904a1",
       "report": {
         "scene": "fork",
         "settled": true,
@@ -59,7 +59,7 @@
         "progress": 0,
         "timeLeft": null,
         "map": false,
-        "explored": 0.092188919164396,
+        "explored": 0.09128065395095368,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
@@ -103,7 +103,7 @@
         "progress": 3,
         "timeLeft": 6.248541666666654,
         "map": false,
-        "explored": 0.07129881925522252,
+        "explored": 0.06993642143505904,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
@@ -137,8 +137,8 @@
     },
     {
       "name": "4-map.jpg",
-      "bytes": 226461,
-      "sha256": "9e329adc844d93c661aea4be5c31791b7d35f8e3614935cff9ab02d9fe395192",
+      "bytes": 226452,
+      "sha256": "fbec282cc4355d64da1d126d093d541eb4ea4634bea59d0c713b6803f2f22393",
       "report": {
         "scene": "map",
         "settled": true,
@@ -151,7 +151,7 @@
         "progress": 0,
         "timeLeft": null,
         "map": true,
-        "explored": 0.1612170753860127,
+        "explored": 0.16212534059945505,
         "discovered": 9,
         "cores": 2,
         "relays": 2,

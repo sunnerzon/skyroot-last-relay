@@ -21,7 +21,7 @@ Then open the address it prints. Node 22 or later, no packages to install.
 - **Go anywhere.** The three Relays can be lit in any order, and nothing walls off the map.
 - **Each core asks for something different.** Glide through one, race the Skiff through copper gates for another, and follow a wisp through Whisperwood for the third.
 - **Ten sleeping wonders** stand off the roads, two in each region, for anyone who wanders over to wake them.
-- **The wind comes back as you do.** Every lit Relay opens a current home and two wind roads to the next place: a steady one that takes the long way and steers for you, and a quick one that is shorter, bends between the hills and lets go of anyone who does not turn with it. Socks on the masts show which way they blow. Fly through every ring for a best time.
+- **The wind comes back as you do.** Every lit Relay opens a current home and two wind roads to the next place: a steady one that takes the long way and steers for you, and a quick one that is shorter, bends between the hills and lets go of anyone who does not turn with it. Socks on the masts show which way they blow. Fly through every ring to learn a road and set a best time; learn all six and surging costs half.
 - **Kitewick** stands on the bluff before the first bridge. Its Great Vane turns all six wind roads round, the kitemaker lends a broad or a swift wing, and the chart keeper marks the nearest sleeping wonder. It is all optional.
 - **The Lake Run** is a Skiff race round the Tide Light, seven gates against the clock. Winning it once halves what a boost costs.
 - Twelve Wind Shards widen how much wind you can spend.
