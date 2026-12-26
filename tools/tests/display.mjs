@@ -163,7 +163,9 @@ export function faultsOf(name) {
     wordsInside('.choice', '.quest-card', '.trial', '.hints', '.gauge');
     for (const words of Object.values(theme.text.modes)) {
       find('.gauge-mode').textContent = words;
-      if (find('.gauge-mode').scrollWidth > find('.gauge-mode').clientWidth) faults.push(`the gauge cuts "${words}"`);
+      const range = document.createRange(), head = find('.gauge-head').getBoundingClientRect(), level = find('.gauge-level').getBoundingClientRect();
+      range.selectNodeContents(find('.gauge-mode'));
+      if (level.left - head.left - range.getBoundingClientRect().width < 6 + 8) faults.push(`the gauge has no room to spare for "${words}"`); // the gap, and what another typeface may take
     }
     if (innerWidth <= 480 && all('.hint').filter(isShown).length > 3) faults.push('more than three keys in the smallest window');
     if (isTouch) big(all('.touch-button').filter(isShown));

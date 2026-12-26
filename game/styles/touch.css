@@ -20,7 +20,8 @@
 .touch-map.held { background: rgba(249, 234, 212, 0.3); }
 .touch-pause { top: var(--edge-y); right: calc(var(--edge-x) + var(--mini) + 8px); width: 52px; height: 44px; font-size: 11px; }
 .touch :is(.hints, .map-words) { display: none; }
-.touch .hud-foot { inset: calc(var(--edge-y) + var(--mini) + 22px) var(--edge-x) auto auto; --gauge: 150px; }
+.touch .hud-foot { inset: calc(var(--edge-y) + var(--mini) + 22px) var(--edge-x) auto auto; --gauge: 164px; }
+.touch .gauge { padding-inline: 8px; } /* room for the longest word in any typeface */
 .touch .hud-low { right: calc(var(--edge-x) + 104px); bottom: 9%; left: calc(var(--edge-x) + 118px); gap: 14px; } /* between the thumbs */
 .touch .prompt { padding: 8px 14px; font-size: 15px; }
 .touch .prompt kbd { display: none; }
