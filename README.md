@@ -6,7 +6,7 @@
 
 The wind over Skyroot has died. Cross an open river country on foot, by glider and by hover Skiff, carry three Sun Cores to three dark Relays, and wake the Seed at the broken Heart Ring. It runs in the browser, offline, with nothing to install.
 
-![The traveller glides past the lit Glasswater Relay; rings mark where a steady and a quick wind begin, and the Heart Ring stands beyond the lake](screenshots/1-winds.jpg)
+![The traveller glides toward the broken Heart Ring; a steady wind runs behind it to the lit Relay in Whisperwood](screenshots/1-winds.jpg)
 
 ## Run it
 
@@ -36,10 +36,10 @@ Then open the address it prints. Node 22 or later, no packages to install.
 | E | Light a Relay, wake a wonder, use what Kitewick offers, ride the Skiff |
 | S with A or D, at speed on the Skiff | Drift round a tight bend |
 | R | Call the Skiff |
-| M | Map |
+| M | Map, with everything found so far; K goes to its legend |
 | Esc | Pause |
 
-Phones get touch controls.
+Phones get touch controls, and the display fits windows down to 480 by 300. The gold diamond is always the goal: on the compass, both maps and in the world. Steady winds are teal, quick ones coral and dashed.
 
 ## Where things are
 
@@ -54,7 +54,7 @@ Phones get touch controls.
 
 ```sh
 node tools/runTests.mjs        # plays the game headless, start to finish
-node tools/runTests.mjs roads village   # only some groups; two such runs may go side by side
+node tools/runTests.mjs roads display   # only some groups; two such runs may go side by side
 node tools/captureShots.mjs    # plays a real journey, then takes screenshots/ anew from it; fails unless each scene is in the state shots.json expects
 MAKEFUN_OUTPUT_DIR=out/entry node main.ts    # packs the contest entry
 node tools/checkEntry.mjs      # packs it twice, compares, and matches the pictures with shots-record.json
