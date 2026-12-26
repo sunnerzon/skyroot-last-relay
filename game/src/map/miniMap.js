@@ -16,7 +16,7 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
     const wanted = Math.round(width * ratio);
     if (canvas.width !== wanted) canvas.width = canvas.height = wanted;
     const middle = width / 2, rim = middle - 13;
-    reach += ((riding ? 420 : 260) - reach) * 0.05;
+    reach += ((questLayer.isRacing() ? 165 : riding ? 420 : 260) - reach) * 0.05;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, width);
     context.save();
@@ -42,21 +42,24 @@ export function createMiniMap(canvas, { size, image, landmarks, journey, colors,
       const kept = Math.min(1, rim / length);
       return { x: middle + dx * kept, y: middle + dy * kept, outside: length > rim };
     };
+    const racing = questLayer.isRacing();
     for (const mark of landmarks) {
       const at = place(mark.x, mark.z), radius = at.outside ? 9 : 13;
       if (questLayer.drawMark(context, at.x, at.y, radius, mark)) continue;
-      if (!at.outside) drawLandmark(context, at.x, at.y, radius, mark, journey.discovered.has(mark.id), colors);
+      if (!at.outside && !racing) drawLandmark(context, at.x, at.y, radius, mark, journey.discovered.has(mark.id), colors);
     }
-    questLayer.drawRaces(context, (x, z) => { const at = place(x, z); return at.outside ? { x: -99, y: -99 } : at; }, 9);
+    const drawRaces = () => questLayer.drawRaces(context, (x, z) => { const at = place(x, z); return at.outside ? { x: -99, y: -99 } : at; }, racing ? width * 0.07 : 9);
+    if (!racing) drawRaces();
     if (!riding) {
       const at = place(skiff.x, skiff.z);
       if (!at.outside) drawSkiff(context, at.x, at.y, 6, skiff.yaw, vehicleColors.trim, colors.ink);
     }
-    if (journey.waypoint) {
+    if (journey.waypoint && !racing) {
       const at = place(journey.waypoint.x, journey.waypoint.z);
       drawWaypoint(context, at.x, at.y + 5, 9, colors.waypoint, colors.paper);
     }
-    questLayer.drawGoal(context, place, 11);
+    if (racing) drawRaces(); // the gates still to come lie over everything but you
+    else questLayer.drawGoal(context, place, 11);
     drawLabel(context, north, middle, 11, '700 12px sans-serif', colors.ink, colors.paper);
     drawArrow(context, middle, middle, 13, player.yaw, colors.player, colors.paper);
   }

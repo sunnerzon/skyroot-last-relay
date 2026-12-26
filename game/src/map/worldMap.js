@@ -7,6 +7,7 @@ import { drawRoads, MAP_PIXELS, ROAD_PIXELS } from './mapImage.js';
 import { createMapPlaces } from './mapPlaces.js';
 import { mapToWorld, worldToMap } from './mapProjection.js';
 
+const LAND = 0.766; // share of the world's width that must be in view for all five regions to show
 const DEEPEST_ZOOM = 5, CLICK_SLOP = 6;
 const KEPT = 0.42; // share of the world, from the middle, that may reach the edge of the view
 
@@ -138,7 +139,7 @@ export function createWorldMap(panel, shared) {
     scene = where;
     open = true;
     panel.hidden = false;
-    const nearest = canvas.clientWidth > canvas.clientHeight ? 1.6 : 1.35; // a tall view needs all the width
+    const nearest = canvas.clientWidth > canvas.clientHeight ? Math.min(1.6, canvas.clientWidth / canvas.clientHeight / LAND) : 1.35; // a tall view needs all the width
     Object.assign(view, { x: middle.x, z: middle.z, zoom: zoom || Math.max(view.zoom, nearest) });
     progress.refresh();
     key.tellHow();

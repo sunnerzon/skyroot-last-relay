@@ -102,6 +102,33 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
   .map-rest { font-size: 13px; }
   .map-more { margin-top: auto; font-size: 15px; }
 }
+/* A window too low for the full page beside the map. */
+@media (min-height: 481px) and (max-height: 700px) and (orientation: landscape) {
+  .map-side { padding: 12px 14px; gap: 9px; }
+  .map-title { font-size: 24px; }
+  .map-progress { gap: 8px; }
+  .tally { padding: 8px 12px; }
+  .tally-name { font-size: 18px; }
+  .tally-count { font-size: 34px; }
+  .map-rest, .map-brief { font-size: 14px; }
+}
+
+/* Smaller still: the map keeps most of the width, and its page tells the counts without bars. */
+@media (max-height: 480px) and (max-width: 700px) and (orientation: landscape) {
+  .map-side { width: 184px; padding: 8px; gap: 5px; }
+  .map-progress { gap: 4px; }
+  .map-goal { padding: 4px 8px 5px; }
+  .map-goal span { font-size: 12px; }
+  .map-goal b { font-size: 14px; }
+  .tally { padding: 2px 8px; }
+  .tally-bar { display: none; }
+  .tally-name { font-size: 14px; }
+  .tally-count { grid-area: 1 / 2; font-size: 20px; }
+  .map-rest { gap: 0 8px; font-size: 12px; }
+  .map-more { min-height: 32px; padding: 3px 10px; font-size: 14px; }
+  .map-close { width: 40px; height: 40px; font-size: 22px; }
+  .map-key { gap: 4px 10px; padding: 10px; font-size: 12px; }
+}
 @media (prefers-reduced-motion: reduce) { .title { transition: none; } }
 @media (max-width: 760px) and (orientation: portrait) {
   .title-panel { left: 50%; width: 88vw; }

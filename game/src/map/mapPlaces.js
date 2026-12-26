@@ -46,12 +46,13 @@ export function createMapPlaces({ regions, regionField, heightField, landmarks, 
         return spots;
       };
       const isHome = (x, y) => { const { x: east, z } = toWorld(x, y); return regionField.regionAt(east, z).id === id; };
-      const third = (Math.max(...lines.map((words) => words.length)) * clamp(31 * detail, 17, 40)) / 5; // most of the name lies on the land
+      const third = (Math.max(...lines.map((words) => words.length)) * clamp(31 * detail, narrowest, 40)) / 5; // most of the name lies on the land
       const own = [...near(home, RINGS), ...near(middle, RINGS)].filter(({ x, y }) => isHome(x, y) && isHome(x - third, y) && isHome(x + third, y)), tries = [[own, 1], [own, 0.82]];
       if (!isClose) tries.push([near(home, 4), 1]);
       tries.push([own, 1, true], [own, 0.82, true]);
+      if (!isClose) tries.push([near(home, RINGS), 0.82], [near(home, RINGS), 0.82, true]); // rather off its land than not named
       for (const [spots, scale, mayCross] of tries) {
-        const pixels = clamp(31 * detail, 17, 40) * scale, line = pixels * 0.98;
+        const pixels = clamp(31 * detail, narrowest, 40) * scale, line = pixels * 0.98;
         context.font = `800 ${pixels}px ${font}`;
         const wide = Math.max(...lines.map((words) => context.measureText(words).width)) + 10, at = room.settle(spots, wide, lines.length * line + 4, mayCross);
         if (!at) continue;
@@ -101,6 +102,7 @@ export function createMapPlaces({ regions, regionField, heightField, landmarks, 
         if (goal.name) room.write(goal.name, goal.x, goal.y, size('goal'), pixels, label, (words, x, y) => drawTag(context, words, x, y, pixels, label, colors.goal, colors.plate));
       }
     }
+    const narrowest = Math.min(width, height) < 340 ? 13 : 17; // a very small map still names all five regions
     reserveRoads(10 * unit);
     bySize.forEach(nameRegion);
 

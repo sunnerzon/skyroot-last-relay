@@ -27,14 +27,15 @@ export function createQuestLayer({ theme, session }) {
   const openRoads = () => quest.sites.roads.roads.filter(isOpen);
 
   /** The Lake Run once its water has been seen, and the gates ahead while it is raced. */
+  const race = () => [quest.lakeRun, ...quest.trials].find((one) => one.core.gates && one.stage === 'running');
+
   function drawRaces(context, place, radius) {
-    const { lakeRun, sites, state } = quest, { x, z } = sites.lakeRun.gates[0];
-    if (explored.isSeen(x, z)) {
+    const { sites, state } = quest, under = race(), { x, z } = sites.lakeRun.gates[0];
+    if (!under && explored.isSeen(x, z)) {
       const at = place(x, z);
       drawRace(context, at.x, at.y, radius, state.lakeRun > 0);
     }
-    const race = [lakeRun, ...quest.trials].find((one) => one.core.gates && one.stage === 'running');
-    if (race) drawGates(context, race.core.gates.map((gate, i) => ({ ...place(gate.x, gate.z), number: i + 1 })).slice(race.progress), radius * 0.72, colors.trials.gateRun);
+    if (under) drawGates(context, under.core.gates.map((gate, i) => ({ ...place(gate.x, gate.z), number: i + 1 })).slice(under.progress), radius * 0.72, colors.trials.gateRun);
   }
 
   const isRelay = ({ id }) => relays.includes(id);
@@ -107,7 +108,7 @@ export function createQuestLayer({ theme, session }) {
     context.restore();
   }
 
-  return { isRelay, drawLinks, drawRaces, openRoads, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
+  return { isRelay, isRacing: () => Boolean(race()), drawLinks, drawRaces, openRoads, drawMark, drawFinds, drawCores, drawGoal, drawWay, cores, goal, hasWonders: Boolean(theme.wonders?.length) };
 }
 
 /** One drawing for each quest line of the map key. */
