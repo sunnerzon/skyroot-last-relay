@@ -52,6 +52,7 @@ export function createChoiceCard(root, { theme, session, onPick }) {
   });
 
   let now = null;
+  /** Returns whether there is something to choose. */
   function update(position, viewYaw) {
     now = quest.choice(session.actor());
     const options = now?.relays ?? now?.roads ?? [];
@@ -61,6 +62,7 @@ export function createChoiceCard(root, { theme, session, onPick }) {
       rows[i].arrow.style.transform = `rotate(${(viewYaw - yawTowards(dx, dz)).toFixed(2)}rad)`;
       if (now.type === 'relays') rows[i].away.textContent = theme.text.metres(readable(Math.hypot(dx, dz)));
     });
+    return Boolean(now);
   }
   return { update };
 }

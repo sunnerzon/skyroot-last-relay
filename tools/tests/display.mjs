@@ -34,14 +34,14 @@ export function goTo(name) {
   } else if (name === 'fork') {
     const west = quest.sites.updrafts.find(({ id }) => id === 'west');
     traveller.placeAt(west.x + 20, west.z, 0);
+    skiff.placeAt(west.x + 22, west.z, 0); // so that its prompt shows beside the choice
     screen.notes.announce(theme.text.news.relay(1), theme.text.news.relayLit('Whisperwood Relay'), true, theme.text.news.relayGift('The High Shore', 'The Pine Cut'));
   } else if (name === 'vane turned') {
     const spot = quest.sites.village.find(({ kind }) => kind === 'vane');
     traveller.placeAt(spot.x, spot.z, 0);
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' }));
   } else if (name === 'exploring') {
-    const spot = quest.sites.village.find(({ kind }) => kind === 'vane');
-    traveller.placeAt(spot.x, spot.z, 0);
+    traveller.placeAt(0, 560, 0); // nothing to use and nothing to choose: here the large words have their place
     screen.notes.announce(kicker, out, true, longest);
     screen.notes.jot(theme.text.news.wonderNear);
   } else if (name === 'wind road') {
@@ -56,11 +56,10 @@ export function goTo(name) {
     look();
     for (let i = 0; i < 9; i++) loop.frame(1 / 30);
   } else if (name === 'Lake Run') {
-    const [from, to] = gates.slice(1), yaw = Math.atan2(from.x - to.x, from.z - to.z);
+    const look = enter(), [from, to] = gates.slice(1), yaw = Math.atan2(from.x - to.x, from.z - to.z); // large words first, where there is room for them
     skiff.placeAt(from.x, from.z, yaw);
     traveller.placeAt(from.x, from.z, yaw);
     session.setRiding(true);
-    const look = enter();
     Object.assign(quest.lakeRun, { stage: 'running', progress: 2, timeLeft: 9 });
     look();
     screen.notes.jot(theme.text.news.gatesStart);
@@ -80,6 +79,7 @@ export function goTo(name) {
   }
   if (name !== 'paused') window.__game.view.settle();
   loop.frame(1 / 30);
+  if (['choosing', 'fork', 'vane turned'].includes(name)) screen.notes.jot(theme.text.news.wonderNear); // a long line as well
 }
 
 /** In the page: what is wrong with the screen that shows now. */
@@ -144,6 +144,18 @@ export function faultsOf(name) {
     if (!free && all('.trial-pips .done').length !== session.quest.running().progress) faults.push('the bar does not fill the gates passed');
     if (!free && (!window.__wasLarge || window.__staysLarge)) faults.push(`large words before ${window.__wasLarge}, still there as the trial begins ${window.__staysLarge}`);
     if (!free && (isShown(find('.place')) || isShown(find('.choice')))) faults.push('large words or a choice during a trial');
+    const large = find('.place'), wantsLarge = name === 'exploring';
+    if (isShown(large) !== wantsLarge && (wantsLarge || large.classList.contains('shown') || isShown(large))) faults.push(wantsLarge ? 'no large words while exploring' : 'large words beside a trial, a choice or a prompt');
+    if ((name === 'fork' || name === 'vane turned') && !find('.prompt.shown')) faults.push('no prompt beside the choice');
+    // Whatever the prompt may have to say, it keeps clear of everything else.
+    const promptWords = find('.prompt-words'), said = promptWords.textContent;
+    if (find('.prompt.shown')) for (const words of Object.values(theme.text.prompts)) {
+      promptWords.textContent = words;
+      const box = find('.prompt').getBoundingClientRect();
+      if (!isWhole(box)) faults.push(`the prompt "${words}" leaves the window`);
+      for (const one of ['.quest-card', '.compass', '.choice', '.slot-map', '.gauge', '.hints', '.note.shown', ...thumbs]) if (find(one) && isShown(find(one)) && clash(box, find(one).getBoundingClientRect())) faults.push(`the prompt "${words}" over ${one}`);
+    }
+    promptWords.textContent = said;
     const rows = all('.choice-row').filter(isShown);
     if (rows.length !== ({ choosing: 3, fork: 2, 'vane turned': 2 }[name] ?? 0)) faults.push(`${rows.length} rows to choose from`);
     if (isTouch && name === 'choosing') big(rows);
@@ -178,8 +190,14 @@ export async function display({ openGame, check, expect }) {
       const faults = [];
       for (const name of SCREENS) {
         await page.evaluate(goTo, name);
+        const measure = async (when) => faults.push(...(await page.evaluate(faultsOf, name)).map((fault) => `${name}${when}: ${fault}`));
+        if (name !== 'paused' && name !== 'map') await measure(' at once');
         await page.waitForTimeout(250); // words fade in
-        faults.push(...(await page.evaluate(faultsOf, name)).map((fault) => `${name}: ${fault}`));
+        await measure('');
+        if (name === 'paused' || name === 'map') continue;
+        const wide = await page.addStyleTag({ content: '.hud * { letter-spacing: 0.05em; }' }); // as on a machine with a wider typeface
+        await measure(' in wider letters');
+        await wide.evaluate((node) => node.remove());
       }
       expect(!faults.length, faults.slice(0, 8).join('; '));
     });

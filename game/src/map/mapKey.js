@@ -38,6 +38,7 @@ export function createMapKey(panel, { colors, vehicleColors, questLayer, text })
     drawSample(row, 24, drawings[name]);
     element('span', '', row, words);
   }
+  element('p', '', sheet, text.mapWinds);
   const hints = [panel.querySelector('.map-hint'), element('p', '', sheet)];
   const keys = element('dl', 'map-keys', sheet);
   element('h3', '', keys, text.mapKeys);

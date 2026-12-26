@@ -167,13 +167,13 @@ export async function village({ openGame, check, expect, metres }) {
           if (!found) wrong.push(`the map has no arrowhead on ${name}`);
         }
         screen.worldMap.hide();
-        return { windsTurned: quest.state.windsTurned, flipped: roads.every(({ from: now }, i) => now !== before[i]), rows, title, names: choice.roads.map(({ name }) => name), from: choice.from, large: document.querySelector('.place-name').textContent, line: document.querySelector('.place-words').textContent, early, wrong, told: theme.text.drafts };
+        return { windsTurned: quest.state.windsTurned, flipped: roads.every(({ from: now }, i) => now !== before[i]), rows, title, names: choice.roads.map(({ name }) => name), from: choice.from, large: document.querySelector('.place').classList.contains('shown'), line: document.querySelector('.note.shown')?.textContent ?? '', said: theme.text.news.windsTurned, early, wrong, told: theme.text.drafts };
       }, [relays, turned]));
     }
     const starts = ['north', 'west', 'kite', 'east'];
     seen.forEach((one, i) => {
       expect(one.windsTurned === (i % 2 === 0) && one.flipped && one.early && !one.wrong.length && one.from === starts[i], JSON.stringify(one));
-      expect(one.rows.join() === one.names.join() && one.rows.length === 2 && one.title.startsWith(one.told[one.from]) && one.names.every((name) => one.line.includes(name)), JSON.stringify(one));
+      expect(one.rows.join() === one.names.join() && one.rows.length === 2 && one.title.startsWith(one.told[one.from]) && !one.large && one.line === (one.windsTurned ? one.said.out : one.said.home), JSON.stringify(one));
     });
     return seen.map(({ title }) => title).join('; ');
   });

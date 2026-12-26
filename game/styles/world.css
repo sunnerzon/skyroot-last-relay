@@ -20,6 +20,7 @@
   --strip-tall: 32px;
   --mini: 144px;
   --gauge: 238px;
+  --choice: var(--card);
   --kicker: 12px;
   --title: 20px;
   --more: 15px;
@@ -53,9 +54,9 @@ body {
 .card-kicker, .trial-name { color: var(--tone, var(--cyan)); font-size: var(--kicker); font-weight: 750; line-height: 1.25; letter-spacing: 0.03em; text-transform: uppercase; word-spacing: 0.15em; white-space: nowrap; }
 .card-aside { font-size: var(--kicker); font-weight: 650; line-height: 1.25; white-space: nowrap; opacity: 0.85; }
 .quest-line { font-size: var(--title); font-weight: 750; line-height: 1.2; }
-.quest-more { display: flex; align-items: center; gap: 6px; color: var(--amber); font-size: var(--more); font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.quest-more { display: flex; align-items: center; gap: 5px; color: var(--amber); font-size: calc(var(--more) - 0.5px); font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .quest-more .icon { width: 0.9em; height: 0.9em; }
-.quest-region:not(:empty)::before { content: "\2022"; margin-right: 6px; }
+.quest-region:not(:empty)::before { content: "\2022"; margin-right: 5px; }
 
 .trial { --tone: var(--trial); }
 .trial-row { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
@@ -71,7 +72,7 @@ body {
 .trial.hurry :is(.trial-clock, .trial-name) { color: #ff8a70; }
 
 /* What there is to choose, under the goal card */
-.choice { grid-area: 2 / 1; width: var(--card); padding: 7px 10px 7px; border: var(--rim); border-radius: 8px; background: var(--plate); }
+.choice { grid-area: 2 / 1; width: var(--choice); padding: 7px 10px 7px; border: var(--rim); border-radius: 8px; background: var(--plate); }
 .on-trial .choice { display: none; }
 .choice .card-kicker { min-width: 0; overflow: hidden; color: var(--cream); text-overflow: ellipsis; }
 .choice-row { display: flex; align-items: center; gap: 9px; margin-top: 5px; padding: 4px 7px; border-left: 5px solid var(--tone); border-radius: 0 6px 6px 0; background: rgba(249, 234, 212, 0.08); }
@@ -95,18 +96,20 @@ body {
 /* Broadcasts, prompts and short notes */
 .place { position: absolute; top: calc(var(--edge-y) + 46px); right: 0; left: 0; margin-inline: auto; width: clamp(280px, 100vw - 2 * (var(--card) + var(--edge-x) + 16px), 620px); text-align: center; opacity: 0; transform: translateY(-8px); transition: opacity 0.5s, transform 0.5s; }
 .place.shown { opacity: 1; transform: none; }
-.on-trial .place { visibility: hidden; transition: none; } /* nothing large before the next ring or gate */
+.crowded .place { visibility: hidden; transition: none; } /* nothing large beside a trial, a choice or a prompt */
 .place-kicker { font-size: 14px; font-weight: 650; }
 .place-name { font-size: 27px; font-weight: 700; line-height: 1.2; }
 .place.discovery .place-name { font-size: clamp(28px, 2.6vw, 38px); }
 .place.discovery .place-kicker { color: var(--amber); }
 .place-words { font-size: 15px; }
-.prompt, .note { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity 0.18s; }
+/* One column low in the picture, so that the prompt and the note can never meet */
+.hud-low { position: absolute; z-index: 1; right: var(--edge-x); bottom: calc(var(--edge-y) + 64px); left: var(--edge-x); display: flex; flex-direction: column; align-items: center; gap: max(6px, 23vh - 105px); text-align: center; }
+.prompt, .note { opacity: 0; transition: opacity 0.18s; }
 .prompt.shown, .note.shown { opacity: 1; }
-.prompt { bottom: 23%; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 9px; border-radius: 8px; background: var(--shade); font-size: 17px; font-weight: 650; text-shadow: none; }
+.prompt { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 9px; border-radius: 8px; background: var(--plate); font-size: 17px; font-weight: 650; text-shadow: none; }
 .prompt.idle { padding-left: 16px; color: var(--amber); }
 .prompt.idle kbd { display: none; }
-.note { bottom: calc(var(--edge-y) + 64px); font-size: 15px; font-weight: 600; }
+.note { min-height: 1.4em; font-size: 15px; font-weight: 600; }
 kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5px; background: var(--cream); color: var(--ink); font: 700 13px/1.3 var(--font); text-align: center; text-shadow: none; }
 
 /* The gold diamond over the goal */
@@ -155,7 +158,7 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
   .place-words, .place-kicker, .note { font-size: 13px; }
   .gauge { padding: 4px 10px 8px; }
   .gauge-head { margin-bottom: 4px; }
-  .note { bottom: calc(var(--edge-y) + 52px); }
+  .hud-low { bottom: calc(var(--edge-y) + 52px); }
 }
 /* Small windows, by touch or not, as at 640 by 400: names pass under the cards */
 @media (max-height: 480px), (max-width: 700px) {
@@ -166,19 +169,25 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
   .place { top: calc(var(--edge-y) + 74px); width: 290px; }
   .place-name, .place.discovery .place-name { font-size: 18px; line-height: 1.15; }
   .place-kicker, .place-words { font-size: 12px; line-height: 1.25; }
-  .note { bottom: calc(var(--edge-y) + 46px); }
-  .prompt { bottom: calc(var(--edge-y) + 70px); padding: 4px 12px 4px 6px; font-size: 14px; }
+  .hud-low { bottom: calc(var(--edge-y) + 46px); gap: 6px; }
+  .prompt { padding: 4px 12px 4px 6px; font-size: 14px; }
   .choice { padding: 4px 8px 5px; }
   .choice-row { gap: 7px; margin-top: 3px; padding: 2px 6px; }
   .choice-foot { margin-top: 3px; }
-  /* Large words stand beside the choice, not over it. */
-  .hud-top:has(.choice:not([hidden])) ~ .place { left: calc(var(--edge-x) + var(--card) + 10px); right: var(--edge-x); top: calc(var(--edge-y) + var(--mini) + 22px); width: auto; }
-  .hud-top:has(.choice:not([hidden])) ~ .prompt { right: var(--edge-x); left: auto; transform: none; }
+  .choice:not([data-type="relays"]) .choice-foot { display: none; } /* the map's legend tells it in full */
 }
 /* The smallest, as at 480 by 300: three keys, the others stand in the map's legend */
 @media (max-width: 600px) and (orientation: landscape) {
-  :root { --edge-x: max(10px, var(--safe-x)); --edge-y: max(10px, var(--safe-y)); --card: 212px; --strip: 122px; --mini: 66px; --gauge: 138px; --key: 11.5px; }
+  :root { --edge-x: max(10px, var(--safe-x)); --edge-y: max(10px, var(--safe-y)); --card: 212px; --strip: 122px; --mini: 66px; --gauge: 152px; --key: 11.5px; }
+  .choice-name { gap: 4px; font-size: 12px; }
+  .gauge { padding-inline: 8px; }
   .hint:nth-child(n + 4) { display: none; }
+  .choosing .hint:not(.map-hint-key) { display: none; } /* a choice has the left side to itself, down to the edge */
+  .choosing .hint.map-hint-key { display: flex; }
+  .choosing .hints { margin-left: calc(var(--choice) + 10px); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .choosing .hud-low { left: calc(var(--edge-x) + var(--choice) + 10px); }
 }
 /* Upright: the compass moves under the card */
 @media (max-width: 700px) and (orientation: portrait) {
@@ -190,7 +199,5 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
   .hud-foot { flex-wrap: wrap; gap: 8px; }
   .hint:nth-child(n + 4) { display: none; }
   .place { top: calc(var(--edge-y) + 160px); width: min(340px, 84vw); }
-  .hud-top:has(.choice:not([hidden])) ~ .place { top: calc(var(--edge-y) + 290px); right: var(--edge-x); left: var(--edge-x); }
-  .note { bottom: calc(var(--edge-y) + 96px); }
-  .prompt { bottom: calc(var(--edge-y) + 124px); }
+  .hud-low { bottom: calc(var(--edge-y) + 96px); }
 }

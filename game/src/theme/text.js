@@ -64,7 +64,7 @@ export const text = {
   // Both kinds of wind road in the terms that tell them apart.
   drafts: { west: 'Glasswater', north: 'Whisperwood', east: 'Copperwind', kite: 'Kitewick' },
   choice: {
-    relays: 'Three dark Relays', relaysTouch: 'Tap a Relay to make for', how: 'Press 1, 2 or 3, or click one on the map', howTouch: 'Tap one here or on the map',
+    relays: 'Three dark Relays', relaysTouch: 'Tap a Relay to make for', how: 'Press 1, 2, 3 or use the map', howTouch: 'Tap one here or on the map',
     trials: { glideCatch: 'Glide out for its core', gateRun: 'Race the Skiff for its core', wispChase: 'Follow a wisp to its core' },
     roads: (place) => `Winds to ${place}`, turned: (from, to) => `${from} to ${to}`,
     seconds: (seconds) => `~${seconds} s`,
@@ -153,6 +153,7 @@ export const text = {
   mapHint: 'Drag to move, scroll to zoom, click to set a marker',
   mapHintTouch: 'Drag to move, pinch to zoom, tap to set a marker',
   mapKey: { you: 'You', goal: 'Goal', core: 'Sun Core', won: 'Core won', dark: 'Relay dark', lit: 'Relay lit', steady: 'Steady wind', quick: 'Quick wind', race: 'Lake Run', shard: 'Wind Shard', wonder: 'Wonder asleep', woken: 'Wonder awake', skiff: 'Skiff', marker: 'Your marker' },
+  mapWinds: 'A steady wind steers for you. A quick wind is sooner, but you steer or drop out. Fly through every ring to learn a wind; all six learned halve what surging costs.',
   mapLegend: 'Legend',
   mapKeys: 'Keys',
   mapMore: 'Scroll for legend \u2193',

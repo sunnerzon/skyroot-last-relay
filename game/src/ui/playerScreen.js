@@ -18,6 +18,7 @@ import { LESSONS } from '../quest/questDirector.js';
 const FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
 
 export function createPlayerScreen({ theme, world, session }) {
+  let crowd = null; // what stands on the screen that large words must make room for
   const { text } = theme, { journey, explored, quest } = session;
   const find = (name) => document.querySelector(name);
   const hud = find('.hud'), veil = find('.veil');
@@ -33,7 +34,7 @@ export function createPlayerScreen({ theme, world, session }) {
   const miniMap = createMiniMap(find('.minimap'), shared);
   const tracker = createQuestTracker(find('.quest'), { theme, quest });
   const gauge = createWindGauge(find('.gauge'), text), hints = createControlHints(find('.hints'), text);
-  const notes = createFieldNotes(hud, () => Boolean(quest.running())), { waysides } = quest.state, hintedAt = new Set();
+  const notes = createFieldNotes(hud, () => crowd), { waysides } = quest.state, hintedAt = new Set();
   const panel = createTrialPanel(element('div', 'trial', find('.slot-goal')), { theme, quest });
   const choice = createChoiceCard(find('.choice'), { theme, session, onPick: session.chooseRelay });
   const marker = createGoalMarker(element('div', 'goal', hud), { theme });
@@ -71,8 +72,8 @@ export function createPlayerScreen({ theme, world, session }) {
     const { target, trial, wonder } = quest.heading(actor), goal = target ?? wonder ?? null;
     compass.update(actor.position, viewYaw, goal);
     panel.update();
-    choice.update(actor.position, viewYaw);
-    if (quest.running()) notes.clearPlace(); // nothing large stays before the first ring or gate
+    const isChoosing = choice.update(actor.position, viewYaw) && !quest.running();
+    hud.classList.toggle('choosing', isChoosing);
     // Once the core itself is the goal, the marker says what the trial card says.
     const metres = trial?.position === goal ? trial?.distance : undefined;
     marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), target: goal, metres }, actor.position, camera);
@@ -80,7 +81,8 @@ export function createPlayerScreen({ theme, world, session }) {
     miniMap.update(session.where());
     gauge.update(session);
     hints.update(session);
-    promptHere(actor);
+    const isPrompted = promptHere(actor);
+    crowd = session.finale.playing ? null : quest.running() ? 'trial' : isChoosing ? 'choice' : isPrompted ? 'prompt' : null;
     notes.update(dt);
     showVeil(session.recovery.veil.toFixed(2));
     showFinale(session.finale.playing);

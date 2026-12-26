@@ -21,8 +21,8 @@
 .touch-pause { top: var(--edge-y); right: calc(var(--edge-x) + var(--mini) + 8px); width: 52px; height: 44px; font-size: 11px; }
 .touch :is(.hints, .map-words) { display: none; }
 .touch .hud-foot { inset: calc(var(--edge-y) + var(--mini) + 22px) var(--edge-x) auto auto; --gauge: 150px; }
-.touch .prompt { bottom: 21%; padding: 8px 14px; font-size: 15px; }
-.touch .note { bottom: 9%; }
+.touch .hud-low { right: calc(var(--edge-x) + 104px); bottom: 9%; left: calc(var(--edge-x) + 118px); gap: 14px; } /* between the thumbs */
+.touch .prompt { padding: 8px 14px; font-size: 15px; }
 .touch .prompt kbd { display: none; }
 .touch .skip { right: auto; left: 50%; transform: translateX(-50%); }
 
@@ -44,13 +44,12 @@
 
 @media (max-height: 480px) and (orientation: landscape) {
   .touch .choice[data-type="relays"] .choice-foot { display: none; } /* its title says it, and the stick needs the room */
-  .touch .hud-top:has(.choice:not([hidden])) ~ .place { right: calc(var(--edge-x) + 162px); }
-  .touch .hud-top:has(.choice:not([hidden])) ~ .prompt { right: calc(var(--edge-x) + 110px); }
+  .touch { --choice: 280px; } /* wide enough that no line breaks */
+  .touch .choosing .hud-low { left: calc(var(--edge-x) + var(--choice) + 10px); }
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .touch-pause { top: calc(var(--edge-y) + var(--mini) + 24px); right: var(--edge-x); }
   .touch .hud-foot { inset: auto 0 calc(var(--edge-y) + 131px); justify-content: center; }
   .touch .gauge { margin: 0; }
-  .touch .prompt { bottom: calc(var(--edge-y) + 200px); }
-  .touch .note { bottom: calc(var(--edge-y) + 180px); }
+  .touch .hud-low { right: var(--edge-x); bottom: calc(var(--edge-y) + 180px); left: var(--edge-x); gap: 4px; }
 }

@@ -7,6 +7,7 @@ export function createControlHints(root, text) {
     root.textContent = '';
     for (const [key, words] of text.hints[mode]) {
       const hint = element('span', 'hint', root);
+      if (key === 'M') hint.classList.add('map-hint-key');
       element('kbd', '', hint, key);
       element('span', '', hint, words);
     }
