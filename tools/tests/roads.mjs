@@ -79,24 +79,48 @@ export async function roads({ openGame, check, expect }) {
     return flights.map(({ id, seconds }) => `${id} ${seconds.toFixed(1)} s`).join(', ');
   });
 
-  await check('hands off, every updraft by a relay carries you to where its roads begin', async () => {
+  await check('hands off, every updraft but the first carries you to its top and keeps you there', async () => {
     const lost = await page.evaluate(() => {
       const { session, play, view } = window.__game, { quest, traveller } = session, lost = [];
       window.__flyer.journeyWith({ relays: ['relayWest', 'relayNorth', 'relayEast'] });
       play(2);
-      for (const draft of quest.sites.updrafts.filter(({ id }) => ['west', 'north', 'east', 'kite'].includes(id))) {
-        for (let turn = 0; turn < 4; turn++) {
-          const yaw = (turn * Math.PI) / 2;
+      for (const draft of quest.sites.updrafts.filter(({ handsOn }) => !handsOn)) {
+        for (let turn = 0; turn < 8; turn++) {
+          const yaw = (turn * Math.PI) / 4;
           view.camera.yaw = yaw;
           traveller.placeAt(draft.x + Math.sin(yaw) * 3, draft.z + Math.cos(yaw) * 3, yaw);
           for (let i = 0; i < 160; i++) play(0.1, { jumpHeld: true }, { jumpPressed: traveller.mode !== 'glide' && i % 2 === 0 });
           const { x, y, z } = traveller.position;
-          if (Math.hypot(x - draft.x, z - draft.z) > draft.radius || y < draft.top - 13) lost.push(`${draft.id} from ${turn * 90}: ${x.toFixed(0)},${y.toFixed(0)},${z.toFixed(0)}`);
+          if (Math.hypot(x - draft.x, z - draft.z) > draft.radius || y < draft.top - 13) lost.push(`${draft.id} from ${turn * 45}: ${x.toFixed(0)},${y.toFixed(0)},${z.toFixed(0)}`);
         }
       }
       return lost;
     });
     expect(!lost.length, lost.join('; '));
+  });
+
+  await check('no large words cover the rings in flight; a place found on the way is told in one line', async () => {
+    const seen = await page.evaluate(() => {
+      const { session, view, screen, stage, theme } = window.__game, { quest, traveller, journey } = session, { journeyWith, roadOf } = window.__flyer;
+      const refresh = (seconds) => screen.update(view.camera.yaw, seconds, stage.camera), text = (name) => document.querySelector(name);
+      const flyPast = (racing) => {
+        journeyWith({ relays: ['relayWest'] });
+        screen.notes.hush();
+        const mark = theme.landmarks.find(({ id }) => id === 'whisperGate');
+        journey.discovered.delete(mark.id);
+        Object.assign(quest.flight, { stage: racing ? 'running' : 'ready', road: racing ? roadOf('pineCut') : null });
+        const busy = Boolean(quest.running());
+        traveller.placeAt(mark.x + 8, mark.z + 8, 0);
+        window.__game.play(1 / 60);
+        refresh(0.1);
+        const result = { busy, found: journey.discovered.has(mark.id), large: text('.place').classList.contains('shown'), line: text('.note').textContent };
+        quest.flight.reset();
+        return result;
+      };
+      return { racing: flyPast(true), walking: flyPast(false) };
+    });
+    const { racing, walking } = seen;
+    expect(racing.busy && racing.found && !racing.large && racing.line.includes('Whisper Gate') && walking.found && walking.large, JSON.stringify(seen));
   });
 
   await check('a slow hand misses more on a quick road than on a steady one', async () => {

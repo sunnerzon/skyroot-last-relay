@@ -108,7 +108,7 @@ export function createTravellerMotion({ heightField, solids, start, air }) {
     body.surging = !carried && wish.run && air.energy.spend(air.surgeCost, dt);
     body.stream = flow.stream;
     if (flow.stream) air.energy.drink(dt);
-    const steering = wish.amount > 0.1, guided = carried && flow.guide > 0, circling = !carried && !steering && flow.lift > 0;
+    const steering = wish.amount > 0.1, guided = carried && flow.guide > 0, rising = flow.stream && !flow.stream.points, circling = !carried && !steering && rising; // above its top too, where the lift is spent
     const heading = guided ? currentHeading(flow, position) : steering ? yawTowards(wish.x, wish.z) : circling ? circleHeading(flow.stream, position) : body.yaw;
     const limit = circling ? CIRCLE.turn : GLIDE.turn * wing.turn;
     const turn = clamp(wrapAngle(heading - body.yaw) * 1.8 * (limit / GLIDE.turn), -limit, limit);
