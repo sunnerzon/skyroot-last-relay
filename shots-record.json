@@ -1,11 +1,11 @@
 {
-  "takenAt": "2026-12-26T14:34:45.927Z",
-  "game": "25ddcb30623728a0eb8495de8696d83a4193873b866a682dff5e298bfb10075f",
+  "takenAt": "2026-12-26T15:45:35.524Z",
+  "game": "602dfa6a2efbdc09cb373a0b3d2b05c2913846b1418c97b753db25010e368042",
   "pictures": [
     {
       "name": "1-winds.jpg",
-      "bytes": 229415,
-      "sha256": "96719153617eeebe71a4be10ec106ae001fcaad5da9c0dc279c9a16b8e0f2664",
+      "bytes": 215508,
+      "sha256": "4818bdd2c6ef749fe3e7190bc5541f6c27ee3ad9c3370eeb5945075e876abdec",
       "report": {
         "scene": "roads",
         "settled": true,
@@ -25,7 +25,9 @@
         "shards": 2,
         "wonders": 1,
         "roads": 2,
-        "flown": 0
+        "flown": 0,
+        "windsTurned": false,
+        "use": null
       },
       "onScreen": [
         "Find the Grove Core",
@@ -44,36 +46,42 @@
       ]
     },
     {
-      "name": "2-fork.jpg",
-      "bytes": 217346,
-      "sha256": "5c1ede11440a0ae6f39576bd134f066c17dacd6fbcc1f9c7fc481a56fc4904a1",
+      "name": "2-village.jpg",
+      "bytes": 230135,
+      "sha256": "80ae706a2dbd5e6df6f72578633cdbcf7c6bee073c6e77373a425483c1805896",
       "report": {
-        "scene": "fork",
+        "scene": "village",
         "settled": true,
         "mode": "ground",
         "riding": false,
-        "region": "whisperwood",
+        "region": "sunriseRidge",
         "trial": null,
         "run": null,
         "stage": null,
         "progress": 0,
         "timeLeft": null,
         "map": false,
-        "explored": 0.09128065395095368,
+        "explored": 0.06857402361489555,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
         "shards": 2,
         "wonders": 1,
         "roads": 2,
-        "flown": 0
+        "flown": 0,
+        "windsTurned": true,
+        "use": "vane"
       },
       "onScreen": [
-        "Find the Grove Core",
-        "280 m north, Whisperwood",
+        "Find the Copper Core",
+        "640 m northeast, Copperwind",
         "2/12",
         "1/10",
-        "Something sleeps nearby. Look for the faint light.",
+        "The Great Vane",
+        "The winds blow out to the Relays",
+        "All six roads have turned round. Your map shows them.",
+        "E",
+        "Turn the ring of winds round",
         "Shift",
         "Run",
         "Space",
@@ -84,13 +92,13 @@
         "Map",
         "On foot",
         "120/120",
-        "280 m"
+        "640 m"
       ]
     },
     {
       "name": "3-lake.jpg",
-      "bytes": 169591,
-      "sha256": "fd7a09f0f30c441ec98bab2c72bf03a5c93614ef5b104faff52cefad98101762",
+      "bytes": 183251,
+      "sha256": "3f6b2d3951ffeca7cd002cc110c1f3b56036a9ce6ef354aeb30a392db881c807",
       "report": {
         "scene": "lake",
         "settled": true,
@@ -100,17 +108,19 @@
         "trial": "gateRun",
         "run": "lakeRun",
         "stage": "running",
-        "progress": 3,
-        "timeLeft": 6.248541666666654,
+        "progress": 2,
+        "timeLeft": 6.112499999999947,
         "map": false,
-        "explored": 0.06993642143505904,
+        "explored": 0.06902815622161672,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
         "shards": 2,
         "wonders": 1,
         "roads": 2,
-        "flown": 0
+        "flown": 0,
+        "windsTurned": false,
+        "use": null
       },
       "onScreen": [
         "Race round the lake",
@@ -130,15 +140,15 @@
         "Skiff",
         "120/120",
         "Lake Run",
-        "4/7",
-        "6.2s",
-        "34 m"
+        "3/7",
+        "6.1s",
+        "40 m"
       ]
     },
     {
       "name": "4-map.jpg",
-      "bytes": 226452,
-      "sha256": "fbec282cc4355d64da1d126d093d541eb4ea4634bea59d0c713b6803f2f22393",
+      "bytes": 226367,
+      "sha256": "935993c62a38194269d2b3ec948ed7d8b45bc570bf953dcce267650ff6b26763",
       "report": {
         "scene": "map",
         "settled": true,
@@ -158,7 +168,9 @@
         "shards": 2,
         "wonders": 3,
         "roads": 4,
-        "flown": 1
+        "flown": 1,
+        "windsTurned": false,
+        "use": null
       },
       "onScreen": [
         "Drag to move, scroll to zoom, click to set a marker",
