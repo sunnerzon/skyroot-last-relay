@@ -10,7 +10,7 @@ async function layoutFaults() {
   const apart = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
   const inside = (box, by) => Math.min(box.left, box.top, innerWidth - box.right, innerHeight - box.bottom) >= by - 0.01;
 
-  const names = ['.touch-jump', '.touch-run', '.touch-use', '.touch-map', '.touch-pause', '.gauge', '.minimap'];
+  const names = ['.touch-jump', '.touch-run', '.touch-use', '.touch-map', '.touch-pause', '.gauge', '.quest-card', '.compass', '.stick'];
   let gap = Infinity;
   for (const words of Object.values(theme.text.touchUse)) {
     find('.touch-use').textContent = words;
@@ -18,6 +18,7 @@ async function layoutFaults() {
   }
   names.forEach((name, i) => {
     const box = find(name).getBoundingClientRect();
+    if (name.startsWith('.touch-') && Math.min(box.width, box.height) < 44) faults.push(`${name} is smaller than 44 px`);
     if (!box.width || !inside(box, 8)) faults.push(`${name} leaves the screen`);
     for (const other of names.slice(i + 1)) {
       const space = apart(box, find(other).getBoundingClientRect());
@@ -31,7 +32,7 @@ async function layoutFaults() {
   for (const mode of ['ground', 'air', 'glide', 'stream', 'swim', 'ride', 'boost']) {
     const riding = mode === 'ride' || mode === 'boost';
     gauge.update({ energy, riding, skiff: { boosting: mode === 'boost' }, traveller: { mode: mode === 'stream' ? 'glide' : mode, stream: mode === 'stream' } });
-    const [head] = [...document.querySelectorAll('.gauge-head')].slice(-1), words = head.querySelector('.gauge-mode span');
+    const [head] = [...document.querySelectorAll('.gauge-head')].slice(-1), words = head.querySelector('.gauge-mode');
     if (words.scrollWidth > words.clientWidth || words.scrollHeight > words.clientHeight || head.scrollWidth > head.clientWidth) faults.push(`the gauge cuts off "${words.textContent}"`);
   }
 
@@ -52,62 +53,6 @@ async function layoutFaults() {
   }
   root.remove();
   return { faults, gap, margin };
-}
-
-/** In the page: everything a small desktop window shows on foot, in the Lake Run and on the map, checked for overlaps and cut words. */
-function windowFaults() {
-  const { session, screen, view, stage, theme } = window.__game, { quest } = session, { gates } = quest.sites.lakeRun, faults = [];
-  const find = (name) => document.querySelector(name), refresh = () => screen.update(view.camera.yaw, 0.1, stage.camera);
-  function compare(state, names) {
-    const boxes = names.map((name) => ({ name, box: find(name).getBoundingClientRect() }));
-    boxes.forEach(({ name, box }, i) => {
-      if (!box.width || box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) faults.push(`${state}: ${name} is not all on screen`);
-      for (const other of boxes.slice(i + 1)) if (box.left < other.box.right && other.box.left < box.right && box.top < other.box.bottom && other.box.top < box.bottom) faults.push(`${state}: ${name} over ${other.name}`);
-    });
-  }
-  const always = ['.quest-card', '.counts', '.compass', '.minimap', '.hints', '.gauge'];
-  find('.title').hidden = true;
-  session.begin();
-  quest.restore({ cores: ['tide'], relays: ['relayWest'], shards: [], seedLit: false, camp: 'windpost', lesson: 3, elapsed: 9, falls: 0 });
-  screen.setVisible(true);
-  screen.notes.hush();
-  const spot = quest.sites.village.find(({ kind }) => kind === 'vane');
-  session.traveller.placeAt(spot.x, spot.z, 0);
-  screen.notes.announce(theme.text.news.windsTurned.kicker, theme.text.news.windsTurned.out, true, theme.text.news.windsTurned.words);
-  screen.notes.jot(theme.text.news.wonderNear);
-  refresh();
-  compare('on foot', [...always, '.place', '.prompt', '.note']);
-
-  session.skiff.placeAt(gates[2].x, gates[2].z, 0);
-  session.traveller.placeAt(gates[2].x, gates[2].z, 0);
-  session.setRiding(true);
-  Object.assign(quest.lakeRun, { stage: 'running', progress: 2, timeLeft: 6 });
-  screen.notes.jot(theme.text.news.gatesStart);
-  refresh();
-  compare('racing', [...always, '.trial', '.note']);
-  const mode = find('.gauge-mode span');
-  for (const words of Object.values(theme.text.modes)) {
-    mode.textContent = words;
-    if (mode.scrollWidth > mode.clientWidth) faults.push(`the gauge cuts "${words}"`);
-  }
-
-  const canvas = find('.map-canvas'), written = [], write = CanvasRenderingContext2D.prototype.fillText;
-  CanvasRenderingContext2D.prototype.fillText = function fillText(words, x, y, ...more) {
-    if (this.canvas === canvas) written.push({ words, x, y, half: this.measureText(words).width / 2 });
-    return write.call(this, words, x, y, ...more);
-  };
-  screen.setVisible(false);
-  screen.worldMap.show(session.where());
-  CanvasRenderingContext2D.prototype.fillText = write;
-  for (const { name } of theme.regions) for (const word of name.toUpperCase().split(' ')) {
-    const line = written.find(({ words }) => words === word);
-    if (!line) faults.push(`the map does not name ${name}`);
-    else if (line.x - line.half < 0 || line.x + line.half > canvas.clientWidth || line.y < 8 || line.y > canvas.clientHeight - 8) faults.push(`the map cuts ${name}`);
-  }
-  const side = find('.map-side');
-  if (side.scrollHeight > side.clientHeight + 1) faults.push(`the page beside the map is ${side.scrollHeight - side.clientHeight} px too tall`);
-  compare('map', ['.map-side', '.map-canvas']);
-  return faults;
 }
 
 export async function input({ openGame, check, expect, metres }) {
@@ -164,16 +109,6 @@ export async function input({ openGame, check, expect, metres }) {
     return `${metres(moved)} with the stick`;
   });
   await game.close();
-
-  for (const [width, height] of [[480, 300], [640, 400], [800, 600]]) {
-    game = await openGame({ width, height });
-    await check(`in a ${width} by ${height} window no card lies over another and the map is whole`, async () => {
-      page = await openTest(game);
-      const faults = await page.evaluate(windowFaults);
-      expect(!faults.length, faults.slice(0, 8).join('; '));
-    });
-    await game.close();
-  }
 
   for (const [width, height] of [[844, 390], [390, 844]]) {
     game = await openGame({ width, height, hasTouch: true, isMobile: true });

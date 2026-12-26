@@ -15,9 +15,11 @@
   <canvas class="world" aria-label="The game world"></canvas>
 
   <div class="hud" hidden>
-    <div class="quest" aria-live="polite"></div>
-    <canvas class="compass"></canvas>
-    <canvas class="minimap"></canvas>
+    <div class="hud-top">
+      <div class="slot-goal"><div class="quest" aria-live="polite"></div></div>
+      <canvas class="compass"></canvas>
+      <div class="slot-map"><canvas class="minimap"></canvas><div class="map-words"></div></div>
+    </div>
     <div class="place" aria-live="polite">
       <div class="place-kicker"></div>
       <div class="place-name"></div>
@@ -25,26 +27,30 @@
     </div>
     <div class="prompt"><kbd class="prompt-key"></kbd><span class="prompt-words"></span></div>
     <div class="note"></div>
-    <div class="hints"></div>
-    <div class="gauge"></div>
+    <div class="hud-foot">
+      <div class="hints"></div>
+      <div class="gauge"></div>
+    </div>
     <div class="skip"></div>
   </div>
   <div class="veil"></div>
   <div class="touch-layer"></div>
 
   <section class="world-map" hidden>
+    <h2 class="map-title"></h2>
     <div class="map-view">
       <canvas class="map-canvas"></canvas>
-      <div class="map-key" id="map-key" hidden><div class="map-steps"></div></div>
       <p class="map-hint"></p>
     </div>
     <aside class="map-side">
-      <h2 class="map-title"></h2>
-      <div class="map-progress"></div>
-      <div class="map-brief"></div>
+      <div class="map-scroll" tabindex="0">
+        <div class="map-progress"></div>
+        <div class="map-steps"></div>
+        <div class="map-key" id="map-key"></div>
+      </div>
       <button class="map-more" type="button" aria-controls="map-key"></button>
     </aside>
-    <button class="map-close" type="button" aria-label="Close map">&times;</button>
+    <button class="map-close" type="button" aria-label="Close map"></button>
   </section>
 
   <section class="results" hidden></section>

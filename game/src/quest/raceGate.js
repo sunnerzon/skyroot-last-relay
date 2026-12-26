@@ -1,12 +1,12 @@
 // A gate of the Copper run: two posts, a crossbeam with a number board and
-// banners that tell its state. Amber is next, dull is later, teal is passed.
+// banners that tell its state. Gold is next, dull is later, teal is passed.
 import * as THREE from 'three';
 import { createMeshBuilder } from '../core/meshBuilder.js';
 import { giveAir } from '../sky/atmosphere.js';
 
 const HALF = 7.6, TALL = 9.6, SIGHT = 1100, FLASH = 0.9;
 const LOOKS = {
-  next: { flag: '#ff8b45', plate: '#ffb14d', ink: '#2a1408' },
+  next: { flag: '#ff8b45', plate: '#ffd181', ink: '#2a1408' },
   later: { flag: '#8d4a33', plate: '#4a2c22', ink: '#f3d9b8' },
   passed: { flag: '#2f9f96', plate: '#1d6f6a', ink: '#d9fff8' },
 };

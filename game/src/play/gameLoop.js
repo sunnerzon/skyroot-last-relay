@@ -84,6 +84,7 @@ export function createGameLoop({ stage, session, view, screen, title, results, i
     if (state === 'playing') {
       screen.update(view.camera.yaw, dt, stage.camera);
       touch.showUse(session.nextUse());
+      touch.showActs(session.riding ? 'ride' : ['air', 'glide'].includes(session.traveller.mode) && !session.finale.playing ? 'fly' : 'ground');
       sound.update(session, dt);
     }
     stage.render();

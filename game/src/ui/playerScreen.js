@@ -28,18 +28,19 @@ export function createPlayerScreen({ theme, world, session }) {
     size: world.size, image, explored, regionField, regions: theme.regions, landmarks: theme.landmarks, journey, questLayer,
     colors: theme.mapColors, vehicleColors: theme.vehicleColors, text, font: FONT, north: text.compass[0],
   };
+  find('.map-words').textContent = text.mapCaption;
   const compass = createCompassStrip(find('.compass'), shared);
   const miniMap = createMiniMap(find('.minimap'), shared);
   const tracker = createQuestTracker(find('.quest'), { theme, quest });
   const gauge = createWindGauge(find('.gauge'), text), hints = createControlHints(find('.hints'), text);
   const notes = createFieldNotes(hud), { waysides } = quest.state, hintedAt = new Set();
-  const panel = createTrialPanel(element('div', 'trial', hud), { theme, quest });
+  const panel = createTrialPanel(element('div', 'trial', find('.slot-goal')), { theme, quest });
   const marker = createGoalMarker(element('div', 'goal', hud), { theme });
   const refreshGoal = () => tracker.update(session.actor());
   const progress = createProgressPanel(find('.map-progress'), find('.map-steps'), {
     theme, quest, explored,
     isLand: (x, z) => heightField.groundHeight(x, z) > heightField.waterLevel(x, z),
-    goalWords: () => { refreshGoal(); return { line: find('.quest-line').textContent, away: find('.quest-more').textContent }; },
+    goalWords: refreshGoal,
   });
   const worldMap = createWorldMap(find('.world-map'), { ...shared, heightField, progress });
 
@@ -84,7 +85,7 @@ export function createPlayerScreen({ theme, world, session }) {
     panel.update();
     // Once the core itself is the goal, the marker says what the trial card says.
     const metres = trial?.position === goal ? trial?.distance : undefined;
-    marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), wind: trial?.road?.kind, target: goal, metres }, actor.position, camera);
+    marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), target: goal, metres }, actor.position, camera);
     hintAtWonder(actor.position);
     miniMap.update(session.where());
     gauge.update(session);

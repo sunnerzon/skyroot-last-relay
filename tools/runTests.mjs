@@ -10,11 +10,12 @@ import { roads } from './tests/roads.mjs';
 import { village } from './tests/village.mjs';
 import { quest } from './tests/quest.mjs';
 import { save } from './tests/save.mjs';
+import { display } from './tests/display.mjs';
 import { input } from './tests/input.mjs';
 import { sound } from './tests/sound.mjs';
 import { playthrough } from './tests/playthrough.mjs';
 
-const groups = { movement, world, wind, roads, village, quest, save, input, sound, playthrough };
+const groups = { movement, world, wind, roads, village, quest, save, input, display, sound, playthrough };
 const wanted = process.argv.slice(2);
 const unknown = wanted.filter((name) => !groups[name]);
 if (unknown.length) throw new Error(`No group called ${unknown.join(', ')}; there are ${Object.keys(groups).join(', ')}`);

@@ -2,7 +2,7 @@
 // from a dark one, so the maps never rely on colour.
 import { quest } from '../theme/quest.js';
 
-const TAU = Math.PI * 2, INK = '#172a32', PAPER = '#efe3c6';
+const TAU = Math.PI * 2, INK = '#10232b', PAPER = '#efe3c6';
 const GOLD = quest.colors.amber, PALE = '#dffaf4', DONE = '#9fe0a0', BLOOM = '#ff9ec4';
 
 function outline(context, points) {
@@ -131,16 +131,19 @@ export function drawRace(context, x, y, radius, won) {
   context.stroke();
 }
 
-/** The gates still ahead in a race, as numbered dots. */
+/** The gates still ahead in a race, as numbered dots; the next one has the goal's diamond. */
 export function drawGates(context, gates, radius, color) {
   context.save();
   context.font = `800 ${radius * 1.5}px sans-serif`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   for (const { x, y, number } of [...gates].reverse()) {
-    context.beginPath();
-    context.arc(x, y, radius, 0, TAU);
-    paint(context, color, INK, radius * 0.3);
+    if (number === gates[0].number) drawTarget(context, x, y, radius * 1.75);
+    else {
+      context.beginPath();
+      context.arc(x, y, radius, 0, TAU);
+      paint(context, color, INK, radius * 0.3);
+    }
     context.fillStyle = INK;
     context.fillText(number, x, y + radius * 0.08);
   }

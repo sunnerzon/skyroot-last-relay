@@ -2,6 +2,7 @@
 // on it is drawn by mapPlaces.js; the words for its signs wait in mapKey.js.
 import { clamp } from '../core/math.js';
 import { COVER_COLOR, COVER_OPACITY } from './exploredArea.js';
+import { element } from '../ui/element.js';
 import { createMapKey } from './mapKey.js';
 import { drawRoads, MAP_PIXELS, ROAD_PIXELS } from './mapImage.js';
 import { createMapPlaces } from './mapPlaces.js';
@@ -18,7 +19,7 @@ export function createWorldMap(panel, shared) {
   const canvas = panel.querySelector('canvas'), context = canvas.getContext('2d');
   const view = { x: 0, z: 0, zoom: 1 }; // world point at the middle, zoom 1 = whole world fits
   const fingers = new Map(), places = createMapPlaces(shared), key = createMapKey(panel, shared);
-  let open = false, travelled = 0, scene = null;
+  let open = false, travelled = 0, scene = null, zoomed = false; // zoomed: by hand, so it is kept
 
   const fitted = () => Math.min(canvas.clientWidth, canvas.clientHeight);
   const pixels = () => fitted() * view.zoom; // width of the whole world on screen
@@ -42,6 +43,7 @@ export function createWorldMap(panel, shared) {
   }
   function zoomAt(u, v, factor) {
     const before = toWorld(u, v);
+    zoomed = true;
     view.zoom = clamp(view.zoom * factor, 0.95, DEEPEST_ZOOM);
     const after = toWorld(u, v);
     view.x += before.x - after.x;
@@ -102,12 +104,17 @@ export function createWorldMap(panel, shared) {
     event.preventDefault();
     zoomAt(event.offsetX, event.offsetY, event.deltaY < 0 ? 1.18 : 1 / 1.18);
   }, { passive: false });
-  addEventListener('resize', () => { if (open) draw(); });
+  addEventListener('resize', () => {
+    if (!open) return;
+    if (!zoomed) view.zoom = nearest();
+    keepInside();
+    draw();
+  });
 
   /** Where the page lies over the map, so no name is written under it. */
   function coveredBoxes() {
     const { left, top } = canvas.getBoundingClientRect();
-    return [...panel.querySelectorAll('.map-hint, .map-close')].map((node) => node.getBoundingClientRect())
+    return [...panel.querySelectorAll('.map-hint')].map((node) => node.getBoundingClientRect())
       .map((box) => ({ x: box.x - left + box.width / 2, y: box.y - top + box.height / 2, w: box.width, h: box.height }));
   }
 
@@ -134,15 +141,17 @@ export function createWorldMap(panel, shared) {
     places.draw(context, { place, toWorld, detail, width, height, scene, isClose: view.zoom >= CLOSE, covered: coveredBoxes() });
   }
 
+  /** The zoom at which all five regions are in view; a tall window needs all its width. */
+  const nearest = () => (canvas.clientWidth > canvas.clientHeight ? Math.min(1.6, canvas.clientWidth / canvas.clientHeight / LAND) : 1.35);
+
   /** Opens the map for `where`: { player:{x,z,yaw}, skiff:{x,z,yaw}, riding }. Without a zoom, the last one or enough to see the land. */
   function show(where, zoom = 0, middle = where.player) {
     scene = where;
     open = true;
     panel.hidden = false;
-    const nearest = canvas.clientWidth > canvas.clientHeight ? Math.min(1.6, canvas.clientWidth / canvas.clientHeight / LAND) : 1.35; // a tall view needs all the width
-    Object.assign(view, { x: middle.x, z: middle.z, zoom: zoom || Math.max(view.zoom, nearest) });
+    Object.assign(view, { x: middle.x, z: middle.z, zoom: zoom || (zoomed ? Math.max(view.zoom, nearest()) : nearest()) });
     progress.refresh();
-    key.tellHow();
+    key.open();
     keepInside();
     draw();
   }
@@ -153,6 +162,9 @@ export function createWorldMap(panel, shared) {
   }
 
   panel.querySelector('.map-title').textContent = shared.text.mapTitle;
+  const close = panel.querySelector('.map-close');
+  element('kbd', '', close, 'Esc');
+  element('span', '', close, shared.text.mapClose);
 
   return { show, hide, toScreen, toWorld, isOpen: () => open };
 }

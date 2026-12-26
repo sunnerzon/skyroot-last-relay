@@ -1,32 +1,35 @@
 /* Phones and tablets: thumb controls, and a smaller display around them. */
 .touch-layer { display: none; position: fixed; inset: 0; pointer-events: none; }
 .touch[data-state="playing"] .touch-layer { display: block; }
-.stick { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 2px solid rgba(246, 232, 206, 0.45); background: rgba(23, 42, 50, 0.24); opacity: 0; transition: opacity 0.15s; }
+.stick { position: absolute; left: calc(var(--edge-x) + 57px); top: calc(100% - var(--edge-y) - 68px); width: 100px; height: 100px; margin: -50px 0 0 -50px; border-radius: 50%; border: 1.5px solid rgba(249, 234, 212, 0.6); background: rgba(16, 35, 43, 0.4); opacity: 0.75; transition: opacity 0.15s; }
 .stick.held { opacity: 1; }
-.stick-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(246, 232, 206, 0.75); }
+.stick-knob { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: var(--cyan); }
 
-.touch-button { position: absolute; display: grid; place-content: center; border-radius: 50%; border: 2px solid rgba(246, 232, 206, 0.5); background: rgba(23, 42, 50, 0.5); color: var(--cream); font-size: 13px; font-weight: 650; line-height: 1.1; text-align: center; pointer-events: auto; touch-action: none; }
-.touch-button.held { background: rgba(246, 232, 206, 0.85); color: var(--ink); }
-.touch-jump { right: var(--edge-x); bottom: var(--edge-y); width: 88px; height: 88px; }
-.touch-run { right: calc(var(--edge-x) + 98px); bottom: var(--edge-y); width: 66px; height: 66px; }
-.touch-use { right: calc(var(--edge-x) + 82px); bottom: calc(var(--edge-y) + 102px); width: 70px; height: 70px; }
+/* The right thumb: two action keys, and above them the one that uses what is here */
+.touch-button { position: absolute; display: grid; place-content: center; padding: 0; border-radius: 14px; border: var(--rim); background: var(--plate); color: var(--cream); font-size: 13px; font-weight: 750; line-height: 1.1; text-align: center; text-transform: uppercase; pointer-events: auto; touch-action: none; }
+.touch-button.held { background: var(--cream); color: var(--ink); }
+.touch-jump, .touch-run, .touch-use { right: var(--edge-x); width: 94px; height: 48px; }
+.touch-jump { bottom: calc(var(--edge-y) + 70px); }
+.touch-run { bottom: calc(var(--edge-y) + 12px); }
+.touch-use { bottom: calc(var(--edge-y) + 128px); }
 .touch-use.ready { border-color: var(--amber); background: var(--amber); color: var(--ink); }
-.touch .hud.finale ~ .touch-layer .touch-button:not(.touch-jump) { visibility: hidden; }
+.touch .hud.finale ~ .touch-layer :is(.stick, .touch-button:not(.touch-jump)) { visibility: hidden; }
 
-.touch-map, .touch-pause { top: var(--edge-y); width: 44px; height: 44px; font-size: 12px; }
-.touch-pause { right: calc(var(--edge-x) + var(--mini) + 8px); }
-.touch-map { right: calc(var(--edge-x) + var(--mini) + 60px); }
-.touch .hints { display: none; }
-.touch .gauge { bottom: auto; top: calc(var(--edge-y) + var(--mini) + 12px); width: 172px; padding: 3px 8px 6px; }
-.touch .gauge-head { gap: 4px; margin-bottom: 3px; font-size: 12px; }
-.touch .gauge-head .icon { display: none; }
+/* The minimap itself opens the map; its caption is this button's word. */
+.touch-map { top: var(--edge-y); right: var(--edge-x); width: var(--mini); height: calc(var(--mini) + 16px); place-content: end center; border: 0; border-radius: 12px; background: none; font-size: 11px; line-height: 16px; text-shadow: 0 0 4px #10232b, 0 0 2px #10232b; }
+.touch-map.held { background: rgba(249, 234, 212, 0.3); }
+.touch-pause { top: var(--edge-y); right: calc(var(--edge-x) + var(--mini) + 8px); width: 52px; height: 44px; font-size: 11px; }
+.touch :is(.hints, .map-words) { display: none; }
+.touch .hud-foot { inset: calc(var(--edge-y) + var(--mini) + 22px) var(--edge-x) auto auto; --gauge: 150px; }
 .touch .prompt { bottom: 21%; padding: 8px 14px; font-size: 15px; }
 .touch .note { bottom: 9%; }
 .touch .prompt kbd { display: none; }
 .touch .skip { right: auto; left: 50%; transform: translateX(-50%); }
 
-.touch .map-more { min-height: 44px; }
-.touch .map-more kbd { display: none; }
+.touch :is(.map-more, .map-close) { min-height: 44px; }
+.touch .map-close { min-width: 64px; justify-content: center; }
+.touch :is(.map-more, .map-close) kbd { display: none; }
+.touch .sound-volume { height: 44px; }
 
 .touch .title-panel { top: 4vh; }
 .touch .title h1 { font-size: clamp(38px, 6vw, 80px); }
@@ -40,10 +43,9 @@
 .touch .results dl { margin: 14px 0; padding: 10px 0; }
 
 @media (max-width: 700px) and (orientation: portrait) {
-  .touch .touch-map { right: var(--edge-x); }
-  .touch .touch-pause { right: calc(var(--edge-x) + 52px); }
-  .touch :is(.touch-map, .touch-pause) { top: calc(var(--edge-y) + var(--mini) + 4px); }
-  .touch .gauge { top: calc(var(--edge-y) + var(--mini) + 54px); }
-  .touch .prompt { bottom: 25%; }
-  .touch .note { bottom: 21%; }
+  .touch-pause { top: calc(var(--edge-y) + var(--mini) + 24px); right: var(--edge-x); }
+  .touch .hud-foot { inset: auto 0 calc(var(--edge-y) + 131px); justify-content: center; }
+  .touch .gauge { margin: 0; }
+  .touch .prompt { bottom: calc(var(--edge-y) + 200px); }
+  .touch .note { bottom: calc(var(--edge-y) + 180px); }
 }

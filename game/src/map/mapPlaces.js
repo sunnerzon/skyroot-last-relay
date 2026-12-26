@@ -90,6 +90,8 @@ export function createMapPlaces({ regions, regionField, heightField, landmarks, 
       drawWaypoint(context, x, y, size('pin'), colors.waypoint, colors.paper);
       room.take(x, y - size('pin'), size('pin') * 2);
     }
+    const narrowest = Math.min(width, height) < 340 ? 13 : 17; // a very small map still names all five regions
+    const nameGoal = [];
     if (scene) {
       const { player, skiff, riding } = scene, you = place(player.x, player.z), boat = place(skiff.x, skiff.z);
       if (!riding) drawSkiff(context, boat.x, boat.y, size('skiff'), skiff.yaw, vehicleColors.trim, colors.ink);
@@ -99,12 +101,13 @@ export function createMapPlaces({ regions, regionField, heightField, landmarks, 
       if (goal) {
         room.take(goal.x, goal.y, size('goal') * 2);
         const pixels = clamp(21 * unit, 14, 26), label = `800 ${pixels}px ${font}`;
-        if (goal.name) room.write(goal.name, goal.x, goal.y, size('goal'), pixels, label, (words, x, y) => drawTag(context, words, x, y, pixels, label, colors.goal, colors.plate));
+        if (goal.name) nameGoal.push(() => room.write(goal.name, goal.x, goal.y, size('goal'), pixels, label, (words, x, y) => drawTag(context, words, x, y, pixels, label, colors.goal, colors.plate)));
       }
     }
-    const narrowest = Math.min(width, height) < 340 ? 13 : 17; // a very small map still names all five regions
     reserveRoads(10 * unit);
-    bySize.forEach(nameRegion);
+    // The goal's name comes first, but on a very small map it can stand anywhere and a region cannot.
+    const inOrder = [nameGoal, bySize.map((region) => () => nameRegion(region))];
+    for (const write of (narrowest < 17 ? inOrder.reverse() : inOrder).flat()) write();
 
     const pixels = clamp(18 * unit, 13, 22), label = `700 ${pixels}px ${font}`;
     for (const [name, x, y, radius] of named) room.write(name, x, y, radius, pixels, label, (words, u, v) => drawLabel(context, words, u, v, label, colors.ink, colors.paper));

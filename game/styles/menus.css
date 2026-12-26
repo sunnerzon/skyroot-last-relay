@@ -46,39 +46,40 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
 .results dt { font-size: 14px; }
 .results dd { margin: 2px 0 0; font-size: 27px; font-weight: 750; font-variant-numeric: tabular-nums; }
 
-.world-map { position: fixed; inset: 0; display: flex; flex-direction: row-reverse; background: #d9cba8; color: var(--ink); }
-.map-view { position: relative; flex: 1; min-width: 0; min-height: 0; }
-.map-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+/* The map: a fixed line with its title and the one way out, the land on the left, and a page that scrolls by itself */
+.world-map { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); gap: 10px 16px; padding: max(12px, var(--safe-y)) var(--edge-x) max(16px, var(--safe-y)); background: var(--ink); --side: 300px; }
+.world-map::before { content: ""; grid-area: 1 / 1 / 2 / 3; border-bottom: var(--rim); }
+.world-map :is(h2, h3, p, dl, dt, dd) { margin: 0; }
+.map-title { grid-area: 1 / 1; align-self: center; padding: 4px 2px 10px; font-size: 24px; line-height: 1.1; text-transform: uppercase; }
+.map-close { grid-area: 1 / 2; justify-self: end; align-self: center; display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 6px; padding: 4px 8px; border-radius: 8px; background: none; }
+.map-close:hover { background: #28434d; }
+.map-view { grid-area: 2 / 1; position: relative; min-height: 0; }
+.map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 6px; touch-action: none; cursor: grab; }
 .map-canvas:active { cursor: grabbing; }
-.map-side { width: 300px; padding: 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; background: #12262e; color: var(--cream); }
-.map-side p, .map-key p, .map-title { margin: 0; }
-.map-side canvas, .map-key canvas { display: block; }
-.map-title { font-size: 30px; line-height: 1; }
-.map-progress { display: grid; gap: 13px; }
-.map-goal { padding: 10px 12px 13px; border-radius: 10px; background: var(--amber); color: #12262e; }
-.map-goal span { display: block; font-size: 15px; font-weight: 750; }
-.map-goal b { display: block; font-size: 23px; font-weight: 800; line-height: 1.1; }
-.tally { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; padding: 18px 14px; border-radius: 10px; background: #203942; --tone: var(--amber); }
-.tally-relays { --tone: var(--cyan); }
-.tally-explored { --tone: #9fd07c; }
-.tally-name { font-size: 21px; font-weight: 700; line-height: 1.2; }
-.tally-count { grid-area: 1 / 2 / 3 / 3; font-size: 46px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.tally-bar { grid-area: 2 / 1; display: flex; gap: 5px; margin-top: 5px; }
-.tally-bar span { flex: 1; height: 9px; border-radius: 5px; background: #48606a; overflow: hidden; }
-.tally-bar i { display: block; height: 100%; background: var(--tone); }
-.map-rest { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 0 2px; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.map-rest > span { display: flex; align-items: center; gap: 4px; }
-.map-brief { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: auto; padding: 8px 12px; border-radius: 8px; background: #203942; font-size: 16px; font-weight: 600; }
-.map-brief div { display: flex; align-items: center; gap: 8px; }
-.map-more { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 6px 12px; border-radius: 8px; background: #203942; font-size: 18px; }
-.map-more:hover { background: #2c4b56; }
-.map-hint { position: absolute; right: var(--edge-x); bottom: 14px; max-width: 60%; margin: 0; color: var(--cream); font-size: 16px; font-weight: 600; text-align: right; pointer-events: none; text-shadow: 0 0 5px #12262e, 0 0 3px #12262e, 0 0 2px #12262e; }
-.map-key { position: absolute; left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 5px 12px; width: min(460px, 100% - 24px); max-height: calc(100% - 24px); overflow: auto; padding: 14px 16px; border-radius: 10px; background: rgba(20, 48, 58, 0.94); color: var(--cream); font-size: 14px; font-weight: 600; }
-.map-key div { display: flex; align-items: center; gap: 8px; }
-.map-key :is(p, .map-steps) { grid-column: 1 / -1; }
-.map-key:not([hidden]) ~ .map-hint { display: none; } /* the legend tells it too */
-.map-key .map-steps { flex-wrap: wrap; gap: 4px 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-.map-close { position: absolute; top: var(--edge-y); right: var(--edge-x); width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 26px; line-height: 1; }
+.map-hint { position: absolute; right: 14px; bottom: 10px; max-width: 70%; font-size: 15px; font-weight: 600; text-align: right; pointer-events: none; text-shadow: 0 0 5px #10232b, 0 0 3px #10232b, 0 0 2px #10232b; }
+.map-side { grid-area: 2 / 2; display: flex; flex-direction: column; min-height: 0; border: var(--rim); border-radius: 8px; overflow: hidden; }
+.map-scroll { flex: 1; min-height: 0; padding: 14px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-color: #8fa9ae transparent; scrollbar-width: thin; }
+.map-scroll:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; border-radius: 8px; }
+.map-side canvas { display: block; }
+.map-goal { display: grid; gap: 1px; margin-bottom: 10px; }
+.map-goal b { font-size: 24px; font-weight: 800; line-height: 1.15; }
+.map-away { color: var(--amber); font-size: 17px; font-weight: 700; }
+.tally { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 0 8px; padding: 5px 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.tally-count { color: var(--cyan); font-size: 1.15em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tally-bar { grid-area: 2 / 2 / 3 / 4; display: flex; gap: 3px; }
+.tally-bar span { flex: 1; height: 5px; border-radius: 3px; background: #33505a; overflow: hidden; }
+.tally-bar i { display: block; height: 100%; background: var(--cyan); }
+.map-steps { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0 12px; font-size: 14px; font-weight: 600; }
+.map-steps div, .map-key div { display: flex; align-items: center; gap: 7px; }
+.map-key { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px 8px; padding-top: 10px; border-top: var(--rim); font-size: 14px; font-weight: 600; line-height: 1.25; }
+.map-key h3 { grid-column: 1 / -1; color: var(--cyan); font-size: 13px; text-transform: uppercase; }
+.map-key :is(p, dl) { grid-column: 1 / -1; }
+.map-key p { opacity: 0.85; }
+.map-keys { display: grid; gap: 5px; padding-top: 8px; }
+.touch .map-keys { display: none; }
+.map-keys dt { flex: none; }
+.map-more { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 40px; padding: 6px 14px; border-top: var(--rim); background: #1a343e; font-size: 15px; text-align: left; }
+.map-more:hover { background: #28434d; }
 
 /* Low windows: a tighter title, and the keys make way for the erase question. */
 @media (max-height: 480px) {
@@ -88,64 +89,51 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outl
   .menu { gap: 7px; margin-top: 10px; }
   .controls { gap: 4px 16px; font-size: 12px; }
   .title:has(.confirm:not([hidden])) :is(.controls, .premise) { display: none; }
-  .map-side { width: 228px; padding: 10px; gap: 7px; }
-  .map-title, .map-hint, .map-brief { display: none; }
-  .map-progress { gap: 6px; }
-  .map-goal { padding: 5px 10px 7px; }
-  .map-goal span { font-size: 13px; }
-  .map-goal b { font-size: 18px; }
-  .tally { padding: 5px 10px; }
-  .tally-name { font-size: 16px; }
-  .tally-count { font-size: 28px; }
-  .tally-bar { margin-top: 2px; }
-  .tally-bar span { height: 6px; }
-  .map-rest { font-size: 13px; }
-  .map-more { margin-top: auto; font-size: 15px; }
 }
-/* A window too low for the full page beside the map. */
-@media (min-height: 481px) and (max-height: 700px) and (orientation: landscape) {
-  .map-side { padding: 12px 14px; gap: 9px; }
-  .map-title { font-size: 24px; }
-  .map-progress { gap: 8px; }
-  .tally { padding: 8px 12px; }
-  .tally-name { font-size: 18px; }
-  .tally-count { font-size: 34px; }
-  .map-rest, .map-brief { font-size: 14px; }
+@media (max-width: 1000px), (max-height: 620px) {
+  .world-map { gap: 8px 12px; padding: max(8px, var(--safe-y)) var(--edge-x) max(12px, var(--safe-y)); --side: 232px; }
+  .map-title { padding: 2px 2px 6px; font-size: 18px; }
+  .map-close { min-height: 28px; margin-bottom: 4px; font-size: 14px; }
+  .map-scroll { padding: 10px 12px; }
+  .map-goal { margin-bottom: 6px; }
+  .map-goal b { font-size: 19px; }
+  .map-away { font-size: 14px; }
+  .tally { padding: 3px 0; font-size: 14.5px; }
+  .map-more { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+  .map-hint { font-size: 13px; }
 }
-
-/* Smaller still: the map keeps most of the width, and its page tells the counts without bars. */
-@media (max-height: 480px) and (max-width: 700px) and (orientation: landscape) {
-  .map-side { width: 184px; padding: 8px; gap: 5px; }
-  .map-progress { gap: 4px; }
-  .map-goal { padding: 4px 8px 5px; }
-  .map-goal span { font-size: 12px; }
-  .map-goal b { font-size: 14px; }
-  .tally { padding: 2px 8px; }
-  .tally-bar { display: none; }
-  .tally-name { font-size: 14px; }
-  .tally-count { grid-area: 1 / 2; font-size: 20px; }
-  .map-rest { gap: 0 8px; font-size: 12px; }
-  .map-more { min-height: 32px; padding: 3px 10px; font-size: 14px; }
-  .map-close { width: 40px; height: 40px; font-size: 22px; }
-  .map-key { gap: 4px 10px; padding: 10px; font-size: 12px; }
+@media (max-height: 480px), (max-width: 700px) { .map-hint { display: none; } } /* the legend tells it too */
+/* Smaller still: the counts do without signs and bars. */
+@media (max-width: 700px) and (orientation: landscape) {
+  .world-map { --side: 168px; }
+  .map-title { font-size: 15px; }
+  .map-close { min-height: 24px; margin-bottom: 2px; padding: 1px 4px; font-size: 12.5px; }
+  .map-scroll { padding: 8px 10px; }
+  .map-goal b { font-size: 16px; }
+  .map-away { font-size: 12.5px; }
+  .tally { grid-template-columns: 1fr auto; padding: 1.5px 0; font-size: 13px; }
+  .tally :is(canvas, .tally-bar) { display: none; }
+  .map-key { grid-template-columns: 1fr; font-size: 13px; }
+  .map-more { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+}
+/* Lowest of all: the buttons of the title and the pause stand side by side above the keys. */
+@media (max-height: 360px) {
+  .title h1, .title.paused h1 { font-size: 30px; }
+  .subtitle { margin: 0; font-size: 15px; }
+  .title-panel { width: 94vw; left: 50%; }
+  .title.paused .title-panel { top: 14%; transform: translateX(-50%); }
+  .menu { flex-flow: row wrap; justify-content: center; }
+  .menu > button { min-width: 196px; padding: 9px 10px; font-size: 14px; }
+  .sound { flex-basis: 100%; justify-content: center; }
+  .menu .sound-mute { padding: 5px 10px; }
+  .controls { gap: 3px 14px; font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .title { transition: none; } }
 @media (max-width: 760px) and (orientation: portrait) {
   .title-panel { left: 50%; width: 88vw; }
   .results dl { flex-wrap: wrap; }
   .results dl > div { flex: 1 0 40%; }
-  .world-map { flex-direction: column; }
-  .map-view { flex: 66 0 0; }
-  .map-side { flex: 34 0 0; width: 100%; min-height: 0; padding: 10px 12px; gap: 9px; }
-  .map-title, .map-hint, .map-brief { display: none; }
-  .map-progress { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .map-goal, .map-rest { grid-column: 1 / -1; }
-  .map-goal { padding: 6px 12px 8px; }
-  .map-goal span { font-size: 14px; }
-  .map-goal b { font-size: 20px; }
-  .tally { grid-template-columns: 1fr; padding: 6px 9px 8px; }
-  .tally-count { grid-area: auto; font-size: 30px; }
-  .tally-name { font-size: 15px; }
-  .tally-bar { grid-area: auto; }
-  .map-rest { justify-content: start; gap: 2px 20px; font-size: 15px; }
+  .world-map { grid-template: auto minmax(0, 60fr) minmax(0, 40fr) / minmax(0, 1fr) auto; }
+  .map-view { grid-area: 2 / 1 / 3 / 3; }
+  .map-side { grid-area: 3 / 1 / 4 / 3; }
 }

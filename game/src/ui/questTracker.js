@@ -1,6 +1,5 @@
-// Top left: the one thing to do now, how far it is, and one row of counts: the
-// three towers, the shards and the wonders. A tower's shape changes when it is
-// lit, not only its colour; a sun on it means its core is in your pack.
+// The goal card, top left: the one thing to do now, how far and which way it
+// is, and how many Relays burn. The other counts wait on the world map.
 import { element, onChange } from './element.js';
 import { icon } from './icons.js';
 import { createWhereabouts } from './distance.js';
@@ -9,32 +8,19 @@ const isTouch = () => document.body.classList.contains('touch');
 
 export function createQuestTracker(root, { theme, quest }) {
   const { objectives } = theme.text, { state } = quest;
-  const card = element('div', 'quest-card', root), line = element('div', 'quest-line', card), more = element('div', 'quest-more', card);
-  const counts = element('div', 'counts', root), row = element('div', 'towers', counts);
-  const shards = element('span', 'count', counts), wonders = element('span', 'count', counts);
+  const card = element('div', 'quest-card', root), top = element('div', 'card-top', card);
+  const kicker = element('span', 'card-kicker', top), relays = element('span', 'card-aside', top);
+  const line = element('div', 'quest-line', card), more = element('div', 'quest-more', card);
+  more.innerHTML = icon('goal');
+  const distance = element('span', '', more), region = element('span', 'quest-region', more);
   more.setAttribute('aria-live', 'off'); // it changes with every step
   const nameOf = (id) => theme.landmarks.find((mark) => mark.id === id).name;
 
-  const towers = theme.quest.relays.map((id) => {
-    const node = element('div', 'tower', row), mark = element('span', 'tower-mark', node), core = element('span', 'tower-core', node);
-    node.title = nameOf(id);
-    core.innerHTML = icon('core');
-    return {
-      id,
-      coreId: theme.quest.cores.find((one) => one.relay === id).id,
-      light: onChange((lit) => {
-        mark.innerHTML = icon(lit ? 'towerLit' : 'towerDark');
-        node.classList.toggle('lit', lit);
-      }),
-      fill: onChange((found) => node.classList.toggle('held', found)),
-    };
-  });
-
+  const head = onChange((words) => { kicker.textContent = words; });
   const say = onChange((words) => { line.textContent = words; });
-  const detail = onChange((words) => { more.textContent = words; });
-  const count = onChange((words) => { shards.innerHTML = `${icon('shard')}<span>${words}</span>`; });
-
-  const wake = onChange((words) => { wonders.innerHTML = `${icon('wonder')}<span>${words}</span>`; });
+  const tell = onChange((words) => { distance.textContent = words; more.hidden = !words; });
+  const place = onChange((words) => { region.textContent = words; });
+  const count = onChange((words) => { relays.textContent = words; });
 
   function wordsFor({ key, id }) {
     if (key === 'seek') return objectives.seek[id];
@@ -45,17 +31,16 @@ export function createQuestTracker(root, { theme, quest }) {
 
   const whereTo = createWhereabouts(theme.text);
 
+  /** Also returns the words, for the page beside the map. */
   function update(actor) {
     const objective = quest.heading(actor), { wonder } = objective;
-    say(wonder ? objectives.wonder : wordsFor(objective));
-    const away = whereTo(wonder ?? objective.target, actor.position);
-    detail(objective.key === 'seek' ? theme.text.beside(away, theme.text.objectives.near[objective.id]) : away);
-    for (const tower of towers) {
-      tower.light(state.relays.has(tower.id));
-      tower.fill(state.cores.has(tower.coreId));
-    }
-    count(`${state.shards.size}/${quest.sites.shards.length}`);
-    wake(`${state.waysides.count}/${state.waysides.total}`);
+    const words = wonder ? objectives.wonder : wordsFor(objective), away = whereTo(wonder ?? objective.target, actor.position);
+    head(wonder ? objectives.aside : objectives.kicker);
+    say(words);
+    tell(away);
+    place(away && objective.key === 'seek' ? objectives.near[objective.id] : '');
+    count(objectives.relays(state.relays.size, theme.quest.relays.length));
+    return { line: words, away };
   }
 
   return { update };

@@ -78,9 +78,9 @@ export function createQuestLayer({ theme, session }) {
     x: home.x, z: home.z, name: theme.quest.cores.find((core) => core.id === id).name, won: quest.state.cores.has(id),
   }));
 
-  /** Where the quest points: { x, z, name }, or null. */
+  /** Where the player is heading, a race or flight before the quest, as everywhere in the display: { x, z, name }, or null. */
   function goal() {
-    const { key, id, target, wonder } = quest.objective(session.actor()), at = target ?? wonder;
+    const { key, id, target, wonder } = quest.heading(session.actor()), at = target ?? wonder;
     if (!at) return null;
     const core = key !== 'deliver' && theme.quest.cores.find((one) => one.relay === id);
     return { x: at.x, z: at.z, name: core ? core.name : wonder?.name ?? (id ? landmark(id).name : '') };

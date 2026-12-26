@@ -1,16 +1,14 @@
-// The running trial in a card under the goal: its sign and colour, how
-// far it has come and what is running out. The bar lights only what is behind you.
+// The running trial. Its card takes the place of the goal card: name, order
+// and clock, over a bar that lights only what is behind you.
 import { element, onChange } from './element.js';
-import { icon } from './icons.js';
 import { readable } from './distance.js';
 
-const SIGNS = { glideCatch: 'tide', gateRun: 'gate', wispChase: 'wisp', windFlight: 'stream' };
 const HURRY = 3;
 
 export function createTrialPanel(root, { theme, quest }) {
-  const { trials: words } = theme.text, hud = root.parentElement;
-  const sign = element('div', 'trial-sign', root), name = element('div', 'trial-name', root);
-  const count = element('div', 'trial-count', root), clock = element('div', 'trial-clock', root), pips = element('div', 'trial-pips', root);
+  const { trials: words } = theme.text, hud = root.closest('.hud');
+  const name = element('div', 'trial-name', root), row = element('div', 'trial-row', root);
+  const count = element('span', 'trial-count', row), unit = element('span', 'trial-unit', row), clock = element('span', 'trial-clock', row), pips = element('div', 'trial-pips', root);
 
   /** A trial's kind, with that of its wind road after a space. */
   const choose = onChange((name) => {
@@ -19,7 +17,7 @@ export function createTrialPanel(root, { theme, quest }) {
     hud.classList.toggle('on-trial', Boolean(kind));
     if (!kind) return;
     root.style.setProperty('--trial', theme.quest.colors.trials[kind] ?? theme.windRoads.kinds[wind].color);
-    sign.innerHTML = icon(SIGNS[kind]);
+    unit.textContent = words[kind].unit;
   });
   const say = onChange((text) => { count.textContent = text; });
   const tick = onChange((text) => { clock.textContent = text; });

@@ -7,8 +7,8 @@
 // The Great Vane of Kitewick turns all six round, `to` becoming `from`.
 export const windRoads = {
   kinds: {
-    steady: { radius: 17, speed: 36, clearance: 50, guide: 1, rings: 5, color: '#8fe2ff' },
-    quick: { radius: 13, speed: 43, clearance: 27, guide: 0, rings: 7, color: '#ff6c48' },
+    steady: { radius: 17, speed: 36, clearance: 50, guide: 1, rings: 5, color: '#5de3d4' },
+    quick: { radius: 13, speed: 43, clearance: 27, guide: 0, rings: 7, color: '#ffa17d' },
   },
   mouth: 58, // metres from the middle of an updraft to where its roads begin
   below: 13, // metres a mouth lies under the top of that updraft

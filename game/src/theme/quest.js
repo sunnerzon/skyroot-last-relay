@@ -87,7 +87,7 @@ export const quest = {
   relayRise: 3.2, // seconds a relay takes to reach full light
   finaleLength: 15,
   colors: {
-    amber: '#ffc867', light: '#49e4d6', wind: '#f1fbf6',
-    trials: { glideCatch: '#6fc8ff', gateRun: '#ff8b45', wispChase: '#c6f46a' },
+    amber: '#ffd181', light: '#5de3d4', wind: '#f1fbf6',
+    trials: { glideCatch: '#6fc8ff', gateRun: '#ffa17d', wispChase: '#c6f46a' },
   },
 };

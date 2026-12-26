@@ -1,8 +1,8 @@
-// Touch: a floating stick under the left thumb, look-drag on the right, and
-// round buttons. Appears on a touch screen, or at the first touch.
+// Touch: a stick that rests at the lower left and jumps under the thumb,
+// look-drag on the right, and action buttons. Appears on a touch screen, or at the first touch.
 import { element, onChange } from '../ui/element.js';
 
-const STICK_REACH = 52, LOOK_SPEED = 0.0052, STICK_SHARE = 0.45;
+const STICK_REACH = 52, KNOB_REACH = 32, LOOK_SPEED = 0.0052, STICK_SHARE = 0.45;
 
 export function createTouchControls(surface, layer, text) {
   const pressed = new Set();
@@ -11,7 +11,7 @@ export function createTouchControls(surface, layer, text) {
 
   const base = element('div', 'stick', layer), knob = element('div', 'stick-knob', base);
   const button = (name, words) => element('button', `touch-button touch-${name}`, layer, words);
-  const jump = button('jump', text.touchJump), run = button('run', text.touchRun), use = button('use', text.touchUse.call);
+  const jump = button('jump', text.touchJump.ground), run = button('run', text.touchRun.ground), use = button('use', text.touchUse.call);
   const map = button('map', text.touchMap), pause = button('pause', text.touchPause);
 
   const onTouch = (node, down, up) => {
@@ -40,13 +40,19 @@ export function createTouchControls(surface, layer, text) {
     use.classList.toggle('ready', Boolean(kind));
   });
 
+  /** The two action buttons say what they do on foot, in the air and on the skiff. */
+  const showActs = onChange((way) => {
+    jump.textContent = text.touchJump[way] ?? text.touchJump.ground;
+    run.textContent = text.touchRun[way];
+  });
+
   function show() {
     if (active) return;
     active = true;
     document.body.classList.add('touch');
   }
   function placeKnob() {
-    knob.style.transform = `translate(${stick.moveX * STICK_REACH}px, ${-stick.moveY * STICK_REACH}px)`;
+    knob.style.transform = `translate(${stick.moveX * KNOB_REACH}px, ${-stick.moveY * KNOB_REACH}px)`;
     base.classList.toggle('held', stick.id !== null);
   }
 
@@ -85,6 +91,7 @@ export function createTouchControls(surface, layer, text) {
     looks.delete(event.pointerId);
     if (event.pointerId !== stick.id) return;
     Object.assign(stick, { id: null, moveX: 0, moveY: 0 });
+    base.style.left = base.style.top = ''; // back to where it rests
     placeKnob();
   };
   addEventListener('pointerup', lift);
@@ -98,5 +105,5 @@ export function createTouchControls(surface, layer, text) {
     return state;
   }
 
-  return { read, showUse };
+  return { read, showUse, showActs };
 }
