@@ -11,6 +11,6 @@ export function reportScene(name, settled, { session, screen, world }) {
     progress: trial?.reached ?? trial?.progress ?? 0, timeLeft: trial?.timeLeft ?? null,
     map: screen.worldMap.isOpen(), explored: explored.share(isLand), discovered: journey.discovered.size,
     cores: state.cores.size, relays: state.relays.size, shards: state.shards.size, wonders: state.waysides.found.size,
-    roads: quest.sites.roads.roads.filter(({ opensWith }) => state.relays.has(opensWith)).length, flown: Object.keys(state.flights).length,
+    roads: quest.sites.roads.roads.filter(({ opensWith }) => state.relays.has(opensWith)).length, flown: Object.keys(state.flights).length, windsTurned: state.windsTurned, use: quest.offer(session.actor())?.type ?? null,
   };
 }

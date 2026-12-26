@@ -94,19 +94,21 @@ export async function stageShot(name, seed, { theme, world, session, view, scree
   view.settle(cameraYaw, scene.pitch);
   view.camera.zoom = scene.zoom;
   setAside(stage, scene.aside || 0);
+  if (!scene.map) screen.setVisible(true);
+  if (scene.press) session.advance({ ...emptyIntent(), [scene.press]: true }, facing, STEP); // one real key press
   for (let time = 0; time < scene.seconds; time += STEP) {
     session.advance({ ...emptyIntent(), ...(runner ? runner.intent() : actions[scene.act]()) }, runner ? runner.yaw() : facing, STEP);
     view.camera.yaw = cameraYaw;
     view.camera.pitch = scene.pitch;
     view.update(still, STEP);
-    screen.notes.update(STEP);
+    screen.update(view.camera.yaw, STEP, stage.camera);
   }
   while (!view.update(still, 0, true)) await nextFrame();
 
   if (scene.map) {
     screen.setVisible(false);
     screen.worldMap.show(session.where(), undefined, scene.middle);
-  } else screen.setVisible(true);
+  }
   screen.notes.refreshGoal();
   let settled = false;
   for (let i = 0; i < 3; i++) {
