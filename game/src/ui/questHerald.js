@@ -19,7 +19,7 @@ export function createQuestHerald({ notes, theme, sound }) {
     trialStep: ({ core, index }) => { if (index === (core.trial === 'gateRun' ? 1 : 0)) notes.jot(core.trial === 'wispChase' ? news.wispStarts : news.gatesStart); },
     trialLost: ({ core }) => notes.jot(news.trialLost[core.trial]),
     flightStart: ({ road }) => notes.jot(news.flightStart[road.kind](road.name)),
-    flightDone: ({ road, hits, total, seconds, clean, best }) => notes.announce(clean ? news.flightClean(clock(seconds), best) : news.flightDone(hits, total), road.name, clean),
+    flightDone: ({ road, hits, total, seconds, clean, best, known, mastered }) => notes.announce(clean ? news.flightClean(clock(seconds), best) : news.flightDone(hits, total), road.name, clean, clean ? (mastered ? news.windsMastered : news.windsKnown(known, theme.windRoads.roads.length)) : news.flightAgain),
     flightLost: () => notes.jot(news.flightLost),
     windsTurned: ({ turned }) => notes.announce(news.windsTurned.kicker, turned ? news.windsTurned.out : news.windsTurned.home, true, news.windsTurned.words),
     wing: ({ wing }) => notes.jot(news.wing[wing]),

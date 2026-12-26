@@ -28,15 +28,23 @@ export function createQuestDirector({ quest, windRoads, wonders, sites, heightFi
   // How brightly each relay burns right now; follows the state smoothly.
   const glow = Object.fromEntries(quest.relays.map((id) => [id, 0]));
   const running = () => trials.find((trial) => trial.stage !== 'ready' && !state.cores.has(trial.core.id)) ?? pastime();
+  const known = () => sites.roads.roads.filter(({ id }) => state.flights[id]).length;
+  /** Has every wind road been flown through all its rings? */
+  const knowsWinds = () => known() === sites.roads.roads.length;
   const pastime = () => [flight, lakeRun].find(({ stage }) => stage !== 'ready') ?? null;
-  const director = { state, sites, trials, lakeRun, flight, village, glow, update, reset, restore, offer, accept, objective, heading, running, isLit: (id) => state.relays.has(id) };
+  const director = { state, sites, trials, lakeRun, flight, village, glow, update, reset, restore, offer, accept, objective, heading, running, knowsWinds, isLit: (id) => state.relays.has(id) };
 
   const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
   const inReach = (position, socket, reach) => flat(position, socket) < reach && Math.abs(position.y - socket.y) < quest.reach.height;
 
   function hearFlight(event) {
-    if (event.type === 'flightDone' && event.clean) event.best = state.keepBest(event.seconds, event.road.id);
+    if (event.type === 'flightDone' && event.clean) {
+      const knew = knowsWinds();
+      event.best = state.keepBest(event.seconds, event.road.id);
+      event.mastered = !knew && knowsWinds();
+      event.known = known();
+    }
     tell(event);
   }
   function hearVillage(event) {

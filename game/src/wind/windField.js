@@ -18,9 +18,16 @@ export function createWindField({ updrafts, currents, current, isOpen }) {
   const still = { lift: 0, carry: 0, guide: 1, along, centre: nearest, stream: null };
   const flow = { ...still };
 
-  /** The updraft someone at this spot is standing or flying in. */
-  function updraftAt({ x, y, z }) {
-    return updrafts.find((draft) => open(draft) && y > draft.base - 3 && y < draft.top + 6 && Math.hypot(x - draft.x, z - draft.z) < draft.radius) ?? null;
+  /** The updraft someone at this spot is standing or flying in; where two overlap, the one they `ride`, or else the nearer. */
+  function updraftAt({ x, y, z }, ride = null) {
+    let best = null, least = Infinity;
+    for (const draft of updrafts) {
+      const away = Math.hypot(x - draft.x, z - draft.z);
+      if (away >= draft.radius || y <= draft.base - 3 || y >= draft.top + 6 || !open(draft)) continue;
+      if (draft === ride) return draft;
+      if (away < least) [best, least] = [draft, away];
+    }
+    return best;
   }
 
   /** Closest point on a current's line; writes `nearest` and `along`. */
@@ -42,7 +49,8 @@ export function createWindField({ updrafts, currents, current, isOpen }) {
 
   /**
    * What the air does at a position. The result is reused between calls. Where
-   * rivers of air cross, the one you `ride` keeps you; otherwise the nearest wins.
+   * rivers of air cross, the one you `ride` keeps you; otherwise the nearest wins,
+   * and an updraft holds you until you fly out of it.
    */
   function flowAt(position, ride = null) {
     Object.assign(flow, still);
@@ -55,11 +63,11 @@ export function createWindField({ updrafts, currents, current, isOpen }) {
       share = near;
       if (stream === ride) break;
     }
-    if (chosen) {
+    const draft = updraftAt(position, ride);
+    if (chosen && (chosen === ride || !draft || draft.handsOn)) {
       closestOn(chosen.points, position);
       return Object.assign(flow, { carry: (chosen.speed ?? current.speed) * smoothstep(1, 0.55, share), guide: chosen.guide ?? 1, stream: chosen });
     }
-    const draft = updraftAt(position);
     if (draft) {
       const reach = Math.hypot(position.x - draft.x, position.z - draft.z) / draft.radius;
       Object.assign(flow, { lift: LIFT * smoothstep(1.02, 0.6, reach) * smoothstep(draft.top + 1, draft.top - HOLD, position.y), stream: draft });

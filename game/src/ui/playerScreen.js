@@ -13,6 +13,7 @@ import { createWhereabouts } from './distance.js';
 import { createFieldNotes } from './fieldNotes.js';
 import { createGoalMarker } from './goalMarker.js';
 import { createWindGauge } from './windGauge.js';
+import { LESSONS } from '../quest/questDirector.js';
 
 const FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
 
@@ -57,7 +58,7 @@ export function createPlayerScreen({ theme, world, session }) {
   /** Says once that a sleeping wonder is close. */
   function hintAtWonder(position) {
     const site = waysides.nearest(position);
-    if (!site || hintedAt.has(site.id) || quest.running() || Math.hypot(site.x - position.x, site.z - position.z) > theme.quest.waysides.hint) return;
+    if (quest.state.lesson < LESSONS.done || !site || hintedAt.has(site.id) || quest.running() || Math.hypot(site.x - position.x, site.z - position.z) > theme.quest.waysides.hint) return;
     hintedAt.add(site.id);
     notes.jot(text.news.wonderNear);
   }

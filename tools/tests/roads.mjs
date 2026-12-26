@@ -79,6 +79,26 @@ export async function roads({ openGame, check, expect }) {
     return flights.map(({ id, seconds }) => `${id} ${seconds.toFixed(1)} s`).join(', ');
   });
 
+  await check('hands off, every updraft by a relay carries you to where its roads begin', async () => {
+    const lost = await page.evaluate(() => {
+      const { session, play, view } = window.__game, { quest, traveller } = session, lost = [];
+      window.__flyer.journeyWith({ relays: ['relayWest', 'relayNorth', 'relayEast'] });
+      play(2);
+      for (const draft of quest.sites.updrafts.filter(({ id }) => ['west', 'north', 'east', 'kite'].includes(id))) {
+        for (let turn = 0; turn < 4; turn++) {
+          const yaw = (turn * Math.PI) / 2;
+          view.camera.yaw = yaw;
+          traveller.placeAt(draft.x + Math.sin(yaw) * 3, draft.z + Math.cos(yaw) * 3, yaw);
+          for (let i = 0; i < 160; i++) play(0.1, { jumpHeld: true }, { jumpPressed: traveller.mode !== 'glide' && i % 2 === 0 });
+          const { x, y, z } = traveller.position;
+          if (Math.hypot(x - draft.x, z - draft.z) > draft.radius || y < draft.top - 13) lost.push(`${draft.id} from ${turn * 90}: ${x.toFixed(0)},${y.toFixed(0)},${z.toFixed(0)}`);
+        }
+      }
+      return lost;
+    });
+    expect(!lost.length, lost.join('; '));
+  });
+
   await check('a slow hand misses more on a quick road than on a steady one', async () => {
     const [quick, steady] = await page.evaluate(() => ['redStair', 'snowSide'].map((id) => {
       window.__flyer.journeyWith({ relays: ['relayNorth'] });
@@ -129,6 +149,49 @@ export async function roads({ openGame, check, expect }) {
     page = await openTest(game);
     const after = await read();
     expect(before === after && /"pineCut":\d/.test(after) && /"from":"north"/.test(after), `${before} became ${after}`);
+  });
+
+  await check('the first goal stands ahead, and nothing else speaks before the first lessons are done', async () => {
+    const seen = await page.evaluate(() => {
+      const { session, play, screen, view, stage } = window.__game, { traveller, quest } = session, wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+      session.begin();
+      const { target } = quest.heading(session.actor()), { x, z } = traveller.position, aside = Math.abs(wrap(Math.atan2(-(target.x - x), -(target.z - z)) - traveller.yaw)), away = Math.hypot(target.x - x, target.z - z);
+      play(1);
+      screen.update(view.camera.yaw, 0.1, stage.camera);
+      return { aside, away, note: document.querySelector('.note').classList.contains('shown') };
+    });
+    expect(seen.aside < 0.4 && seen.away > 5 && seen.away < 25 && !seen.note, JSON.stringify(seen));
+    return `${seen.away.toFixed(0)} m off, ${(seen.aside * 57.3).toFixed(0)} degrees aside`;
+  });
+
+  await check('learning the sixth wind halves what a surge costs, and the save remembers', async () => {
+    const spent = () => page.evaluate(() => {
+      const { session, play } = window.__game, { traveller, energy } = session;
+      traveller.placeAt(300, 560, 0);
+      traveller.position.y += 90;
+      traveller.mode = 'glide';
+      energy.fill();
+      const full = energy.level;
+      play(1.5, { moveY: 1, run: true, jumpHeld: true });
+      return full - energy.level;
+    });
+    const five = { highShore: 40, snowSide: 40, redStair: 25, goldenBow: 40, riverReach: 20 };
+    await page.evaluate(installFlyer);
+    await page.evaluate((flights) => window.__flyer.journeyWith({ relays: ['relayWest'], flights }), five);
+    const before = await spent();
+    const flown = await page.evaluate(() => window.__flyer.fly('pineCut'));
+    const after = await spent();
+    await page.evaluate(() => {
+      const { session, loop } = window.__game;
+      session.traveller.placeAt(20, 600, 0);
+      loop.play();
+      loop.save();
+    });
+    await page.close();
+    page = await openTest(game);
+    const reloaded = await spent();
+    expect(flown.reached && before > 5 && Math.abs(after / before - 0.5) < 0.05 && Math.abs(reloaded / before - 0.5) < 0.05, JSON.stringify({ flown, before, after, reloaded }));
+    return `${before.toFixed(1)} before, ${after.toFixed(1)} after, ${reloaded.toFixed(1)} reloaded`;
   });
 
   await check('a save from before the winds had roads still opens', async () => {

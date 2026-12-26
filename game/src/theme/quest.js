@@ -44,9 +44,10 @@ export const quest = {
     swift: { sink: 1.2, turn: 1.45, pace: 1.1 },
   },
 
-  // Columns that lift a glider, and rivers of air that carry it along.
+  // Columns that lift a glider, and rivers of air that carry it along. A column keeps
+  // whoever circles in it; only one that `handsOn` lets a river take them on the way up.
   updrafts: [
-    { id: 'ridge', near: 'windpost', dx: 0, dz: -46, height: 44, radius: 13 },
+    { id: 'ridge', near: 'windpost', dx: 0, dz: -46, height: 44, radius: 13, handsOn: true },
     { id: 'shore', core: 'tide', radius: 13 },
     { id: 'west', near: 'relayWest', dx: 34, dz: 22, height: 62, radius: 13, opensWith: 'relayWest' },
     { id: 'east', near: 'relayEast', dx: -34, dz: 22, height: 62, radius: 13, opensWith: 'relayEast' },
@@ -64,7 +65,7 @@ export const quest = {
 
   // Twelve shards; each one widens the wind bar.
   shards: [
-    { near: 'windpost', dx: 14, dz: -20 },
+    { near: 'windpost', dx: 16, dz: -38 }, // ahead of the first step, on the way to the first updraft
     { current: 'ridgeRun', at: 0.16 },
     { current: 'ridgeRun', at: 0.55 },
     { updraft: 'ridge', up: 0.94 },
@@ -81,7 +82,7 @@ export const quest = {
   // Waking a wonder fills the wind and draws the land around it on the map.
   waysides: { reach: 6, height: 8, hint: 110, reveal: 300, rise: 1.6 },
 
-  wind: { base: 100, perShard: 10, surge: 21, boost: 10, groundRefill: 17, streamRefill: 48, wakeAt: 0.18 },
+  wind: { base: 100, perShard: 10, surge: 21, mastered: 0.5, boost: 10, groundRefill: 17, streamRefill: 48, wakeAt: 0.18 },
   recovery: { swim: 4.5, fallSpeed: 34, border: 70, fadeOut: 0.45, fadeIn: 0.7 },
   relayRise: 3.2, // seconds a relay takes to reach full light
   finaleLength: 15,

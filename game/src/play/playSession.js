@@ -53,14 +53,15 @@ export function createPlaySession({ theme, world, onDiscover, onRegion, onQuest 
     }
     if (event.type === 'ring') energy.fill();
     if (event.type === 'charted') journey.waypoint = { x: event.wonder.x, z: event.wonder.z };
-    if (event.type === 'wing' || event.type === 'lakeRun') fitOut();
+    if (['wing', 'lakeRun', 'flightDone'].includes(event.type)) fitOut();
     if (event.type === 'seed') finale.begin();
     onQuest?.(event);
   }
 
-  /** The wing and the keel the journey has earned so far. */
+  /** The wing, the keel and the way with the wind that the journey has earned so far. */
   function fitOut() {
     air.wing = plan.wings[quest.state.wing];
+    air.surgeCost = plan.wind.surge * (quest.knowsWinds() ? plan.wind.mastered : 1);
     boost.cost = plan.wind.boost * (quest.state.lakeRun ? plan.lakeRun.keel : 1);
   }
 
