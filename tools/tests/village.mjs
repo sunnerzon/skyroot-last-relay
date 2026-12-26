@@ -21,19 +21,23 @@ export async function village({ openGame, check, expect, metres }) {
 
   await check('the lane from the road leads in, and arriving is noticed', async () => {
     const walk = await page.evaluate(() => {
-      const { session, view, play, world } = window.__game, { traveller, journey } = session, lane = world.heightField.roads.find(({ id }) => id === 'kiteLane').samples;
+      const { session, view, play, world } = window.__game, { traveller, journey } = session, paved = (name) => world.heightField.roads.find(({ id }) => id === name).samples, lane = paved('kiteLane');
       session.begin();
       traveller.placeAt(lane[0].x, lane[0].z, 0);
       const early = journey.discovered.has('kitewick');
       let seconds = 0;
-      for (const { x, z } of lane) for (let i = 0; i < 60 && Math.hypot(x - traveller.position.x, z - traveller.position.z) > 1.5; i++, seconds += 0.1) {
+      const follow = (path) => { for (const { x, z } of path) for (let i = 0; i < 60 && Math.hypot(x - traveller.position.x, z - traveller.position.z) > 1.5; i++, seconds += 0.1) {
         view.camera.yaw = Math.atan2(-(x - traveller.position.x), -(z - traveller.position.z));
         play(0.1, { moveY: 1, run: true });
-      }
-      return { early, found: journey.discovered.has('kitewick'), camp: session.quest.state.camp, seconds };
+      } };
+      const offer = () => session.quest.offer(session.actor())?.type ?? null, end = (path) => Math.hypot(path.at(-1).x - traveller.position.x, path.at(-1).z - traveller.position.z);
+      follow(lane);
+      const vane = { offer: offer(), short: end(lane) };
+      follow(paved('kiteSquare'));
+      return { vane, chart: { offer: offer(), short: end(paved('kiteSquare')) }, early, found: journey.discovered.has('kitewick'), camp: session.quest.state.camp, seconds };
     });
-    expect(!walk.early && walk.found && walk.camp === 'kitewick', JSON.stringify(walk));
-    return `${walk.seconds.toFixed(0)} s on foot from the main road`;
+    expect(!walk.early && walk.found && walk.camp === 'kitewick' && walk.vane.offer?.startsWith('vane') && walk.chart.offer === 'chart' && Math.max(walk.vane.short, walk.chart.short) < 1.6, JSON.stringify(walk));
+    return `${walk.seconds.toFixed(0)} s on foot from the main road, past the vane to the chart`;
   });
 
   await check('the chart keeper marks the nearest sleeping wonder', async () => {

@@ -135,6 +135,25 @@ export async function world({ openGame, check, expect, metres }) {
     return `${wonders.length} wonders, nearest trial point ${metres(Math.min(...wonders.map((spot) => spot.trial)))}`;
   });
 
+  await check('the marks of three regions can be walked up to, and stand over the land', async () => {
+    const marks = await page.evaluate(() => {
+      const { theme, session, play, view, world } = window.__game, { traveller } = session, { heightField, solids } = world;
+      return [['millNorth', 474, -178, 13, 60], ['lanternTree', -8, -541, 7, 55], ['heartRing', -42, 61, 26, 90]].map(([id, x, z, near, tall]) => {
+        const mark = [...theme.landmarks, ...theme.scenery].find((one) => one.id === id), away = () => Math.hypot(mark.x - traveller.position.x, mark.z - traveller.position.z);
+        session.begin();
+        traveller.placeAt(x, z, 0);
+        for (let i = 0; i < 200 && away() > near; i++) { view.camera.yaw = Math.atan2(-(mark.x - traveller.position.x), -(mark.z - traveller.position.z)); play(0.1, { moveY: 1 }); }
+        const box = new traveller.position.constructor();
+        let top = 0;
+        for (let i = 0; i < 24; i++) for (let y = 4; y < 170; y += 2) if (solids.pushOut(box.set(mark.x + Math.cos(i) * 2.9 * i, heightField.groundHeight(mark.x, mark.z) + y, mark.z + Math.sin(i) * 2.9 * i), 0.4, 1.7, 0.7)) top = Math.max(top, y);
+        return { id, short: away() - near, top, tall: tall * 0.6 };
+      });
+    });
+    const wrong = marks.filter(({ short, top, tall }) => short > 0.1 || top < tall);
+    expect(!wrong.length, JSON.stringify(marks));
+    return marks.map(({ id, top }) => `${id} ${top} m`).join(', ');
+  });
+
   await check('a wonder is dark until it is woken', async () => {
     const light = await page.evaluate(() => {
       const { theme, session, view, draw, world } = window.__game, { waysides } = session.quest.state;

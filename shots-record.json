@@ -1,11 +1,11 @@
 {
-  "takenAt": "2026-12-26T18:30:12.104Z",
-  "game": "1867000085a41cff501ea9c3b5d6967d5522d73dfab65f6086c1989fc301bff0",
+  "takenAt": "2026-12-26T18:38:49.748Z",
+  "game": "cf2ee79df23841c40a3fb628820de5b78e7e2e121cba29b7f1a0eb9035382e3a",
   "pictures": [
     {
       "name": "1-winds.jpg",
-      "bytes": 225015,
-      "sha256": "e77f2d4a9258fc349a7df2832d77508deae67915dcb7476fedb8900db81cf0fc",
+      "bytes": 224993,
+      "sha256": "35a47d1ad6dd1959ed18e5506f6e0a3f44106f1f43c37ec83eaaa42f820536bb",
       "report": {
         "scene": "roads",
         "settled": true,
@@ -52,8 +52,8 @@
     },
     {
       "name": "2-village.jpg",
-      "bytes": 235829,
-      "sha256": "072e25c6f2cb02c37e8486bb9d30f300b16de427357fdad2aaec97e1529e120f",
+      "bytes": 235938,
+      "sha256": "90a6684964e382c6cae53d6a0676c7705eef311161eb522fbd836478c7c544d1",
       "report": {
         "scene": "village",
         "settled": true,
@@ -66,7 +66,7 @@
         "progress": 0,
         "timeLeft": null,
         "map": false,
-        "explored": 0.06902815622161672,
+        "explored": 0.06857402361489555,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
@@ -128,7 +128,7 @@
         "progress": 2,
         "timeLeft": 5.145833333333284,
         "map": false,
-        "explored": 0.07084468664850137,
+        "explored": 0.06993642143505904,
         "discovered": 5,
         "cores": 1,
         "relays": 1,
@@ -163,8 +163,8 @@
     },
     {
       "name": "4-map.jpg",
-      "bytes": 224180,
-      "sha256": "45f08c4ab86a48f4a794644ceae4b624e63b6d18a769f91ee5bcd3e2509b0f2c",
+      "bytes": 224277,
+      "sha256": "7d7cd5cbe78409e4ccc951ff2d988b8143a1d661bfa8c892dd8c1059ab1db47a",
       "report": {
         "scene": "map",
         "settled": true,
@@ -177,7 +177,7 @@
         "progress": 0,
         "timeLeft": null,
         "map": true,
-        "explored": 0.1612170753860127,
+        "explored": 0.16167120799273388,
         "discovered": 9,
         "cores": 2,
         "relays": 2,
