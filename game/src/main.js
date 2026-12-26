@@ -45,10 +45,11 @@ async function start() {
   const session = createPlaySession({
     theme, world,
     onDiscover(mark) {
-      screen?.notes.announce(text.discovered, mark.name, true, mark.hint);
+      if (session.quest.running()) screen?.notes.jot(`${text.discovered}: ${mark.name}`); // no large words over the next gate or ring
+      else screen?.notes.announce(text.discovered, mark.name, true, mark.hint);
       screen?.notes.refreshGoal();
     },
-    onRegion: (region) => screen?.notes.announce(text.entering, region.name, false),
+    onRegion: (region) => { if (!session.quest.running()) screen?.notes.announce(text.entering, region.name, false); },
     onQuest(event) {
       hear?.(event);
       loop?.hearQuest(event);

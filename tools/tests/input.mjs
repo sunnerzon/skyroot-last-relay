@@ -109,6 +109,35 @@ export async function input({ openGame, check, expect, metres }) {
   });
   await game.close();
 
+  game = await openGame({ width: 800, height: 600 });
+  await check('in a narrow desktop window no card lies over another', async () => {
+    page = await openTest(game);
+    const over = await page.evaluate(() => {
+      const { session, screen, view, stage } = window.__game, { gates } = session.quest.sites.lakeRun, found = [];
+      document.querySelector('.title').hidden = true;
+      session.begin();
+      session.quest.restore({ cores: [], relays: [], shards: [], seedLit: false, camp: 'windpost', lesson: 3, elapsed: 9, falls: 0 });
+      session.skiff.placeAt(gates[0].x, gates[0].z, 0);
+      session.traveller.placeAt(gates[0].x, gates[0].z, 0);
+      session.setRiding(true);
+      screen.setVisible(true);
+      screen.notes.hush();
+      screen.notes.announce('Entering', 'Glasswater Basin');
+      screen.update(view.camera.yaw, 0.1, stage.camera);
+      const boxes = ['.quest-card', '.counts', '.place', '.hints', '.gauge', '.compass'].map((name) => ({ name, box: document.querySelector(name).getBoundingClientRect() }));
+      boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
+        if (a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom) found.push(`${a.name} over ${b.name}`);
+      }));
+      if (boxes.some(({ box }) => !box.width)) found.push('a card is missing');
+      const mode = document.querySelector('.gauge-mode span');
+      mode.textContent = window.__game.theme.text.modes?.stream ?? 'Riding the wind';
+      if (mode.scrollWidth > mode.clientWidth) found.push('the gauge cuts its words');
+      return found;
+    });
+    expect(!over.length, over.join('; '));
+  });
+  await game.close();
+
   for (const [width, height] of [[844, 390], [390, 844]]) {
     game = await openGame({ width, height, hasTouch: true, isMobile: true });
     await check(`nothing is cut off or crowded at ${width} by ${height}`, async () => {

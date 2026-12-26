@@ -14,10 +14,10 @@ const TALL = { low: -0.52, high: 0.34 }, SHORT = { low: -0.2, high: 0 };
 export function createGoalMarker(root, { theme }) {
   const arrow = element('div', 'goal-arrow', root), sign = element('div', 'goal-sign', root), far = element('div', 'goal-far', root);
   const spot = new THREE.Vector3(), { colors } = theme.quest;
+  const tint = onChange((color) => { root.style.setProperty('--trial', color); });
   const choose = onChange((kind) => {
     sign.innerHTML = icon(SIGNS[kind] ?? 'core');
     root.dataset.kind = kind;
-    root.style.setProperty('--trial', colors.trials[kind] ?? (kind === 'windFlight' ? theme.windRoads.kinds.steady.color : kind === 'wonder' ? colors.light : colors.amber));
   });
   const away = onChange((metres) => { far.textContent = theme.text.metres(metres); });
 
@@ -30,12 +30,13 @@ export function createGoalMarker(root, { theme }) {
     reach.down = Math.max(ARROW, (sign.offsetHeight / 2 + 2 + far.offsetHeight) * size) + MARGIN;
   });
 
-  /** `goal` is { kind, target, metres } or null; without `metres` the distance over ground is told. */
+  /** `goal` is { kind, target, wind, metres } or null; without `metres` the distance over ground is told. */
   function update(goal, position, camera) {
     const distance = goal ? Math.hypot(goal.target.x - position.x, goal.target.z - position.z) : 0;
     root.hidden = !goal || distance < NEAR;
     if (root.hidden) return;
     choose(goal.kind);
+    tint(theme.windRoads.kinds[goal.wind]?.color ?? colors.trials[goal.kind] ?? (goal.kind === 'wonder' ? colors.light : colors.amber));
     away(readable(goal.metres ?? distance));
     measure(`${goal.kind} ${far.textContent.length} ${innerWidth} ${innerHeight} ${root.parentNode.hidden}`);
     const edge = 1 - (reach.x * 2) / innerWidth, floor = (reach.down * 2) / innerHeight - 1, wait = innerHeight <= 480 ? SHORT : TALL;

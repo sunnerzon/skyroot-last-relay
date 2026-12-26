@@ -84,7 +84,7 @@ export function createPlayerScreen({ theme, world, session }) {
     panel.update();
     // Once the core itself is the goal, the marker says what the trial card says.
     const metres = trial?.position === goal ? trial?.distance : undefined;
-    marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), target: goal, metres }, actor.position, camera);
+    marker.update(goal && { kind: trial?.core.trial ?? (wonder ? 'wonder' : 'place'), wind: trial?.road?.kind, target: goal, metres }, actor.position, camera);
     hintAtWonder(actor.position);
     miniMap.update(session.where());
     gauge.update(session);

@@ -12,11 +12,13 @@ export function createTrialPanel(root, { theme, quest }) {
   const sign = element('div', 'trial-sign', root), name = element('div', 'trial-name', root);
   const count = element('div', 'trial-count', root), clock = element('div', 'trial-clock', root), pips = element('div', 'trial-pips', root);
 
-  const choose = onChange((kind) => {
+  /** A trial's kind, with that of its wind road after a space. */
+  const choose = onChange((name) => {
+    const [kind, wind] = name.split(' ');
     root.hidden = !kind;
     hud.classList.toggle('on-trial', Boolean(kind));
     if (!kind) return;
-    root.style.setProperty('--trial', theme.quest.colors.trials[kind] ?? theme.windRoads.kinds.steady.color);
+    root.style.setProperty('--trial', theme.quest.colors.trials[kind] ?? theme.windRoads.kinds[wind].color);
     sign.innerHTML = icon(SIGNS[kind]);
   });
   const say = onChange((text) => { count.textContent = text; });
@@ -47,7 +49,7 @@ export function createTrialPanel(root, { theme, quest }) {
 
   function update() {
     const trial = quest.running();
-    choose(trial?.core.trial ?? null);
+    choose(trial ? `${trial.core.trial} ${trial.road?.kind ?? ''}` : '');
     if (!trial) return;
     const now = readers[trial.core.trial](trial);
     say(now.words);

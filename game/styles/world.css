@@ -123,6 +123,22 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border-radius: 5
   .trial-count.beat { animation: none; }
 }
 
+/* A narrow desktop window: the key hints and the wind gauge share one row, and names pass under the counts. */
+@media (max-width: 880px) and (min-height: 481px) and (orientation: landscape) {
+  .hints { gap: 9px; padding: 4px 8px 4px 5px; font-size: 12px; }
+  .hints kbd { padding: 2px 5px; font-size: 12px; }
+  .gauge { width: 215px; }
+  .gauge-head { font-size: 13px; }
+  .quest-card { min-width: 150px; max-width: 262px; }
+  .quest-line { font-size: 18px; }
+  .quest-more { font-size: 15px; }
+  .counts { gap: 10px; font-size: 14px; }
+  .tower .icon { width: 24px; height: 24px; }
+  .compass { width: 200px; }
+  .place { top: calc(var(--edge-y) + 100px); width: 210px; }
+  .place-name, .place.discovery .place-name { font-size: 22px; }
+}
+
 /* Small windows, by touch or not: the same cards, closer and smaller. */
 @media (max-height: 480px), (max-width: 700px) and (orientation: portrait) {
   :root { --edge-x: max(12px, var(--safe-x)); --edge-y: max(12px, var(--safe-y)); --mini: 108px; }
